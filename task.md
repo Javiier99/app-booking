@@ -83,7 +83,7 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 - Conexión a la base de datos con PDO leyendo del `.env`.
 - Copiar el logo de `disenos/logo.png` a `public/img/logo.png` (la carpeta `disenos/` ya existe y la mantiene el humano: la IA no añade, cambia ni borra nada en ella).
 
-**Criterios de aceptación** `(propuesta — confirmar)`
+**Criterios de aceptación** 
 - [ ] Con un `.env` creado, `git status` no muestra el archivo `.env`.
 - [ ] `.env.example` existe y no contiene ninguna contraseña ni clave real.
 - [ ] `composer.json` solo tiene `phpmailer/phpmailer` y `vlucas/phpdotenv`.
@@ -424,7 +424,7 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 **Tareas**
 - Listado de clientes con el popup de filtros y los popups "Ver ingresos" y "Editar".
 - Apartado de mejores clientes.
-- `scripts/anonimizar.php` para el plazo de 3 años.
+- `scripts/anonimizar.php`: anonimiza los clientes de más de 3 años y borra las IP de intentos de login y de reserva de más de 30 días.
 
 **Criterios de aceptación** `(propuesta — confirmar)`
 - [ ] El listado muestra un cliente por email con nombre, apellido, email, teléfono y número de citas.
@@ -438,6 +438,7 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 - [ ] El enlace "Editar ficha de la clienta" de la pantalla de editar cita abre el mismo popup "Editar".
 - [ ] Mejores clientes muestra los 10 que más han gastado, sumando solo citas realizadas.
 - [ ] Al ejecutar `scripts/anonimizar.php`, un cliente cuya última cita fue hace más de 3 años queda con nombre, apellido, email y teléfono anonimizados, y sus citas siguen contando en los ingresos.
+- [ ] Al ejecutar `scripts/anonimizar.php`, los registros de `intentos_login` e `intentos_reserva` de más de 30 días se borran y los más recientes se mantienen.
 - [ ] `scripts/anonimizar.php` solo funciona desde la línea de comandos.
 - [ ] En un móvil de 360 px, los listados se ven como tarjetas y los popups ocupan toda la pantalla.
 
@@ -552,3 +553,4 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 
 ## Historial de cambios
 - 2026-12-19 – Versión inicial (Nombre: Fco. Javier Delgado Rodríguez)
+- 2026-12-20 – Confirmados los criterios de la fase 1 (Javier)
