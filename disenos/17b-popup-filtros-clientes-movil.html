@@ -1,0 +1,149 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>17b-popup-filtros-clientes-movil — MDR Nails</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#C3A573',
+        'on-primary': '#1D1B19',
+        'primary-hover': '#D3B380',
+        'primary-container': '#271900',
+        'on-primary-container': '#FFDEA9',
+        'surface': '#0F0E0C',
+        'on-surface': '#F2EDE4',
+        'surface-container-low': '#1D1B19',
+        'surface-container': '#201B12',
+        'surface-container-high': '#32302E',
+        'on-surface-variant': '#CAC6C2',
+        'outline': '#8D7346',
+        'outline-variant': '#4D463B',
+        'disabled': '#605E5B',
+        'error': '#E5484D',
+        'on-error': '#0F0E0C',
+        'success': '#4E9A56',
+        'success-container': '#142618',
+        'on-success-container': '#8CE092',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Cinzel"', 'sans-serif'],
+        'accent': ['"Great Vibes"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '1px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '0.75px', fontWeight: '600' }],
+        'headline-sm': ['16px', { lineHeight: '22px', letterSpacing: '0.75px', fontWeight: '600' }],
+        'accent-script': ['26px', { lineHeight: '34px', letterSpacing: '0.25px', fontWeight: '400' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '24px', letterSpacing: '0.4px', fontWeight: '700' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0.4px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface-container-low text-on-surface font-body antialiased">
+  <div role="dialog" aria-modal="true" aria-labelledby="popup-title" class="min-h-[884px] w-full bg-surface-container-low flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Cabecera del popup a pantalla completa -->
+    <header class="sticky top-0 z-20 bg-surface-container-low border-b border-outline-variant px-page-margin py-gutter-md flex items-center justify-between gap-gutter-md">
+      <h1 id="popup-title" data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">
+        Filtros
+      </h1>
+
+      <a href="../17-clientes-movil/17-clientes-movil.html" aria-label="Cerrar" class="inline-flex items-center justify-center w-11 h-11 rounded border border-outline-variant bg-surface text-on-surface-variant hover:border-primary-hover hover:text-primary-hover transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-hover">
+        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">close</span>
+      </a>
+    </header>
+
+    <!-- Formulario de filtros -->
+    <form action="../17-clientes-movil/17-clientes-movil.html" method="get" class="flex-1 px-page-margin py-gutter-lg flex flex-col justify-between gap-gutter-lg">
+      <div class="flex flex-col gap-gutter-lg">
+        <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-sm w-full">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Nombre o apellido</span>
+          <input id="filter-name-input" type="text" name="nombre" value placeholder="Ej. Lucía Navarro" class="w-full min-h-[48px] px-gutter-md py-gutter-sm rounded bg-surface border border-outline-variant text-on-surface font-body text-body-md placeholder:text-on-surface-variant focus:border-primary-hover focus:ring-1 focus:ring-primary-hover focus:outline-none transition-colors duration-state-change ease-state-change">
+        </label>
+
+        <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-sm w-full">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Teléfono</span>
+          <input id="filter-phone-input" type="tel" name="telefono" value placeholder="Ej. 612 345 678" class="w-full min-h-[48px] px-gutter-md py-gutter-sm rounded bg-surface border border-outline-variant text-on-surface font-body text-body-md tabular-nums placeholder:text-on-surface-variant focus:border-primary-hover focus:ring-1 focus:ring-primary-hover focus:outline-none transition-colors duration-state-change ease-state-change">
+        </label>
+
+        <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-sm w-full">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Email</span>
+          <input id="filter-email-input" type="email" name="email" value placeholder="Ej. lucia.navarro@correo.es" class="w-full min-h-[48px] px-gutter-md py-gutter-sm rounded bg-surface border border-outline-variant text-on-surface font-body text-body-md placeholder:text-on-surface-variant focus:border-primary-hover focus:ring-1 focus:ring-primary-hover focus:outline-none transition-colors duration-state-change ease-state-change">
+        </label>
+      </div>
+
+      <div class="border-t border-outline-variant pt-gutter-lg grid grid-cols-2 gap-gutter-sm">
+        <button type="reset" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="min-h-[52px] px-gutter-md py-gutter-md rounded border border-outline bg-surface text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change hover:border-primary-hover hover:text-primary-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-hover">
+          <span data-design-text-token="label-lg">Limpiar</span>
+        </button>
+
+        <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="min-h-[52px] px-gutter-md py-gutter-md rounded bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-primary-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-hover">
+          <span data-design-text-token="label-lg">Aplicar filtros</span>
+        </button>
+      </div>
+    </form>
+
+  </div>
+
+
+</body></html>
