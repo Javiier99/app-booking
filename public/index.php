@@ -1,0 +1,68 @@
+<?php
+
+declare(strict_types=1);
+
+$raiz = dirname(__DIR__);
+
+require $raiz . '/vendor/autoload.php';
+require $raiz . '/config/env.php';
+
+$config = require $raiz . '/config/app.php';
+
+if ($config['debug']) {
+    ini_set('display_errors', '1');
+    error_reporting(E_ALL);
+} else {
+    ini_set('display_errors', '0');
+    error_reporting(E_ALL);
+}
+
+header("Content-Security-Policy: default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'");
+header('X-Content-Type-Options: nosniff');
+header('X-Frame-Options: DENY');
+header('Referrer-Policy: same-origin');
+
+require $raiz . '/app/Utilidades/ayudas.php';
+
+spl_autoload_register(static function (string $clase) use ($raiz): void {
+    $prefijo = 'App\\';
+    $base = $raiz . '/app/';
+
+    if (strncmp($prefijo, $clase, strlen($prefijo)) !== 0) {
+        return;
+    }
+
+    $relativa = str_replace('\\', '/', substr($clase, strlen($prefijo)));
+    $archivo = $base . $relativa . '.php';
+
+    if (is_file($archivo)) {
+        require $archivo;
+    }
+});
+
+try {
+    $pdo = require $raiz . '/config/database.php';
+} catch (Throwable $e) {
+    http_response_code(500);
+    header('Content-Type: text/html; charset=UTF-8');
+    echo '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Error</title></head><body><h1>Error</h1><p>Ha ocurrido un error. Inténtalo de nuevo más tarde.</p></body></html>';
+    exit;
+}
+
+$metodo = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+$uri = $_SERVER['REQUEST_URI'] ?? '/';
+$ruta = parse_url($uri, PHP_URL_PATH) ?: '/';
+
+$rutas = require $raiz . '/app/rutas.php';
+$accion = $rutas[$metodo][$ruta] ?? null;
+
+if ($accion === null) {
+    http_response_code(404);
+    header('Content-Type: text/html; charset=UTF-8');
+    echo '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Error</title></head><body><h1>Página no encontrada</h1><p>La página que buscas no existe.</p><p><a href="/">Volver a la reserva</a></p></body></html>';
+    exit;
+}
+
+[$claseControlador, $metodoControlador] = $accion;
+$controlador = new $claseControlador();
+$controlador->$metodoControlador($config);
