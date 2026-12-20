@@ -7,13 +7,13 @@
 
 - **Backend:** PHP 8.2 o superior, **sin framework**.
 - **Frontend:** HTML5, CSS y JavaScript **sin librerías ni frameworks**. El calendario y la gráfica del dashboard se hacen a mano.
-- **Base de datos:** MariaDB 10.11 o superior, relacional, motor InnoDB, codificación `utf8mb4`, modo estricto (`STRICT_TRANS_TABLES`).
+- **Base de datos:** relacional, motor InnoDB, codificación `utf8mb4` con collation `utf8mb4_unicode_ci`, modo estricto (`STRICT_TRANS_TABLES`). En local se usa **MySQL 8.4** (Laragon). Todo el SQL debe funcionar **igual en MySQL 8.4 y en MariaDB 10.11 o superior**, porque el motor del hosting aún no está decidido: no se usa nada exclusivo de uno de los dos (por ejemplo, la collation `utf8mb4_0900_ai_ci`, que algunas versiones de MariaDB no reconocen).
 - **Gestor de dependencias:** Composer.
 - **Librerías permitidas (lista cerrada):**
   - `phpmailer/phpmailer`: envío de correos por SMTP.
   - `vlucas/phpdotenv`: lectura del `.env`.
 - **Funciones nativas de PHP que se usan en lugar de librerías:** PDO (base de datos), `password_hash` / `password_verify` (contraseñas), `random_bytes` (tokens), `finfo` (tipo real de los archivos subidos).
-- **Entorno local:** Laragon (Windows) + HeidiSQL. Laragon suele traer MySQL por defecto: comprobar que se usa MariaDB.
+- **Entorno local:** Laragon (Windows) con MySQL 8.4, y HeidiSQL para ver y manejar la base de datos.
 - **Producción:** hosting compartido. PENDIENTE: proveedor (ver "Pendiente de decidir").
 - **Control de versiones:** Git + GitHub, repositorio **público**.
 - **Idioma:** español. **Moneda:** euro, con formato `25,00 €`. **Fechas:** `dd/mm/aaaa`.
@@ -113,7 +113,7 @@ Son las mismas horas para todos los días abiertos.
 
 ### `citas`
 `id_cita`, `id_cliente` (FK), `fecha`, `hora`, `estado` (`pendiente` | `realizada` | `cancelada` | `no_presentado`), `origen` (`web` | `panel`), `recordatorio_enviado_en`, `creado_en`, `actualizado_en`.
-- **Restricción única en la base de datos:** no puede haber dos citas no canceladas con la misma fecha y hora (por ejemplo, una columna generada `PERSISTENT` con fecha y hora cuando el estado no es `cancelada`, con índice `UNIQUE`). Es la garantía final contra la doble cita aunque lleguen dos reservas a la vez.
+- **Restricción única en la base de datos:** no puede haber dos citas no canceladas con la misma fecha y hora (por ejemplo, una columna generada `STORED`, que entienden MySQL y MariaDB, con fecha y hora cuando el estado no es `cancelada`, con índice `UNIQUE`). Es la garantía final contra la doble cita aunque lleguen dos reservas a la vez.
 - Al cambiar la fecha o la hora, `recordatorio_enviado_en` vuelve a `NULL`.
 
 ### `cita_servicios`
@@ -304,11 +304,12 @@ Las citas creadas o movidas desde el panel pueden ir a cualquier fecha y a cualq
 - **Despliegue:** fase 19 de `task.md` (la última). Los pasos concretos para el hosting elegido los escribe la IA en `data-ai-public/publicacion.md`; los ejecuta el humano.
 
 ## Pendiente de decidir
-- Proveedor de hosting y si permite: cron, raíz web en `public/` o carpeta fuera de `public_html`, HTTPS, PHP 8.2+, MariaDB 10.11+ y terminal o SSH para los scripts.
+- Proveedor de hosting y si permite: cron, raíz web en `public/` o carpeta fuera de `public_html`, HTTPS, PHP 8.2+, MySQL 8.4+ o MariaDB 10.11+ y terminal o SSH para los scripts.
 - Sin cron no hay recordatorio de 24 h: si el hosting no lo tiene, hay que decidir una alternativa.
 - La fase 19 (publicación) no empieza hasta que el hosting y el dominio estén decididos y escritos aquí.
 - Dominio y cuenta de correo para el SMTP de producción (no impiden empezar: con `MAIL_ADDRESS` vacío la web funciona sin enviar correos).
 
 ## Historial de cambios
 - 2026-12-19 – Versión inicial (Nombre: Fco. Javier Delgado Rodríguez)
-- 2026-12-20 – Versión 2 (Nombre: Fco. Javier Delgado Rodríguez)
+- 2026-12-20 – Tipografías en `.ttf` aportadas por el humano en `public/fonts/` (Javier)
+- 2026-12-20 – Base de datos: MySQL 8.4 en local y SQL compatible con MariaDB 10.11+; collation `utf8mb4_unicode_ci` (Javier)
