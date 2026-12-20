@@ -1,6 +1,6 @@
 -- schema.sql
--- Base de datos MDR Nails (MariaDB 10.11+)
--- ConvenciÃ³n: espaÃ±ol, minÃºsculas, guiones bajos. PK: id_<tabla_singular>.
+-- Base de datos MDR Nails (MySQL 8.4 / compatible con MariaDB 10.11+)
+-- Convención: español, minúsculas, guiones bajos. PK: id_<tabla_singular>.
 
 SET NAMES utf8mb4;
 SET time_zone = '+00:00';
@@ -23,7 +23,7 @@ CREATE TABLE empresa (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
--- Tabla: usuarios (mÃ¡ximo 2, controlado por la aplicaciÃ³n)
+-- Tabla: usuarios (máximo 2, controlado por la aplicación)
 -- --------------------------------------------------------
 CREATE TABLE usuarios (
     id_usuario      INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -97,7 +97,7 @@ CREATE TABLE horas (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
--- Tabla: dias_semana (catÃ¡logo fijo: 1=lunes ... 7=domingo)
+-- Tabla: dias_semana (catálogo fijo: 1=lunes ... 7=domingo)
 -- --------------------------------------------------------
 CREATE TABLE dias_semana (
     id_dia_semana TINYINT UNSIGNED NOT NULL,
@@ -214,13 +214,13 @@ CREATE TABLE gastos (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
--- CatÃ¡logo fijo: dÃ­as de la semana (1=lunes ... 7=domingo)
+-- Catálogo fijo: días de la semana (1=lunes ... 7=domingo)
 -- --------------------------------------------------------
 INSERT INTO dias_semana (id_dia_semana, nombre, activo) VALUES
     (1, 'Lunes', 1),
     (2, 'Martes', 1),
-    (3, 'MiÃ©rcoles', 1),
+    (3, 'Miércoles', 1),
     (4, 'Jueves', 1),
     (5, 'Viernes', 1),
-    (6, 'SÃ¡bado', 0),
+    (6, 'Sábado', 0),
     (7, 'Domingo', 0);
