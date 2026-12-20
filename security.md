@@ -10,7 +10,7 @@
 | Tokens de recuperación e invitación | `tokens_usuario` | Hash SHA-256; el token solo viaja en el enlace del correo | Nadie |
 | Nombre, apellido, email y teléfono de clientes | `clientes` | Texto | Solo usuarios del panel |
 | Gastos (conceptos, importes y enlaces a facturas) | `gastos` | Texto | Solo usuarios del panel |
-| IP de intentos de login y de reserva | `intentos_login`, `intentos_reserva` | Texto; se borran a los 30 días `(propuesta — confirmar)` | Nadie desde la web |
+| IP de intentos de login y de reserva | `intentos_login`, `intentos_reserva` | Texto; se borran a los 30 días con `scripts/anonimizar.php` | Nadie desde la web |
 | Datos de la empresa (NIF, dirección…) | `empresa` | Texto | Públicos en la web y en las páginas legales (los decide la empresa) |
 | Credenciales de base de datos y SMTP, ruta del panel | `.env` | Solo en `.env` | Nadie; nunca en el repositorio |
 
