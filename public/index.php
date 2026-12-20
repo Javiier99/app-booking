@@ -45,24 +45,29 @@ try {
 } catch (Throwable $e) {
     http_response_code(500);
     header('Content-Type: text/html; charset=UTF-8');
-    echo '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Error</title></head><body><h1>Error</h1><p>Ha ocurrido un error. Inténtalo de nuevo más tarde.</p></body></html>';
+    echo '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Error</title></head><body><h1>Ha ocurrido un error</h1><p>No hemos podido cargar la página en este momento. Inténtalo de nuevo más tarde.</p><p><a href="/">Volver a la reserva</a></p></body></html>';
     exit;
 }
 
-$metodo = $_SERVER['REQUEST_METHOD'] ?? 'GET';
-$uri = $_SERVER['REQUEST_URI'] ?? '/';
-$ruta = parse_url($uri, PHP_URL_PATH) ?: '/';
+try {
+    $metodo = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+    $uri = $_SERVER['REQUEST_URI'] ?? '/';
+    $ruta = parse_url($uri, PHP_URL_PATH) ?: '/';
 
-$rutas = require $raiz . '/app/rutas.php';
-$accion = $rutas[$metodo][$ruta] ?? null;
+    $rutas = require $raiz . '/app/rutas.php';
+    $accion = $rutas[$metodo][$ruta] ?? null;
 
-if ($accion === null) {
-    http_response_code(404);
-    header('Content-Type: text/html; charset=UTF-8');
-    echo '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Error</title></head><body><h1>Página no encontrada</h1><p>La página que buscas no existe.</p><p><a href="/">Volver a la reserva</a></p></body></html>';
+    if ($accion === null) {
+        $controlador = new App\Controladores\PaginasControlador();
+        $controlador->noEncontrada($config, $pdo);
+        exit;
+    }
+
+    [$claseControlador, $metodoControlador] = $accion;
+    $controlador = new $claseControlador();
+    $controlador->$metodoControlador($config, $pdo);
+} catch (Throwable $e) {
+    $controlador = new App\Controladores\PaginasControlador();
+    $controlador->errorGenerico($config, isset($pdo) && $pdo instanceof PDO ? $pdo : null);
     exit;
 }
-
-[$claseControlador, $metodoControlador] = $accion;
-$controlador = new $claseControlador();
-$controlador->$metodoControlador($config);
