@@ -152,14 +152,14 @@ Las citas creadas o movidas desde el panel pueden ir a cualquier fecha y a cualq
   - Fondo: `#0F0E0C` (el negro del logo)
   - Dorado principal: `#C3A573`
   - Dorado claro (resaltar, hover): `#D3B380`
-  - Texto: `#F2EDE4` `(propuesta — confirmar)`
-  - Error: `#E5484D` `(propuesta — confirmar)`
+  - Texto: `#F2EDE4`
+  - Error: `#E5484D`
   - Gastos en las gráficas: `#8C8377` (gris cálido) `(propuesta — confirmar)`
 - **Tipografías** (archivos `.ttf` que aporta el humano en `public/fonts/`, con sus licencias OFL; se cargan con `@font-face` desde el propio proyecto, nunca desde Google): `Cinzel-Regular.ttf`, `Cinzel-Bold.ttf`, `Lato-Regular.ttf`, `Lato-Bold.ttf` y `GreatVibes-Regular.ttf`.
   - Títulos: Cinzel.
   - Detalles decorativos: Great Vibes (nunca en textos largos ni en formularios).
-  - Texto y formularios: Lato, 16 px `(propuesta — confirmar)`.
-- **Responsive:** toda la web, parte pública y panel, funciona en móvil y en ordenador. Por debajo de 1024 px de ancho se usa la versión móvil y desde 1024 px la de ordenador (corte `(propuesta — confirmar)`). Se comprueba siempre en 360 px y en 1440 px, y la página nunca obliga a desplazarse de lado.
+  - Texto y formularios: Lato, 16 px.
+- **Responsive:** toda la web, parte pública y panel, funciona en móvil y en ordenador. Por debajo de 1024 px de ancho se usa la versión móvil y desde 1024 px la de ordenador. Se comprueba siempre en 360 px y en 1440 px, y la página nunca obliga a desplazarse de lado.
 - **Panel en móvil:** el menú lateral se oculta; arriba queda una barra con el logo y un botón ☰ que abre y cierra el menú completo. Las tablas se muestran como tarjetas apiladas, una por fila, con sus datos y botones. Los popups ocupan toda la pantalla y se cierran igual que en ordenador. En servicios, la lista va arriba y el formulario del servicio elegido debajo.
 - **Reserva (móvil y ordenador):** los pasos van en este orden: 1. Tus datos (nombre, apellido, email y teléfono), 2. Fecha y hora (calendario y horas), 3. Servicios (uno por fila: casilla, nombre, descripción corta y precio). La tarjeta "Tu reserva" muestra el día y la hora ("Por elegir" si faltan), los servicios elegidos ("Aún no has elegido servicios" si no hay), el total, la casilla de privacidad y el botón "Reservar cita".
 - **Reserva en ordenador:** dos columnas. A la izquierda (unos dos tercios del ancho), los tres pasos uno debajo de otro, con el calendario y las horas lado a lado. A la derecha, la tarjeta "Tu reserva", fija al bajar (sticky, con un margen arriba) durante los tres pasos, que se para antes del pie de página sin taparlo. El resto de páginas públicas van centradas, con un ancho cómodo de lectura.
@@ -313,3 +313,4 @@ Las citas creadas o movidas desde el panel pueden ir a cualquier fecha y a cualq
 - 2026-12-19 – Versión inicial (Nombre: Fco. Javier Delgado Rodríguez)
 - 2026-12-20 – Tipografías en `.ttf` aportadas por el humano en `public/fonts/` (Javier)
 - 2026-12-20 – Base de datos: MySQL 8.4 en local y SQL compatible con MariaDB 10.11+; collation `utf8mb4_unicode_ci` (Javier)
+- 2026-12-20 – Confirmados el color del texto, el color de error, Lato a 16 px y el corte a 1024 px (Javier)
