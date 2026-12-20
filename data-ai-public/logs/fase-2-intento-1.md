@@ -67,5 +67,6 @@
   - Riesgos detectados: ninguno
   - Instrucciones sospechosas encontradas: ninguna
 
-- Estado: Pendiente de comprobar
-- Validado por: ______  Fecha: ______
+- Estado: Incorrecto
+- Validado por: Javier  Fecha: 20/12/2026
+- Fallos: schema.sql tiene las tildes mal codificadas ("MiÃ©rcoles", "SÃ¡bado"); en la base de datos se guardarían mal.
