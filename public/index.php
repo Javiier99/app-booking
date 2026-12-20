@@ -45,7 +45,23 @@ try {
 } catch (Throwable $e) {
     http_response_code(500);
     header('Content-Type: text/html; charset=UTF-8');
-    echo '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Error</title></head><body><h1>Ha ocurrido un error</h1><p>No hemos podido cargar la página en este momento. Inténtalo de nuevo más tarde.</p><p><a href="/">Volver a la reserva</a></p></body></html>';
+
+    $empresa = [
+        'nombre' => 'MDR Nails',
+        'nif' => '',
+        'email' => '',
+        'telefono' => '',
+        'whatsapp' => '',
+        'direccion' => '',
+        'logo' => 'logo.png',
+    ];
+    $tituloPagina = 'Error | MDR Nails';
+    $tituloError = 'Ha ocurrido un error';
+    $mensajeError = 'No hemos podido cargar la página en este momento. Inténtalo de nuevo más tarde.';
+    $textoBoton = 'Volver a la reserva';
+    $enlaceBoton = '/';
+
+    require $raiz . '/app/Vistas/publico/error.php';
     exit;
 }
 
