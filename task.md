@@ -85,12 +85,12 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 - Copiar el logo de `disenos/logo.png` a `public/img/logo.png` (la carpeta `disenos/` ya existe y la mantiene el humano: la IA no añade, cambia ni borra nada en ella).
 
 **Criterios de aceptación**
-- [ ] Con un `.env` creado, `git status` no muestra el archivo `.env`.
-- [ ] `.env.example` existe y no contiene ninguna contraseña ni clave real.
-- [ ] `composer.json` solo tiene `phpmailer/phpmailer` y `vlucas/phpdotenv`.
-- [ ] Desde el navegador, pedir `/.env`, `/composer.json` o `/vendor/` no devuelve su contenido.
-- [ ] Con el servidor apuntando a la raíz del proyecto (en vez de a `public/`), pedir `/.env`, `/.git/`, `/composer.json`, `/task.md` o `/vendor/` tampoco devuelve su contenido, y no aparece ningún listado de carpetas ("Index of").
-- [ ] Si la conexión a la base de datos falla, el navegador muestra un error genérico, sin usuario, contraseña ni rutas.
+- [x] Con un `.env` creado, `git status` no muestra el archivo `.env`.
+- [x] `.env.example` existe y no contiene ninguna contraseña ni clave real.
+- [x] `composer.json` solo tiene `phpmailer/phpmailer` y `vlucas/phpdotenv`.
+- [x] Desde el navegador, pedir `/.env`, `/composer.json` o `/vendor/` no devuelve su contenido.
+- [x] Con el servidor apuntando a la raíz del proyecto (en vez de a `public/`), pedir `/.env`, `/.git/`, `/composer.json`, `/task.md` o `/vendor/` tampoco devuelve su contenido, y no aparece ningún listado de carpetas ("Index of").
+- [x] Si la conexión a la base de datos falla, el navegador muestra un error genérico, sin usuario, contraseña ni rutas.
 
 **Logs:** en `data-ai-public/logs/` (`fase-1-intento-1.md`, `fase-1-intento-2.md`…).
 
@@ -104,7 +104,7 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 - `database/schema.sql` con todas las tablas, claves foráneas y restricciones de `specf.md`.
 - `database/datos_prueba.sql` con datos ficticios: datos de empresa inventados, horas 10:00–13:00 y 18:00–20:00, servicios, clientes y citas inventados.
 
-**Criterios de aceptación** `(propuesta — confirmar)`
+**Criterios de aceptación**
 - [ ] `schema.sql` se ejecuta sin errores en una base vacía de MariaDB y crea las tablas: `empresa`, `usuarios`, `tokens_usuario`, `intentos_login`, `servicios`, `horas`, `dias_semana`, `bloqueos`, `clientes`, `citas`, `cita_servicios`, `intentos_reserva`, `gastos`.
 - [ ] `datos_prueba.sql` se carga sin errores después de `schema.sql`, y ningún dato es de una persona o empresa real.
 - [ ] Desde el navegador, pedir `/database/schema.sql` no devuelve su contenido.
@@ -557,3 +557,4 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 - 2026-12-19 – Versión inicial (Nombre: Fco. Javier Delgado Rodríguez)
 - 2026-12-20 – Confirmados los criterios de la fase 1 (Javier)
 - 2026-12-20 – Fase 1: tarea y criterio de protección con `.htaccess` si el servidor apunta a la raíz (Javier)
+- 2026-12-20 – Confirmados los criterios de la fase 2 (Javier)
