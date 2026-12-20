@@ -45,9 +45,5 @@
 **Pendiente de comprobar**
 
 ## Validación humana
-**Estado:** Pendiente de comprobar
-**Fecha:**
-**Quién revisa:**
-**Resultado:** Pendiente de comprobar
-**Observaciones:**
-**Acciones si es incorrecto:**
+- Estado: Incorrecto. Con la base de datos caída y APP_DEBUG=false sale una página de error sin estilos ni logo; debe verse con el diseño de 06-error.
+- Validado por: Javier  Fecha: 2026-12-20
