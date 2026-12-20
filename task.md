@@ -81,13 +81,15 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 - `.env.example` con todas las variables de `specf.md` y valores inventados.
 - `composer.json` con las dos librerías permitidas; `composer.lock` en el repositorio.
 - Conexión a la base de datos con PDO leyendo del `.env`.
+- `.htaccess` en la raíz que deniega todo y `.htaccess` en `public/` que permite el acceso, envía las peticiones a `index.php` y no lista carpetas (`security.md`, "Validación y protección de entradas").
 - Copiar el logo de `disenos/logo.png` a `public/img/logo.png` (la carpeta `disenos/` ya existe y la mantiene el humano: la IA no añade, cambia ni borra nada en ella).
 
-**Criterios de aceptación** 
+**Criterios de aceptación**
 - [ ] Con un `.env` creado, `git status` no muestra el archivo `.env`.
 - [ ] `.env.example` existe y no contiene ninguna contraseña ni clave real.
 - [ ] `composer.json` solo tiene `phpmailer/phpmailer` y `vlucas/phpdotenv`.
 - [ ] Desde el navegador, pedir `/.env`, `/composer.json` o `/vendor/` no devuelve su contenido.
+- [ ] Con el servidor apuntando a la raíz del proyecto (en vez de a `public/`), pedir `/.env`, `/.git/`, `/composer.json`, `/task.md` o `/vendor/` tampoco devuelve su contenido, y no aparece ningún listado de carpetas ("Index of").
 - [ ] Si la conexión a la base de datos falla, el navegador muestra un error genérico, sin usuario, contraseña ni rutas.
 
 **Logs:** en `data-ai-public/logs/` (`fase-1-intento-1.md`, `fase-1-intento-2.md`…).
@@ -554,3 +556,4 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 ## Historial de cambios
 - 2026-12-19 – Versión inicial (Nombre: Fco. Javier Delgado Rodríguez)
 - 2026-12-20 – Confirmados los criterios de la fase 1 (Javier)
+- 2026-12-20 – Fase 1: tarea y criterio de protección con `.htaccess` si el servidor apunta a la raíz (Javier)

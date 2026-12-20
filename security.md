@@ -10,7 +10,7 @@
 | Tokens de recuperación e invitación | `tokens_usuario` | Hash SHA-256; el token solo viaja en el enlace del correo | Nadie |
 | Nombre, apellido, email y teléfono de clientes | `clientes` | Texto | Solo usuarios del panel |
 | Gastos (conceptos, importes y enlaces a facturas) | `gastos` | Texto | Solo usuarios del panel |
-| IP de intentos de login y de reserva | `intentos_login`, `intentos_reserva` | Texto; se borran a los 30 días `(propuesta — confirmar)` | Nadie desde la web |
+| IP de intentos de login y de reserva | `intentos_login`, `intentos_reserva` | Texto; se borran a los 30 días con `scripts/anonimizar.php` | Nadie desde la web |
 | Datos de la empresa (NIF, dirección…) | `empresa` | Texto | Públicos en la web y en las páginas legales (los decide la empresa) |
 | Credenciales de base de datos y SMTP, ruta del panel | `.env` | Solo en `.env` | Nadie; nunca en el repositorio |
 
@@ -65,6 +65,8 @@
 - Las páginas del panel llevan `noindex` y no se enlazan desde la parte pública.
 
 ## Validación y protección de entradas
+
+- **Solo `public/` es accesible desde la web, aunque el servidor esté mal configurado:** un `.htaccess` en la raíz del proyecto deniega el acceso a todo, y otro en `public/` permite el acceso, envía las peticiones a `index.php` y no lista carpetas. Así, si un hosting o Laragon apuntan a la raíz, no se puede leer `.env`, `.git/`, `composer.json`, `vendor/`, `app/`, `config/`, `database/`, `scripts/`, `storage/` ni los intocables.
 
 - **Validación en el servidor de todas las entradas.** La del navegador solo es comodidad.
 - Consultas siempre con PDO y sentencias preparadas (`PDO::ATTR_EMULATE_PREPARES = false`). Nunca se concatenan datos del usuario en el SQL.
@@ -130,3 +132,4 @@
 
 ## Historial de cambios
 - 2026-12-19 – Versión inicial (Nombre: Fco. Javier Delgado Rodríguez)
+- 2026-12-20 – Solo `public/` accesible aunque el servidor apunte a la raíz: `.htaccess` en la raíz y en `public/` (Javier)

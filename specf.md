@@ -46,7 +46,7 @@ app-booking-sister/
 ├── scripts/              ← solo por línea de comandos
 │   ├── instalar.php      ← crea la primera cuenta del panel
 │   ├── recordatorios.php ← recordatorio de 24 h (cron)
-│   └── anonimizar.php    ← plazo RGPD de 3 años (cron)
+│   └── anonimizar.php    ← RGPD: anonimiza clientes de más de 3 años y borra IPs de más de 30 días (cron diario)
 ├── storage/logs/         ← logs del servidor, no se suben (no confundir con data-ai-public/logs/)
 └── public/               ← ÚNICA carpeta accesible desde la web
     ├── index.php
@@ -155,7 +155,7 @@ Las citas creadas o movidas desde el panel pueden ir a cualquier fecha y a cualq
   - Texto: `#F2EDE4` `(propuesta — confirmar)`
   - Error: `#E5484D` `(propuesta — confirmar)`
   - Gastos en las gráficas: `#8C8377` (gris cálido) `(propuesta — confirmar)`
-- **Tipografías** (archivos `woff2` alojados en `public/fonts/`, nunca cargados de Google):
+- **Tipografías** (archivos `.ttf` que aporta el humano en `public/fonts/`, con sus licencias OFL; se cargan con `@font-face` desde el propio proyecto, nunca desde Google): `Cinzel-Regular.ttf`, `Cinzel-Bold.ttf`, `Lato-Regular.ttf`, `Lato-Bold.ttf` y `GreatVibes-Regular.ttf`.
   - Títulos: Cinzel.
   - Detalles decorativos: Great Vibes (nunca en textos largos ni en formularios).
   - Texto y formularios: Lato, 16 px `(propuesta — confirmar)`.
@@ -295,7 +295,7 @@ Las citas creadas o movidas desde el panel pueden ir a cualquier fecha y a cualq
 - **Arrancar en local:** Laragon, con la raíz web apuntando a `public/`.
 - **Correo en local:** los correos van a un capturador local, nunca a direcciones reales. La IA propone cuál en el plan (por ejemplo, Mailpit o el que trae Laragon) y el humano lo aprueba al aprobar el plan. Es una herramienta del equipo, no una librería del proyecto.
 - **Recordatorios:** `php scripts/recordatorios.php`. En producción, por cron cada 15 minutos `(propuesta — confirmar)`.
-- **Anonimización:** `php scripts/anonimizar.php`. En producción, por cron una vez al mes `(propuesta — confirmar)`.
+- **Anonimización y limpieza:** `php scripts/anonimizar.php`. Anonimiza los clientes de más de 3 años y borra los registros de `intentos_login` e `intentos_reserva` de más de 30 días. En producción, por cron una vez al día.
 - **Antes de cerrar cada fase (obligatorio):**
   1. Pruebas manuales de todos los criterios de la fase.
   2. `composer audit` sin vulnerabilidades.
@@ -311,3 +311,4 @@ Las citas creadas o movidas desde el panel pueden ir a cualquier fecha y a cualq
 
 ## Historial de cambios
 - 2026-12-19 – Versión inicial (Nombre: Fco. Javier Delgado Rodríguez)
+- 2026-12-20 – Versión 2 (Nombre: Fco. Javier Delgado Rodríguez)
