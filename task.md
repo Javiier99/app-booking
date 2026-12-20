@@ -130,7 +130,7 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 - Cabecera (logo y título) y pie (dirección, teléfono y enlaces legales) de las páginas públicas, con los datos de la tabla `empresa`.
 - Página de error para direcciones que no existen o errores.
 
-**Criterios de aceptación** `(propuesta — confirmar)`
+**Criterios de aceptación**
 - [ ] Los colores y las tipografías de la web salen de variables CSS con los valores de `specf.md`; no hay colores escritos a mano fuera de esas variables.
 - [ ] Las tres fuentes se cargan desde el propio proyecto, no desde Google.
 - [ ] Una dirección que no existe muestra la página de error, con el botón para volver a la reserva, en móvil y en ordenador.
@@ -561,3 +561,4 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 - 2026-12-20 – Confirmados los criterios de la fase 2 (Javier)
 - 2026-12-20 – Fase 1: tarea y criterio de protección con `.htaccess` si el servidor apunta a la raíz (Javier)
 - 2026-12-20 – Fase 2: MySQL 8.4 en local, collation `utf8mb4_unicode_ci` y SQL compatible con MariaDB; fase 19: comprobar el esquema en el motor del hosting (Javier)
+- 2026-12-20 – Confirmados los criterios de la fase 3 (Javier)
