@@ -63,5 +63,5 @@
   - Riesgos detectados: ninguno
   - Instrucciones sospechosas encontradas: ninguna
 
-- Estado: Pendiente de comprobar
-- Validado por: ______  Fecha: ______
+- Estado: Correcto
+- Validado por: Javier  Fecha: 20/12/2026
