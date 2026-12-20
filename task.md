@@ -85,12 +85,12 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 - Copiar el logo de `disenos/logo.png` a `public/img/logo.png` (la carpeta `disenos/` ya existe y la mantiene el humano: la IA no añade, cambia ni borra nada en ella).
 
 **Criterios de aceptación**
-- [x] Con un `.env` creado, `git status` no muestra el archivo `.env`.
-- [x] `.env.example` existe y no contiene ninguna contraseña ni clave real.
-- [x] `composer.json` solo tiene `phpmailer/phpmailer` y `vlucas/phpdotenv`.
-- [x] Desde el navegador, pedir `/.env`, `/composer.json` o `/vendor/` no devuelve su contenido.
-- [x] Con el servidor apuntando a la raíz del proyecto (en vez de a `public/`), pedir `/.env`, `/.git/`, `/composer.json`, `/task.md` o `/vendor/` tampoco devuelve su contenido, y no aparece ningún listado de carpetas ("Index of").
-- [x] Si la conexión a la base de datos falla, el navegador muestra un error genérico, sin usuario, contraseña ni rutas.
+- [ ] Con un `.env` creado, `git status` no muestra el archivo `.env`.
+- [ ] `.env.example` existe y no contiene ninguna contraseña ni clave real.
+- [ ] `composer.json` solo tiene `phpmailer/phpmailer` y `vlucas/phpdotenv`.
+- [ ] Desde el navegador, pedir `/.env`, `/composer.json` o `/vendor/` no devuelve su contenido.
+- [ ] Con el servidor apuntando a la raíz del proyecto (en vez de a `public/`), pedir `/.env`, `/.git/`, `/composer.json`, `/task.md` o `/vendor/` tampoco devuelve su contenido, y no aparece ningún listado de carpetas ("Index of").
+- [ ] Si la conexión a la base de datos falla, el navegador muestra un error genérico, sin usuario, contraseña ni rutas.
 
 **Logs:** en `data-ai-public/logs/` (`fase-1-intento-1.md`, `fase-1-intento-2.md`…).
 
@@ -98,15 +98,16 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 
 ## Fase 2 – Base de datos y datos de prueba
 
-**Objetivo:** todas las tablas existen en MariaDB con sus restricciones, y hay datos de prueba ficticios para probar el resto de fases.
+**Objetivo:** todas las tablas existen en la base de datos (MySQL 8.4 en local, compatible con MariaDB 10.11+) con sus restricciones, y hay datos de prueba ficticios para probar el resto de fases.
 
 **Tareas**
 - `database/schema.sql` con todas las tablas, claves foráneas y restricciones de `specf.md`.
 - `database/datos_prueba.sql` con datos ficticios: datos de empresa inventados, horas 10:00–13:00 y 18:00–20:00, servicios, clientes y citas inventados.
 
 **Criterios de aceptación**
-- [ ] `schema.sql` se ejecuta sin errores en una base vacía de MariaDB y crea las tablas: `empresa`, `usuarios`, `tokens_usuario`, `intentos_login`, `servicios`, `horas`, `dias_semana`, `bloqueos`, `clientes`, `citas`, `cita_servicios`, `intentos_reserva`, `gastos`.
+- [ ] `schema.sql` se ejecuta sin errores en una base vacía de MySQL 8.4 y crea las tablas: `empresa`, `usuarios`, `tokens_usuario`, `intentos_login`, `servicios`, `horas`, `dias_semana`, `bloqueos`, `clientes`, `citas`, `cita_servicios`, `intentos_reserva`, `gastos`.
 - [ ] `datos_prueba.sql` se carga sin errores después de `schema.sql`, y ningún dato es de una persona o empresa real.
+- [ ] `schema.sql` y `datos_prueba.sql` usan `utf8mb4` con collation `utf8mb4_unicode_ci`, y no contienen `utf8mb4_0900_ai_ci` ni nada exclusivo de MySQL que MariaDB 10.11+ no acepte.
 - [ ] Desde el navegador, pedir `/database/schema.sql` no devuelve su contenido.
 - [ ] Insertar dos clientes con el mismo email da error.
 - [ ] Insertar dos citas no canceladas con la misma fecha y hora da error; si una de las dos está cancelada, se permite.
@@ -539,6 +540,7 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 - [ ] La web solo se abre por HTTPS: entrar por `http://` lleva a `https://`.
 - [ ] Desde el navegador, pedir `/.env`, `/composer.json`, `/database/schema.sql`, `/scripts/recordatorios.php` o `/storage/logs/` no devuelve su contenido.
 - [ ] Una dirección que provoca un error muestra la página de error genérica, sin rutas, consultas ni datos.
+- [ ] `database/schema.sql` se carga sin errores en el motor real del hosting (MySQL 8.4+ o MariaDB 10.11+).
 - [ ] La base de datos de producción no contiene nada de `datos_prueba.sql`, y su usuario no es root ni tiene permisos sobre otras bases.
 - [ ] La ruta del panel de producción es distinta de la de local y no aparece en ningún archivo del repositorio ni en `publicacion.md`.
 - [ ] Las cookies de sesión tienen `Secure`, `HttpOnly` y `SameSite` (comprobado en las herramientas del navegador).
@@ -556,5 +558,6 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 ## Historial de cambios
 - 2026-12-19 – Versión inicial (Nombre: Fco. Javier Delgado Rodríguez)
 - 2026-12-20 – Confirmados los criterios de la fase 1 (Javier)
-- 2026-12-20 – Fase 1: tarea y criterio de protección con `.htaccess` si el servidor apunta a la raíz (Javier)
 - 2026-12-20 – Confirmados los criterios de la fase 2 (Javier)
+- 2026-12-20 – Fase 1: tarea y criterio de protección con `.htaccess` si el servidor apunta a la raíz (Javier)
+- 2026-12-20 – Fase 2: MySQL 8.4 en local, collation `utf8mb4_unicode_ci` y SQL compatible con MariaDB; fase 19: comprobar el esquema en el motor del hosting (Javier)
