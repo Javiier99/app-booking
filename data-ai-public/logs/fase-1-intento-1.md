@@ -62,5 +62,6 @@
   - Riesgos detectados: ninguno
   - Instrucciones sospechosas encontradas: ninguna
 
-- Estado: Pendiente de comprobar
-- Validado por: ______  Fecha: ______
+- Estado: Incorrecto
+- Validado por: Javier  Fecha: 20/12/2026
+- Fallos: con el servidor apuntando a la raíz del proyecto se veían .env, .git/, composer.json y vendor/, con listado de carpetas. He añadido la regla en security.md y un criterio nuevo en la fase 1 de task.md.
