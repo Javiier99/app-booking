@@ -1,0 +1,554 @@
+# task.md — App de reservas MDR Nails
+
+> **Archivo intocable.** Solo el humano lo modifica. La IA no escribe nada en él: el plan y los logs van en `data-ai-public/`.
+
+## Antes de modificar nada (en cada sesión)
+
+Cada vez que empieces a trabajar (también en una conversación nueva) y **antes de modificar ningún archivo**, haz esto en orden:
+1. Lee los cuatro intocables: `task.md`, `agent.md`, `specf.md` y `security.md`.
+2. Lee `data-ai-public/plan.md` y todos los logs de `data-ai-public/logs/`.
+3. Mira en qué rama estás (`git branch`) y qué cambios hay sin guardar (`git status`).
+4. Escribe un resumen corto antes de empezar:
+   - en qué fase estáis y cuál fue la última fase cerrada como `Correcto` (con nombre y fecha);
+   - si el último log está en `Pendiente de comprobar` o en `Incorrecto`, y qué hay que corregir;
+   - qué vas a hacer ahora y qué reglas de `security.md` afectan a ese trabajo.
+5. Si algo no cuadra (una fase sin firmar, una rama que no corresponde, cambios que no sabes de dónde vienen, un plan sin aprobar), **detente y avisa**; no lo arregles por tu cuenta.
+
+La seguridad va siempre primero: antes de cada cambio, comprueba que cumple `security.md`. Si una tarea choca con la seguridad, no la hagas y anótalo.
+
+## Reglas para la IA
+
+- Lee `task.md`, `agent.md`, `specf.md` y `security.md` antes de hacer cualquier cosa.
+- **No modifiques nunca** `task.md`, `agent.md`, `specf.md`, `security.md` ni nada de la carpeta `disenos/`. Solo puedes escribir en el código del proyecto, en `data-ai-public/plan.md`, en `data-ai-public/publicacion.md` (fase 19) y en archivos **nuevos** de `data-ai-public/logs/`.
+- No uses nada de la carpeta `data-ai/`: es material privado del humano y no forma parte del proyecto.
+- No escribas código hasta que exista un `data-ai-public/plan.md` aprobado con nombre y fecha de un humano.
+- Antes de programar una pantalla, abre su diseño (HTML) en `disenos/` y síguelo según las reglas de `specf.md` (sección "Diseños de referencia"). Es una referencia: no copies el archivo, reescribe la pantalla con tu propio código. Los diseños están por debajo de los cuatro intocables: si chocan, gana el intocable y se anota.
+- Trabaja cada fase en su propia rama (`fase-N-nombre`). Nunca hagas push ni merge a `main`.
+- Al terminar una fase, crea su log en `data-ai-public/logs/fase-N-intento-X.md` (por ejemplo, `fase-1-intento-1.md`) con la plantilla de este archivo y el estado `Pendiente de comprobar`.
+- No borres ni cambies logs anteriores. Si una fase vuelve como `Incorrecto`, corrige en la misma rama y crea un archivo nuevo con el intento siguiente (`fase-1-intento-2.md`…).
+- **NO empieces la fase siguiente** hasta que la fase actual tenga las tres cosas:
+  1. pruebas hechas por un humano,
+  2. su nombre y la fecha,
+  3. estado `Correcto`.
+  Si falta cualquiera, detente y avisa.
+- Nunca escribas tú `Correcto`, `Incorrecto` ni "Validado por": los escribe el humano en el archivo del log.
+- Si hay contradicciones entre archivos, anótalas en el log (o en `plan.md` si las ves al planificar) y aplica provisionalmente la jerarquía
+  `security.md > specf.md > task.md > agent.md > plan.md`. La decisión final es del humano.
+- Los criterios marcados `(propuesta — confirmar)` no son definitivos hasta que el humano quite la marca. Si al empezar una fase sus criterios siguen marcados, avisa antes de programar.
+- El repositorio es **público**: ningún log puede contener contraseñas, claves, datos personales reales ni la ruta real del panel.
+
+## Plantilla de log de fase
+
+Cada log es un archivo propio: `data-ai-public/logs/fase-N-intento-X.md`.
+
+```markdown
+# Log fase N – intento X
+- Fecha:
+- Situación al empezar: (fase, última fase en `Correcto`, rama, estado del log anterior)
+- Rama / commit:
+- Plan aplicado: plan.md vX
+- Criterios: (uno por uno: cumple / no cumple)
+- Pruebas realizadas:
+- Datos de prueba (siempre ficticios):
+- Errores detectados:
+- Contradicciones (y regla aplicada provisionalmente):
+- Seguridad: (bloque completo de security.md)
+- Estado: Pendiente de comprobar
+- Validado por: ______  Fecha: ______
+```
+
+---
+
+## Criterios que se comprueban en todas las fases
+
+Además de los criterios propios de cada fase, en **todas** se comprueba:
+- [ ] Buscar `tailwind`, `googleapis` o `gstatic` en `app/` y `public/` no da ningún resultado, y la pestaña Red del navegador no muestra nada cargado de otros dominios.
+- [ ] `git status` no muestra nada de `data-ai/` ni el `.env`, y la rama de la fase no cambia `task.md`, `agent.md`, `specf.md`, `security.md` ni `disenos/` (comprobado con `git diff main --stat`).
+- [ ] `composer audit` no muestra vulnerabilidades y `php -l` no da errores en ningún `.php`.
+- [ ] Cada pantalla y correo de la fase tiene los mismos bloques, en el mismo orden, que su diseño de `disenos/`.
+- [ ] En un móvil de 360 px y en un ordenador de 1440 px, cada pantalla de la fase sigue su diseño de ese tamaño y la página no obliga a desplazarse de lado.
+- [ ] La fase no hace nada de fases posteriores: lo que falte para más adelante se anota en el log.
+
+---
+
+## Fase 1 – Estructura del proyecto y `.env`
+
+**Objetivo:** existe la estructura de carpetas de `specf.md`, con las librerías instaladas, el `.env` fuera de git y la conexión a la base de datos lista.
+
+**Tareas**
+- Crear la estructura de carpetas de `specf.md`, con `public/` como única carpeta accesible desde la web.
+- Completar el `.gitignore` que ya existe (sin quitar nada) para que incluya al menos `.env`, `vendor/`, `storage/logs/`, `public/uploads/` y `data-ai/`, dejando un `.gitkeep` en las carpetas que deben existir vacías.
+- `.env.example` con todas las variables de `specf.md` y valores inventados.
+- `composer.json` con las dos librerías permitidas; `composer.lock` en el repositorio.
+- Conexión a la base de datos con PDO leyendo del `.env`.
+- Copiar el logo de `disenos/logo.png` a `public/img/logo.png` (la carpeta `disenos/` ya existe y la mantiene el humano: la IA no añade, cambia ni borra nada en ella).
+
+**Criterios de aceptación** `(propuesta — confirmar)`
+- [ ] Con un `.env` creado, `git status` no muestra el archivo `.env`.
+- [ ] `.env.example` existe y no contiene ninguna contraseña ni clave real.
+- [ ] `composer.json` solo tiene `phpmailer/phpmailer` y `vlucas/phpdotenv`.
+- [ ] Desde el navegador, pedir `/.env`, `/composer.json` o `/vendor/` no devuelve su contenido.
+- [ ] Si la conexión a la base de datos falla, el navegador muestra un error genérico, sin usuario, contraseña ni rutas.
+
+**Logs:** en `data-ai-public/logs/` (`fase-1-intento-1.md`, `fase-1-intento-2.md`…).
+
+---
+
+## Fase 2 – Base de datos y datos de prueba
+
+**Objetivo:** todas las tablas existen en MariaDB con sus restricciones, y hay datos de prueba ficticios para probar el resto de fases.
+
+**Tareas**
+- `database/schema.sql` con todas las tablas, claves foráneas y restricciones de `specf.md`.
+- `database/datos_prueba.sql` con datos ficticios: datos de empresa inventados, horas 10:00–13:00 y 18:00–20:00, servicios, clientes y citas inventados.
+
+**Criterios de aceptación** `(propuesta — confirmar)`
+- [ ] `schema.sql` se ejecuta sin errores en una base vacía de MariaDB y crea las tablas: `empresa`, `usuarios`, `tokens_usuario`, `intentos_login`, `servicios`, `horas`, `dias_semana`, `bloqueos`, `clientes`, `citas`, `cita_servicios`, `intentos_reserva`, `gastos`.
+- [ ] `datos_prueba.sql` se carga sin errores después de `schema.sql`, y ningún dato es de una persona o empresa real.
+- [ ] Desde el navegador, pedir `/database/schema.sql` no devuelve su contenido.
+- [ ] Insertar dos clientes con el mismo email da error.
+- [ ] Insertar dos citas no canceladas con la misma fecha y hora da error; si una de las dos está cancelada, se permite.
+- [ ] No se puede insertar una cita con un `id_cliente` que no existe.
+- [ ] Una descripción de servicio de 301 caracteres se rechaza.
+
+**Logs:** en `data-ai-public/logs/` (`fase-2-intento-1.md`, `fase-2-intento-2.md`…).
+
+---
+
+## Fase 3 – Base visual y página de error
+
+**Objetivo:** existe la base de estilos que usarán todas las pantallas (colores, fuentes, botones, campos y tarjetas), la cabecera y el pie de las páginas públicas y la página de error.
+
+**Diseños de referencia:** `06-error` y `06-error-escritorio`. Para los estilos comunes, la cabecera y el pie, cualquier pantalla pública de `disenos/`.
+
+**Tareas**
+- Hoja de estilos propia con los colores y las tipografías de `specf.md` como variables CSS, y los estilos comunes: botones, campos, tarjetas, popups y mensajes de error.
+- Fuentes Cinzel, Great Vibes y Lato alojadas en el proyecto.
+- Cabecera (logo y título) y pie (dirección, teléfono y enlaces legales) de las páginas públicas, con los datos de la tabla `empresa`.
+- Página de error para direcciones que no existen o errores.
+
+**Criterios de aceptación** `(propuesta — confirmar)`
+- [ ] Los colores y las tipografías de la web salen de variables CSS con los valores de `specf.md`; no hay colores escritos a mano fuera de esas variables.
+- [ ] Las tres fuentes se cargan desde el propio proyecto, no desde Google.
+- [ ] Una dirección que no existe muestra la página de error, con el botón para volver a la reserva, en móvil y en ordenador.
+- [ ] El pie muestra la dirección y el teléfono de la tabla `empresa` (datos de prueba); no están escritos en el código.
+- [ ] Con `APP_DEBUG=false`, un error muestra la página de error genérica, sin rutas, consultas ni datos.
+
+**Logs:** en `data-ai-public/logs/` (`fase-3-intento-1.md`, `fase-3-intento-2.md`…).
+
+---
+
+## Fase 4 – Inicio de sesión y plantilla del panel
+
+**Objetivo:** el usuario del panel entra por la URL oculta y ve la plantilla del panel con su menú, en ordenador y en móvil.
+
+**Diseños de referencia:** `10-login`, `10-login-movil`, `13b-menu-movil`, y el menú lateral de `13-dashboard`.
+
+**Tareas**
+- `scripts/instalar.php` para crear la primera cuenta.
+- Inicio y cierre de sesión, bloqueo por intentos fallidos, caducidad de sesión y protección CSRF.
+- Plantilla del panel: menú lateral en ordenador y barra con el botón ☰ en móvil.
+- Página de inicio del panel provisional (el dashboard se completa en la fase 17).
+
+**Criterios de aceptación** `(propuesta — confirmar)`
+- [ ] `scripts/instalar.php` solo funciona desde la línea de comandos y no crea nada si ya existe algún usuario.
+- [ ] El login está en la ruta definida en `ADMIN_PATH` del `.env`; no hay ningún enlace a ella en la parte pública y la ruta real no aparece en ningún archivo del repositorio.
+- [ ] Cualquier página del panel pedida sin sesión redirige al login.
+- [ ] Un email inexistente y una contraseña incorrecta muestran el mismo mensaje: "Email o contraseña incorrectos".
+- [ ] Tras 5 intentos fallidos con el mismo email, el login queda bloqueado 15 minutos aunque luego se ponga la contraseña correcta.
+- [ ] En la base de datos la contraseña aparece como hash (`$2y$…`), nunca en texto plano.
+- [ ] Tras 30 minutos sin actividad, la sesión caduca y hay que volver a entrar.
+- [ ] Después de cerrar sesión, pulsar "atrás" en el navegador no muestra datos del panel.
+- [ ] Cualquier formulario del panel enviado sin token CSRF válido se rechaza.
+- [ ] En un ordenador de 1440 px el menú lateral muestra todos los apartados del panel, con el apartado actual resaltado.
+- [ ] En un móvil de 360 px el menú lateral no se ve: arriba aparece la barra con el logo y el botón ☰, que abre y cierra el menú completo, como en `13b-menu-movil`.
+
+**Logs:** en `data-ai-public/logs/` (`fase-4-intento-1.md`, `fase-4-intento-2.md`…).
+
+---
+
+## Fase 5 – Correo, contraseñas y usuarios
+
+**Objetivo:** la app sabe enviar correos, los usuarios recuperan y cambian su contraseña, y se puede invitar al segundo usuario.
+
+**Diseños de referencia:** `11-recuperar-contrasena`, `12-nueva-contrasena`, `26-usuarios`, `27-mi-cuenta`, `33-correo-recuperar-contrasena`, `34-correo-invitacion`. Y la versión `-movil` de cada pantalla.
+
+**Tareas**
+- Módulo de envío de correo con PHPMailer, configurado solo desde el `.env` (`MAIL_ADDRESS`, `MAIL_PASS`, `MAIL_HOST`, `MAIL_PORT`; en local, a un capturador de correo), según la sección "Correo: dos correos distintos" de `specf.md`.
+- Recuperación de contraseña por correo.
+- Página **Mi cuenta**: cambio de la propia contraseña.
+- Página **Usuarios**: invitar al segundo usuario por correo (máximo 2).
+
+**Criterios de aceptación** `(propuesta — confirmar)`
+- [ ] Cambiar la contraseña exige la actual; una nueva de menos de 12 caracteres se rechaza.
+- [ ] Recuperar contraseña con un email existente y con uno inexistente muestra el mismo mensaje; el enlace solo llega al existente, caduca a los 30 minutos y solo funciona una vez.
+- [ ] Con 2 usuarios creados, crear un tercero se rechaza también en el servidor (no solo ocultando el botón).
+- [ ] El usuario invitado recibe un enlace que caduca a las 24 h y pone él su contraseña; quien lo invitó nunca la ve.
+- [ ] Ningún usuario puede borrar su propia cuenta.
+- [ ] En local, los correos de recuperación e invitación llegan al capturador y no salen a direcciones reales.
+- [ ] Cambiar en el `.env` solo `MAIL_ADDRESS` y `MAIL_PASS` (por otra cuenta de prueba) hace que los correos siguientes salgan desde la cuenta nueva, sin tocar código.
+- [ ] Con `MAIL_ADDRESS` vacío, la app funciona, no intenta enviar, lo anota en el log del servidor sin datos personales y el panel muestra el aviso "El correo no está configurado". Al rellenarlo, el aviso desaparece y los correos se envían.
+- [ ] En el panel no hay ningún campo para ver ni cambiar la cuenta de envío ni su contraseña.
+
+**Logs:** en `data-ai-public/logs/` (`fase-5-intento-1.md`, `fase-5-intento-2.md`…).
+
+---
+
+## Fase 6 – Apartado Empresa
+
+**Objetivo:** la empresa edita sus datos y su logo, y los cambios se ven en la web sin tocar código.
+
+**Diseños de referencia:** `25-empresa` y `25-empresa-movil`.
+
+**Tareas**
+- Apartado **Empresa**: nombre, NIF, email, teléfono, WhatsApp, dirección y logo.
+
+**Criterios de aceptación** `(propuesta — confirmar)`
+- [ ] Los cambios en nombre, NIF, email, teléfono, WhatsApp y dirección se guardan y se ven al recargar el apartado Empresa.
+- [ ] Un logo PNG de 1 MB se acepta; un SVG, un `.php` renombrado a `.png` o una imagen de 3 MB se rechazan.
+- [ ] Al cambiar la dirección, el teléfono o el logo, al recargar el cambio aparece en la cabecera y el pie de las páginas públicas y en la página de error.
+
+**Logs:** en `data-ai-public/logs/` (`fase-6-intento-1.md`, `fase-6-intento-2.md`…).
+
+---
+
+## Fase 7 – Servicios
+
+**Objetivo:** la empresa define qué servicios ofrece, a qué precio y en qué orden salen en la reserva.
+
+**Diseños de referencia:** `20-servicios`, `21-popup-nuevo-servicio`. Y la versión `-movil` de cada una.
+
+**Tareas**
+- Página de servicios: crear, editar, activar, desactivar y ordenar con flechas.
+
+**Criterios de aceptación** `(propuesta — confirmar)`
+- [ ] Se crea un servicio con nombre, descripción y precio; una descripción de más de 300 caracteres se rechaza con mensaje.
+- [ ] Un precio negativo o no numérico se rechaza.
+- [ ] En la página de servicios se puede elegir cualquier servicio de la lista (activo o desactivado) para modificarlo en el formulario de la izquierda.
+- [ ] Cada servicio de la lista tiene flechas ↑ ↓ que lo suben o bajan una posición; el primero no puede subir y el último no puede bajar. El nuevo orden se guarda en el campo `orden` y se mantiene al recargar.
+- [ ] En la lista aparece una línea tras el 8.º servicio activo, con el texto "Hasta aquí se ve sin pulsar 'Ver todos'". Los desactivados no cuentan para esos 8.
+- [ ] Un servicio nuevo se añade al final de la lista.
+- [ ] El botón "+ Nuevo servicio" abre un popup con Nombre, Descripción (contador 0/300), Precio y Activo, y el botón "Guardar servicio". Al guardar, el popup se cierra y el servicio nuevo aparece en la lista; con la X se cierra sin guardar nada.
+- [ ] En el popup se aplican las mismas validaciones que al editar: una descripción de más de 300 caracteres o un precio negativo o no numérico se rechazan con mensaje, sin cerrar el popup.
+- [ ] No existe ninguna opción para borrar un servicio; uno desactivado ya no se devuelve en la lista de servicios disponibles para reservar.
+- [ ] En un móvil de 360 px, la lista se ve como tarjetas y el popup ocupa toda la pantalla.
+
+**Logs:** en `data-ai-public/logs/` (`fase-7-intento-1.md`, `fase-7-intento-2.md`…).
+
+---
+
+## Fase 8 – Horario
+
+**Objetivo:** la empresa decide a qué horas trabaja y qué días de la semana abre.
+
+**Diseños de referencia:** `22-horario` y `22-horario-movil`.
+
+**Tareas**
+- Página de horario: lista de horas (activar, desactivar, añadir) y días de la semana (activar, desactivar).
+
+**Criterios de aceptación** `(propuesta — confirmar)`
+- [ ] Se puede añadir una hora nueva (p. ej. 17:00), activarla y desactivarla; no se puede añadir una hora que ya existe.
+- [ ] Cada día de la semana, sábado y domingo incluidos, se puede activar y desactivar.
+- [ ] Al desactivar una hora que tiene citas pendientes, aparece el aviso de la fase 9 si ya existe; si no, se anota en el log para la fase 9.
+
+**Logs:** en `data-ai-public/logs/` (`fase-8-intento-1.md`, `fase-8-intento-2.md`…).
+
+---
+
+## Fase 9 – Días no disponibles
+
+**Objetivo:** la empresa bloquea días sueltos, rangos y franjas horarias, y se le avisa si afectan a citas pendientes.
+
+**Diseños de referencia:** `23-dias-no-disponibles`, `24-popup-citas-afectadas`. Y la versión `-movil` de cada una.
+
+**Tareas**
+- Página de días no disponibles: bloqueos de día suelto, rango y franja horaria.
+- Popup de aviso cuando un bloqueo o una hora desactivada afecta a citas pendientes.
+
+**Criterios de aceptación** `(propuesta — confirmar)`
+- [ ] Se puede crear un bloqueo de día suelto, uno de rango (p. ej. del 1 al 15 de agosto) y uno de franja (p. ej. 24/12 de 18:00 a 20:00, que bloquea las 18:00, 19:00 y 20:00).
+- [ ] Un bloqueo con fecha de fin anterior a la de inicio, o con hora "hasta" anterior a "desde", se rechaza.
+- [ ] Un bloqueo con inicio 25/12 y la fecha de fin vacía bloquea solo el 25/12: el 26/12 sigue disponible, y en el listado aparece como día suelto.
+- [ ] Al bloquear un día o franja, o desactivar una hora, que tiene citas pendientes, aparece un popup con el número de citas afectadas que recomienda hablar con las clientas; si se confirma, se guarda y las citas siguen en pie.
+- [ ] Al borrar un bloqueo, esas fechas y horas vuelven a estar disponibles.
+- [ ] En un móvil de 360 px, los bloqueos se ven como tarjetas y el popup ocupa toda la pantalla.
+
+**Logs:** en `data-ai-public/logs/` (`fase-9-intento-1.md`, `fase-9-intento-2.md`…).
+
+---
+
+## Fase 10 – Reserva pública 1: pasos, calendario y horas
+
+**Objetivo:** la página pública muestra los tres pasos, el calendario solo deja elegir días y horas libres, y la tarjeta "Tu reserva" se actualiza. En esta fase todavía no se guarda la cita.
+
+**Diseños de referencia:** `01-reserva`, `01b-reserva-horas`. Y la versión `-escritorio` de cada una.
+
+**Tareas**
+- Página pública con el formulario por pasos, el calendario dinámico y la tarjeta "Tu reserva".
+- Consulta de horas disponibles por día (devuelve solo horas).
+- Lista de servicios con los 8 primeros visibles y el botón "Ver todos".
+
+**Criterios de aceptación** `(propuesta — confirmar)`
+- [ ] La página pública solo tiene el formulario de reserva y los enlaces a las páginas legales; no hay enlace al panel.
+- [ ] En móvil y en ordenador, la reserva sigue este orden: 1. Tus datos, 2. Fecha y hora, 3. Servicios.
+- [ ] La reserva no tiene campo de observaciones ni ningún otro campo de texto libre.
+- [ ] Si hoy es día 19, en el calendario el 19 y el 20 están deshabilitados y el 21 se puede elegir; los días a más de 60 días vista tampoco se pueden elegir.
+- [ ] Los días de la semana desactivados y los días bloqueados enteros aparecen deshabilitados.
+- [ ] Al pinchar un día, solo aparecen las horas activas sin cita no cancelada y sin bloqueo de franja.
+- [ ] Al cancelar una cita (desde la base de datos de pruebas en esta fase), su hora vuelve a aparecer.
+- [ ] La respuesta de horas disponibles no contiene ningún dato de clientes ni de citas.
+- [ ] Con 20 servicios activos de prueba, se ven los 8 primeros en el orden del panel y el botón "Ver todos los servicios (20)", que despliega los otros 12. Con 8 o menos servicios activos, el botón no aparece.
+- [ ] Un servicio marcado entre los desplegados con "Ver todos" se suma al total y aparece en "Tu reserva" igual que los demás.
+- [ ] Cambiar el orden de los servicios en el panel cambia el orden en la reserva al recargar.
+- [ ] Sin día elegido, la tarjeta "Tu reserva" muestra "Por elegir" en día y hora; sin servicios, "Aún no has elegido servicios" y el total en 0,00 €.
+- [ ] En un ordenador de 1440 px, los pasos van a la izquierda y la tarjeta "Tu reserva" a la derecha, como en `01-reserva-escritorio`. Desde el paso 1 hasta el final del paso 3, al bajar por la página la tarjeta se ve en todo momento y no tapa el pie de página. Muestra el día, la hora, los servicios elegidos y el total actualizados, la casilla de privacidad y el botón "Reservar cita".
+- [ ] En un móvil de 360 px, ninguna tarjeta queda fija en pantalla: la tarjeta "Tu reserva" (día y hora, servicios elegidos, total, casilla de privacidad y botón "Reservar cita") aparece al final, debajo de los servicios.
+- [ ] Al estrechar o ensanchar la ventana, la página pasa de una versión a otra sin perder lo que ya se había escrito ni el día y la hora elegidos.
+
+**Logs:** en `data-ai-public/logs/` (`fase-10-intento-1.md`, `fase-10-intento-2.md`…).
+
+---
+
+## Fase 11 – Reserva pública 2: guardar la cita y página de gracias
+
+**Objetivo:** la reserva se guarda solo si todo es válido, sin poder coger horas ocupadas, y la clienta ve la página de gracias.
+
+**Diseños de referencia:** `01c-reserva-errores`, `02-gracias`. Y la versión `-escritorio` de cada una.
+
+**Tareas**
+- Validación y guardado de la cita, del cliente y de los servicios con su precio.
+- Límites contra abusos: campo trampa, 3 citas pendientes por email y 5 reservas por hora desde la misma IP.
+- Página de gracias.
+
+**Criterios de aceptación** `(propuesta — confirmar)`
+- [ ] Se rechaza con mensaje en español: nombre o apellido de menos de 3 caracteres; email sin @ o sin punto después de la @; teléfono que no sea español de 9 dígitos (+34 opcional); ningún servicio elegido; casilla de privacidad sin marcar.
+- [ ] Si dos personas envían la misma fecha y hora a la vez, solo se guarda una cita; la otra ve "Esa hora acaba de ocuparse, elige otra".
+- [ ] Enviar a mano (sin usar el calendario) un día no permitido, una hora ocupada o una hora desactivada se rechaza en el servidor.
+- [ ] Se pueden elegir varios servicios; el total en € que se ve antes de enviar coincide con el guardado.
+- [ ] Cambiar después el precio de un servicio no cambia el total de las citas ya guardadas.
+- [ ] Un email con 3 citas pendientes futuras no puede reservar una cuarta desde la web.
+- [ ] Si el campo trampa (honeypot) llega relleno, no se crea la cita.
+- [ ] Desde la misma IP, a partir de la 6.ª reserva en una hora se rechazan.
+- [ ] Reservar con un email que ya existe y otro nombre o teléfono asocia la cita a ese cliente y no cambia su ficha.
+- [ ] Un nombre como `Ana <script>alert(1)</script>` se guarda y se muestra como texto en la web y en el panel, sin ejecutarse.
+- [ ] La página de gracias muestra el resumen de la cita, el aviso de revisar la carpeta de spam (solo si la cuenta de envío está configurada) y el botón de WhatsApp; recargarla o cambiar la URL nunca muestra datos de otra cita.
+
+**Logs:** en `data-ai-public/logs/` (`fase-11-intento-1.md`, `fase-11-intento-2.md`…).
+
+---
+
+## Fase 12 – Páginas legales
+
+**Objetivo:** existen la política de privacidad, la de cookies y el aviso legal, con los datos del apartado Empresa.
+
+**Diseños de referencia:** `03-politica-privacidad`, `04-politica-cookies`, `05-aviso-legal`. Y la versión `-escritorio` de cada una.
+
+**Tareas**
+- Páginas de política de privacidad, política de cookies y aviso legal (los textos definitivos los aporta la empresa o su asesor; hasta entonces, textos provisionales marcados como tales).
+
+**Criterios de aceptación** `(propuesta — confirmar)`
+- [ ] Las páginas de privacidad, cookies y aviso legal existen y muestran los datos del apartado Empresa (NIF incluido).
+- [ ] Al cambiar en el apartado Empresa el nombre, la dirección, el teléfono, el email, el WhatsApp o el logo, al recargar el cambio aparece en la página de reserva, la de gracias (también el botón de WhatsApp), las páginas legales y la de error, sin tocar código.
+- [ ] Buscar en el código la dirección, el teléfono o el email de los datos de prueba no da ningún resultado fuera de `database/datos_prueba.sql`.
+
+**Logs:** en `data-ai-public/logs/` (`fase-12-intento-1.md`, `fase-12-intento-2.md`…).
+
+---
+
+## Fase 13 – Correos de reserva y recordatorio
+
+**Objetivo:** la clienta recibe la confirmación y el recordatorio, y la empresa recibe el aviso de cada cita nueva.
+
+**Diseños de referencia:** `30-correo-confirmacion`, `31-correo-recordatorio`, `32-correo-aviso-empresa`.
+
+**Tareas**
+- Correo de confirmación a la clienta al reservar.
+- Correo de aviso a la empresa al reservar.
+- `scripts/recordatorios.php`, pensado para ejecutarse por cron.
+
+**Criterios de aceptación** `(propuesta — confirmar)`
+- [ ] Al reservar, la clienta recibe un correo con fecha, hora, servicios, total y los datos de contacto y WhatsApp de la empresa.
+- [ ] Al reservar, la empresa recibe en el email del apartado Empresa un correo con fecha, hora, servicios, precio a pagar, nombre, apellido, email y teléfono.
+- [ ] Si el envío de un correo falla, la cita se guarda igualmente y el fallo queda en el log del servidor sin datos personales.
+- [ ] Después de cambiar los datos en el apartado Empresa, los correos siguientes salen con los datos nuevos, y el aviso de cita nueva llega al email nuevo de la empresa.
+- [ ] `scripts/recordatorios.php` solo funciona desde la línea de comandos.
+- [ ] Al ejecutarlo, cada cita **pendiente** que empieza dentro de las próximas 24 h recibe un recordatorio, y solo uno: ejecutarlo dos veces seguidas no lo duplica.
+- [ ] Una cita cancelada, realizada o no presentada **nunca** recibe recordatorio.
+- [ ] Todos los correos salen desde `MAIL_ADDRESS` del `.env`, con el nombre de la empresa como remitente; nada de la cuenta de envío está escrito en el código.
+- [ ] Los correos a la clienta llevan como "Responder a" el email del apartado Empresa: si la clienta responde, la respuesta llega a ese email aunque sea distinto de `MAIL_ADDRESS`.
+- [ ] Con `MAIL_ADDRESS` vacío, una reserva se completa igual y no se envía ningún correo.
+- [ ] Un nombre como `Ana <script>alert(1)</script>` aparece como texto en los correos, sin ejecutarse.
+- [ ] En local, ningún correo sale a direcciones reales.
+
+**Logs:** en `data-ai-public/logs/` (`fase-13-intento-1.md`, `fase-13-intento-2.md`…).
+
+---
+
+## Fase 14 – Gestión de citas en el panel
+
+**Objetivo:** la empresa ve, busca, crea, modifica y cancela citas y cambia su estado.
+
+**Diseños de referencia:** `14-citas`, `15-cita-crear`, `16-cita-editar`. Y la versión `-movil` de cada una.
+
+**Tareas**
+- Listado de citas con buscador por email.
+- Crear cita desde el panel.
+- Editar fecha, hora, servicios y estado.
+- Resaltar las citas pasadas que siguen pendientes.
+
+**Criterios de aceptación** `(propuesta — confirmar)`
+- [ ] El listado muestra fecha, hora, nombre del cliente, servicios, total y estado, ordenado por fecha.
+- [ ] Escribir un email en el buscador muestra todas las citas de ese email.
+- [ ] Se puede crear una cita para cualquier fecha (también hoy, mañana o un día bloqueado), pero nunca en una fecha y hora que ya tiene otra cita no cancelada.
+- [ ] Se pueden cambiar fecha, hora, servicios y estado; no existe ninguna opción para borrar una cita.
+- [ ] Mover una cita a una fecha y hora ocupadas se rechaza.
+- [ ] Crear una cita desde el panel no envía ningún correo: ni confirmación a la clienta ni aviso a la empresa.
+- [ ] Una cita creada desde el panel recibe el recordatorio igual que las de la web. Si se crea para hoy o mañana, con menos de 24 h de antelación, el recordatorio sale en la siguiente ejecución de `scripts/recordatorios.php`, siempre que siga pendiente y no haya pasado.
+- [ ] Al cambiar la fecha u hora de una cita no se envía ningún correo de cambio, y el recordatorio se envía según la fecha nueva aunque ya se hubiera enviado el de la fecha anterior.
+- [ ] Añadir un servicio lo añade con el precio actual y sube el total; quitarlo baja el total; no se puede dejar una cita sin servicios.
+- [ ] Marcar una cita como cancelada deja su hora libre en el calendario público.
+- [ ] Los estados posibles son pendiente, realizada (= pagada), cancelada y no presentado, y solo se cambian desde el panel.
+- [ ] Las citas con fecha pasada que siguen en pendiente aparecen resaltadas.
+- [ ] En un móvil de 360 px, las citas se ven como tarjetas, y crear y editar una cita se puede hacer entero desde el móvil.
+
+**Logs:** en `data-ai-public/logs/` (`fase-14-intento-1.md`, `fase-14-intento-2.md`…).
+
+---
+
+## Fase 15 – Clientes, mejores clientes y anonimización
+
+**Objetivo:** la empresa ve sus clientes, los busca, ve lo que ha gastado cada una y quién gasta más; los datos antiguos se anonimizan.
+
+**Diseños de referencia:** `17-clientes`, `17b-popup-filtros-clientes`, `18-popup-ingresos-cliente`, `18b-popup-editar-cliente`, `19-mejores-clientes`. Y la versión `-movil` de cada una.
+
+**Tareas**
+- Listado de clientes con el popup de filtros y los popups "Ver ingresos" y "Editar".
+- Apartado de mejores clientes.
+- `scripts/anonimizar.php` para el plazo de 3 años.
+
+**Criterios de aceptación** `(propuesta — confirmar)`
+- [ ] El listado muestra un cliente por email con nombre, apellido, email, teléfono y número de citas.
+- [ ] El botón "Filtros" abre un popup con Nombre o apellido, Teléfono y Email. Al aplicar, la lista muestra solo los clientes que cumplen todos los filtros rellenados; "Limpiar" los quita y vuelve a mostrar todos.
+- [ ] Con un cliente de prueba "Lucía Navarro", teléfono 612345678: buscar "lucia", "navarro" o "nav" lo encuentra; buscar "612 345", "345678" o "+34612345678" en teléfono también.
+- [ ] Un filtro sin resultados muestra el mensaje "No hay clientes con esos filtros".
+- [ ] Cada fila del listado tiene los botones "Ver ingresos" y "Editar", y los dos abren un popup en la misma página, sin cambiar de página.
+- [ ] "Ver ingresos" muestra el total gastado (solo citas realizadas), el número de citas realizadas y la lista de sus citas. Con datos de prueba (2 citas realizadas de 20 € y 25 € y 1 cancelada de 30 €) muestra 45 € y 2 citas realizadas.
+- [ ] En el popup "Editar", los cambios en nombre, apellido, email o teléfono se guardan y se reflejan en todas sus citas; cambiar el email por uno que ya tiene otro cliente se rechaza con mensaje, sin cerrar el popup.
+- [ ] Los dos popups se cierran con la X; "Ver ingresos" también con "Cerrar" y "Editar" al guardar. Al cerrarlos, la lista sigue igual que antes, con los mismos filtros aplicados.
+- [ ] El enlace "Editar ficha de la clienta" de la pantalla de editar cita abre el mismo popup "Editar".
+- [ ] Mejores clientes muestra los 10 que más han gastado, sumando solo citas realizadas.
+- [ ] Al ejecutar `scripts/anonimizar.php`, un cliente cuya última cita fue hace más de 3 años queda con nombre, apellido, email y teléfono anonimizados, y sus citas siguen contando en los ingresos.
+- [ ] `scripts/anonimizar.php` solo funciona desde la línea de comandos.
+- [ ] En un móvil de 360 px, los listados se ven como tarjetas y los popups ocupan toda la pantalla.
+
+**Logs:** en `data-ai-public/logs/` (`fase-15-intento-1.md`, `fase-15-intento-2.md`…).
+
+---
+
+## Fase 16 – Gastos
+
+**Objetivo:** la empresa apunta, edita, borra y filtra sus gastos.
+
+**Diseños de referencia:** `28-gastos`, `29-gasto-formulario`. Y la versión `-movil` de cada una.
+
+**Tareas**
+- Página de gastos: apuntar, editar, borrar y filtrar.
+
+**Criterios de aceptación** `(propuesta — confirmar)`
+- [ ] Se puede apuntar un gasto con fecha, concepto, categoría (Material, Alquiler, Suministros, Cuotas e impuestos u Otros) e importe; el enlace a la factura es opcional.
+- [ ] Se rechazan: importe 0, negativo o no numérico; concepto vacío o de más de 150 caracteres; enlace que no empiece por `https://` (p. ej. `javascript:alert(1)`).
+- [ ] El enlace a la factura se abre en una pestaña nueva y la app nunca lo visita por su cuenta.
+- [ ] Un gasto se puede editar y borrar, y borrar pide confirmación.
+- [ ] El listado de gastos se filtra por mes y por categoría y muestra el total de lo filtrado.
+- [ ] En un móvil de 360 px, los gastos se ven como tarjetas.
+
+**Logs:** en `data-ai-public/logs/` (`fase-16-intento-1.md`, `fase-16-intento-2.md`…).
+
+---
+
+## Fase 17 – Dashboard
+
+**Objetivo:** la página principal del panel muestra cuánto se ingresa, cuánto se gasta y el beneficio de cualquier periodo.
+
+**Diseños de referencia:** `13-dashboard` y `13-dashboard-movil`.
+
+**Tareas**
+- Dashboard (página principal del panel) con ingresos, ingresos previstos, gastos, beneficio, gráfica mensual, gastos por categoría y el botón "Añadir gasto".
+
+**Criterios de aceptación** `(propuesta — confirmar)`
+- [ ] El dashboard muestra los ingresos (suma de citas realizadas) del periodo elegido: día, semana, mes o rango de fechas.
+- [ ] Aparte, muestra los ingresos previstos (suma de citas pendientes) del mismo periodo.
+- [ ] La gráfica por meses muestra, en cada mes, una barra de ingresos y otra de gastos, y se dibuja sin librerías ni servicios externos.
+- [ ] Con datos de prueba conocidos (p. ej. 3 citas realizadas de 20 € en enero y 1 cancelada), la gráfica y las cifras dan 60 € de ingresos en enero.
+- [ ] El dashboard muestra los gastos del periodo elegido, con el mismo selector que los ingresos.
+- [ ] El bloque "Gastos por categoría" muestra el total de cada categoría en el periodo elegido.
+- [ ] Con 2 gastos de prueba en enero (10 € de material y 15 € de suministros), el dashboard da 25 € de gastos en enero, 10 € en Material y 15 € en Suministros.
+- [ ] El dashboard muestra el beneficio del periodo elegido: ingresos de citas realizadas menos gastos, sin contar las pendientes. Con los datos de prueba de enero (60 € de ingresos y 25 € de gastos) da 35 €.
+- [ ] Si los gastos superan a los ingresos, el beneficio sale en negativo (con signo menos y en color de error).
+- [ ] El dashboard tiene un botón "Añadir gasto" que abre el formulario de gasto; al guardar se vuelve al dashboard, y la tarjeta de gastos, el beneficio y los gastos por categoría ya incluyen el gasto nuevo.
+- [ ] En un móvil de 360 px, el dashboard muestra el selector de periodo, el botón "Añadir gasto", las cuatro tarjetas en 2 x 2, la gráfica y los gastos por categoría, como en `13-dashboard-movil`. La página no se desplaza de lado (la gráfica puede deslizarse dentro de su recuadro).
+
+**Logs:** en `data-ai-public/logs/` (`fase-17-intento-1.md`, `fase-17-intento-2.md`…).
+
+---
+
+## Fase 18 – README final
+
+**Objetivo:** al terminar el proyecto, el repositorio explica qué es la app y cómo arrancarla en local, sin exponer nada privado.
+
+**Tareas**
+- Escribir `README.md` (sustituye al que existe): qué es la app y para quién, tecnología, cómo instalarla en local con `.env.example` y los datos de prueba, cómo se ha trabajado (archivos intocables, `disenos/`, plan y logs en `data-ai-public/`) y la licencia.
+- En el apartado de licencia: todos los derechos reservados, igual que el archivo `LICENSE`, y el nombre MDR Nails y su logo no se pueden usar sin permiso de su titular.
+
+**Criterios de aceptación** `(propuesta — confirmar)`
+- [ ] Siguiendo solo el README en un equipo con Laragon y una base de datos vacía, la app arranca con los datos de prueba.
+- [ ] El README no contiene la ruta del panel, contraseñas, claves ni datos personales reales.
+- [ ] El README dice que el código no tiene licencia de uso (todos los derechos reservados) y coincide con `LICENSE`.
+
+**Logs:** en `data-ai-public/logs/` (`fase-18-intento-1.md`, `fase-18-intento-2.md`…).
+
+---
+
+## Fase 19 – Publicación en el hosting (última)
+
+**Objetivo:** la web funciona en el hosting real, con HTTPS, sin datos de prueba y con los recordatorios programados.
+
+**Antes de empezar:** esta fase no empieza hasta que el humano haya elegido hosting y dominio y lo haya escrito en `specf.md` (sección "Pendiente de decidir"). Si no está, la IA se detiene y avisa.
+
+**Quién hace qué:** la IA nunca entra en el hosting (`security.md`, "Límites de la IA"). La IA lo deja todo preparado en local y escribe la guía; el humano la sigue en el hosting.
+
+**Tareas de la IA (en local)**
+- Escribir `data-ai-public/publicacion.md`: guía paso a paso para publicar en el hosting elegido, sin contraseñas, sin la ruta del panel y sin datos del hosting (usuario, IP o rutas del servidor).
+- Dejar lista la configuración de producción: `APP_ENV=production`, `APP_DEBUG=false`, cookies de sesión `Secure`, `HttpOnly` y `SameSite`, redirección de HTTP a HTTPS y acceso desde la web solo a `public/`.
+- Comprobar en local, con la configuración de producción, que los errores muestran la página genérica.
+
+**Tareas del humano (en el hosting, siguiendo la guía)**
+- Crear la base de datos y un usuario con permisos solo sobre ella, y cargar `database/schema.sql` (sin `datos_prueba.sql`).
+- Subir el proyecto con la raíz web en `public/`, crear el `.env` de producción (con un `ADMIN_PATH` distinto del de local y el correo de envío) e instalar las librerías sin las de desarrollo.
+- Activar HTTPS.
+- Crear la primera cuenta con `php scripts/instalar.php` y rellenar el apartado Empresa con los datos reales.
+- Poner en las páginas legales los textos definitivos que aporte la empresa o su asesor.
+- Programar el cron de `scripts/recordatorios.php` y de `scripts/anonimizar.php` con la frecuencia de `specf.md`.
+- Configurar SPF y DKIM del dominio para el correo de envío.
+- Activar las copias de seguridad de la base de datos del hosting.
+
+**Criterios de aceptación** `(propuesta — confirmar)`
+- [ ] La web solo se abre por HTTPS: entrar por `http://` lleva a `https://`.
+- [ ] Desde el navegador, pedir `/.env`, `/composer.json`, `/database/schema.sql`, `/scripts/recordatorios.php` o `/storage/logs/` no devuelve su contenido.
+- [ ] Una dirección que provoca un error muestra la página de error genérica, sin rutas, consultas ni datos.
+- [ ] La base de datos de producción no contiene nada de `datos_prueba.sql`, y su usuario no es root ni tiene permisos sobre otras bases.
+- [ ] La ruta del panel de producción es distinta de la de local y no aparece en ningún archivo del repositorio ni en `publicacion.md`.
+- [ ] Las cookies de sesión tienen `Secure`, `HttpOnly` y `SameSite` (comprobado en las herramientas del navegador).
+- [ ] Una reserva de prueba en la web real, con un email creado solo para pruebas, envía la confirmación a ese email y el aviso al email del apartado Empresa. Después, la cita de prueba se cancela desde el panel.
+- [ ] Una cita de prueba que empieza dentro de las próximas 24 h recibe el recordatorio una sola vez, enviado por el cron.
+- [ ] El dominio tiene SPF y DKIM configurados para `MAIL_ADDRESS`.
+- [ ] Las páginas legales muestran los textos definitivos y los datos reales del apartado Empresa.
+- [ ] El hosting hace copias de seguridad de la base de datos, y ninguna copia está en el repositorio.
+- [ ] `data-ai-public/publicacion.md` no contiene contraseñas, la ruta del panel ni datos del hosting.
+
+**Logs:** en `data-ai-public/logs/` (`fase-19-intento-1.md`, `fase-19-intento-2.md`…).
+
+---
+
+## Historial de cambios
+- 2026-12-19 – Versión inicial (Nombre: Fco. Javier Delgado Rodríguez)

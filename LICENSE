@@ -1,21 +1,41 @@
-MIT License
+Copyright (c) 2026 [Tu nombre y apellidos]
+Todos los derechos reservados.
 
-Copyright (c) 2026 Javier
+Este repositorio es público solo para que se pueda consultar. No se concede
+ninguna licencia: no está permitido copiar, usar, modificar, distribuir ni
+crear obras derivadas de su contenido, ni total ni parcialmente, sin permiso
+previo y por escrito del titular.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+Las condiciones de servicio de GitHub permiten a sus usuarios ver este
+repositorio y hacer un fork dentro de GitHub. Eso no da permiso para usar
+el contenido fuera de GitHub.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+El nombre MDR Nails y su logo pertenecen a su titular y no se pueden usar
+sin su permiso.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+Las librerías de terceros que se instalan con Composer (carpeta vendor/,
+que no forma parte de este repositorio) tienen sus propias licencias.
+
+Para pedir permiso, contacta con el titular a través de GitHub.
+
+------------------------------------------------------------------------
+
+Copyright (c) 2026 [Your full name]
+All rights reserved.
+
+This repository is public for viewing only. No license is granted: you may
+not copy, use, modify, distribute or create derivative works from any of its
+contents, in whole or in part, without prior written permission from the
+copyright holder.
+
+GitHub's Terms of Service allow its users to view and fork this repository
+within GitHub. That does not grant permission to use its contents outside
+GitHub.
+
+The MDR Nails name and logo belong to their owner and may not be used
+without permission.
+
+Third-party libraries installed with Composer (the vendor/ folder, which is
+not part of this repository) have their own licenses.
+
+To ask for permission, contact the copyright holder through GitHub.

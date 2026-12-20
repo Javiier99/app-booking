@@ -1,0 +1,313 @@
+# specf.md — Cómo se construye la app
+
+> **Archivo intocable.** Tecnología, estructura, base de datos, diseño, guardarraíles y procesos.
+> Las reglas de seguridad están solo en `security.md`.
+
+## Tecnología
+
+- **Backend:** PHP 8.2 o superior, **sin framework**.
+- **Frontend:** HTML5, CSS y JavaScript **sin librerías ni frameworks**. El calendario y la gráfica del dashboard se hacen a mano.
+- **Base de datos:** MariaDB 10.11 o superior, relacional, motor InnoDB, codificación `utf8mb4`, modo estricto (`STRICT_TRANS_TABLES`).
+- **Gestor de dependencias:** Composer.
+- **Librerías permitidas (lista cerrada):**
+  - `phpmailer/phpmailer`: envío de correos por SMTP.
+  - `vlucas/phpdotenv`: lectura del `.env`.
+- **Funciones nativas de PHP que se usan en lugar de librerías:** PDO (base de datos), `password_hash` / `password_verify` (contraseñas), `random_bytes` (tokens), `finfo` (tipo real de los archivos subidos).
+- **Entorno local:** Laragon (Windows) + HeidiSQL. Laragon suele traer MySQL por defecto: comprobar que se usa MariaDB.
+- **Producción:** hosting compartido. PENDIENTE: proveedor (ver "Pendiente de decidir").
+- **Control de versiones:** Git + GitHub, repositorio **público**.
+- **Idioma:** español. **Moneda:** euro, con formato `25,00 €`. **Fechas:** `dd/mm/aaaa`.
+- **Zona horaria:** `Europe/Madrid` en todos los cálculos de fechas y horas.
+
+## Estructura del proyecto
+
+```
+app-booking-sister/
+├── task.md · agent.md · specf.md · security.md   ← intocables: solo los cambia el humano
+├── disenos/              ← diseños de referencia: un HTML por pantalla y el logo (los pone el humano; la IA solo los mira)
+├── data-ai-public/
+│   ├── plan.md           ← lo escribe la IA y lo aprueba el humano
+│   ├── publicacion.md    ← guía para publicar en el hosting (la escribe la IA en la fase 19)
+│   └── logs/             ← un archivo por fase e intento: fase-N-intento-X.md
+├── data-ai/              ← material privado del humano: no se sube y la IA no lo usa
+├── LICENSE               ← todos los derechos reservados
+├── README.md             ← se escribe en la fase 18
+├── .env                  ← no se sube (secretos)
+├── .env.example          ← se sube, con valores inventados
+├── .gitignore
+├── composer.json
+├── composer.lock         ← se sube (versiones fijadas)
+├── vendor/               ← no se sube
+├── app/                  ← código PHP: controladores, modelos, vistas, correo
+├── config/               ← configuración que lee el .env
+├── database/
+│   ├── schema.sql        ← estructura, sin datos
+│   └── datos_prueba.sql  ← solo datos ficticios
+├── scripts/              ← solo por línea de comandos
+│   ├── instalar.php      ← crea la primera cuenta del panel
+│   ├── recordatorios.php ← recordatorio de 24 h (cron)
+│   └── anonimizar.php    ← plazo RGPD de 3 años (cron)
+├── storage/logs/         ← logs del servidor, no se suben (no confundir con data-ai-public/logs/)
+└── public/               ← ÚNICA carpeta accesible desde la web
+    ├── index.php
+    ├── css/  js/  fonts/
+    ├── img/logo.png      ← copia de disenos/logo.png; se usa hasta que la empresa suba otro
+    └── uploads/          ← logo subido desde el panel, no se sube
+```
+
+## Variables de entorno (`.env`)
+
+Solo los nombres; los valores reales nunca salen del `.env`.
+
+`APP_ENV`, `APP_DEBUG`, `APP_URL`, `ADMIN_PATH`,
+`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS`,
+`MAIL_ADDRESS`, `MAIL_PASS`, `MAIL_HOST`, `MAIL_PORT`.
+
+## Correo: dos correos distintos
+
+| Correo | Dónde está | Quién lo cambia | Para qué sirve |
+|--------|------------|-----------------|----------------|
+| **Correo de envío** | `.env` (`MAIL_ADDRESS`, con `MAIL_PASS`, `MAIL_HOST` y `MAIL_PORT`) | Quien gestiona el servidor, editando el `.env` | Es la cuenta desde la que la web envía **todos** los correos (remitente). No se ve en la web. |
+| **Email de la empresa** | Tabla `empresa`, apartado Empresa del panel | La empresa, desde el panel | Se muestra en la web, en los correos y en las páginas legales. Recibe el aviso de nueva cita. Va como "Responder a" (`Reply-To`) en los correos a la clienta, así que sus respuestas llegan aquí. |
+
+- Pueden ser el mismo correo o distintos; la app funciona igual.
+- El nombre del remitente que ve la clienta es el nombre de la empresa de la tabla `empresa`.
+- Cambiar de buzón en el mismo proveedor: `MAIL_ADDRESS` y `MAIL_PASS`. Cambiar de proveedor: también `MAIL_HOST` y `MAIL_PORT`. Nada más; sin tocar código.
+- **Si `MAIL_ADDRESS` está vacío**, la web funciona igual: las citas se guardan, no se intenta enviar ningún correo, queda anotado en el log del servidor (sin datos personales) y el panel muestra el aviso "El correo no está configurado". En cuanto se rellena, los correos empiezan a salir.
+
+## Base de datos
+
+**Convención de nombres:** español, minúsculas y guiones bajos. Clave primaria `id_<tabla en singular>` (p. ej. `id_cita`), como en la tabla de horas de ejemplo. Claves foráneas con `ON DELETE RESTRICT` (en esta app no se borran citas, clientes ni servicios).
+
+### `empresa` (una sola fila)
+`id_empresa`, `nombre`, `nif`, `email`, `telefono`, `whatsapp`, `direccion`, `logo` (nombre del archivo), `actualizado_en`.
+
+### `usuarios` (máximo 2)
+`id_usuario`, `nombre`, `email` (único), `password_hash`, `activo`, `creado_en`, `actualizado_en`.
+
+### `tokens_usuario`
+`id_token`, `id_usuario` (FK), `tipo` (`recuperacion` | `invitacion`), `token_hash`, `caduca_en`, `usado_en`.
+
+### `intentos_login`
+`id_intento_login`, `email`, `ip`, `exito`, `creado_en`.
+
+### `servicios`
+`id_servicio`, `nombre`, `descripcion` VARCHAR(300), `precio` DECIMAL(8,2), `activo`, `orden` (posición en la lista: 1 es el primero), `creado_en`, `actualizado_en`.
+- La reserva muestra los servicios activos ordenados por `orden`. Un servicio nuevo recibe el siguiente número tras el último. Las flechas del panel intercambian la posición con el de al lado.
+
+### `horas`
+`id_hora`, `hora` TIME (única), `activo` (1 = activa, 0 = desactivada), `creado_en`.
+Son las mismas horas para todos los días abiertos.
+
+### `dias_semana`
+`id_dia_semana` (1 = lunes … 7 = domingo), `nombre`, `activo`.
+
+### `bloqueos`
+`id_bloqueo`, `fecha_inicio`, `fecha_fin`, `hora_desde`, `hora_hasta`, `motivo` (opcional), `creado_en`.
+- Si en el formulario la fecha de fin se deja vacía, el bloqueo es **solo del día de inicio**: se guarda `fecha_fin` igual a `fecha_inicio`. Nunca existe un bloqueo sin final.
+- Sin `hora_desde` ni `hora_hasta` → bloquea el día entero (o el rango de días entero).
+- Con horas → bloquea, en cada día del rango, las horas de inicio entre `hora_desde` y `hora_hasta`, **ambas incluidas** (18:00–20:00 bloquea 18:00, 19:00 y 20:00).
+
+### `clientes`
+`id_cliente`, `nombre`, `apellido`, `email` (único), `telefono`, `creado_en`, `actualizado_en`, `anonimizado_en`.
+
+### `citas`
+`id_cita`, `id_cliente` (FK), `fecha`, `hora`, `estado` (`pendiente` | `realizada` | `cancelada` | `no_presentado`), `origen` (`web` | `panel`), `recordatorio_enviado_en`, `creado_en`, `actualizado_en`.
+- **Restricción única en la base de datos:** no puede haber dos citas no canceladas con la misma fecha y hora (por ejemplo, una columna generada `PERSISTENT` con fecha y hora cuando el estado no es `cancelada`, con índice `UNIQUE`). Es la garantía final contra la doble cita aunque lleguen dos reservas a la vez.
+- Al cambiar la fecha o la hora, `recordatorio_enviado_en` vuelve a `NULL`.
+
+### `cita_servicios`
+`id_cita_servicio`, `id_cita` (FK), `id_servicio` (FK), `precio` DECIMAL(8,2) (el precio del servicio en el momento de añadirlo a la cita).
+- El total de una cita es la suma de `precio` de sus filas. No se guarda en ningún otro sitio.
+
+### `intentos_reserva`
+`id_intento_reserva`, `ip`, `creado_en`.
+
+### `gastos`
+`id_gasto`, `fecha`, `concepto` VARCHAR(150), `categoria` (`material` | `alquiler` | `suministros` | `cuotas_impuestos` | `otros`), `importe` DECIMAL(8,2), `enlace_factura` VARCHAR(500) (opcional), `creado_en`, `actualizado_en`.
+- Las categorías son fijas. En pantalla se muestran como Material, Alquiler, Suministros, Cuotas e impuestos y Otros.
+
+## Reglas de disponibilidad (cómo decide el calendario)
+
+Una hora de un día está libre para la reserva pública **solo si se cumplen todas**:
+
+1. La fecha está entre hoy + 2 días y hoy + 60 días (zona `Europe/Madrid`).
+2. Ese día de la semana está activo en `dias_semana`.
+3. La hora está activa en `horas`.
+4. Ningún bloqueo cubre ese día entero ni esa hora.
+5. No hay ninguna cita no cancelada en esa fecha y hora.
+
+El servidor aplica estas reglas al devolver las horas libres **y otra vez** al guardar la cita.
+Las citas creadas o movidas desde el panel pueden ir a cualquier fecha y a cualquier hora de la tabla `horas`; solo tienen que cumplir la regla 5.
+
+**Recordatorio:** lo recibe cada cita en estado `pendiente` cuya fecha y hora caen dentro de las próximas 24 h y que tiene `recordatorio_enviado_en` vacío, sea de origen `web` o `panel`. Una cita creada desde el panel con menos de 24 h de antelación lo recibe en la siguiente ejecución del script.
+
+**Confirmación a la clienta y aviso a la empresa:** solo para las citas de origen `web`. Crear una cita desde el panel no envía ningún correo.
+
+## Diseño
+
+- **Estilo:** oscuro y elegante, a juego con el logo de MDR Nails.
+- **Logo:** `public/img/logo.png` (PNG sin fondo aportado por la empresa). En producción se usa el que se suba desde el apartado Empresa.
+- **Colores:**
+  - Fondo: `#0F0E0C` (el negro del logo)
+  - Dorado principal: `#C3A573`
+  - Dorado claro (resaltar, hover): `#D3B380`
+  - Texto: `#F2EDE4` `(propuesta — confirmar)`
+  - Error: `#E5484D` `(propuesta — confirmar)`
+  - Gastos en las gráficas: `#8C8377` (gris cálido) `(propuesta — confirmar)`
+- **Tipografías** (archivos `woff2` alojados en `public/fonts/`, nunca cargados de Google):
+  - Títulos: Cinzel.
+  - Detalles decorativos: Great Vibes (nunca en textos largos ni en formularios).
+  - Texto y formularios: Lato, 16 px `(propuesta — confirmar)`.
+- **Responsive:** toda la web, parte pública y panel, funciona en móvil y en ordenador. Por debajo de 1024 px de ancho se usa la versión móvil y desde 1024 px la de ordenador (corte `(propuesta — confirmar)`). Se comprueba siempre en 360 px y en 1440 px, y la página nunca obliga a desplazarse de lado.
+- **Panel en móvil:** el menú lateral se oculta; arriba queda una barra con el logo y un botón ☰ que abre y cierra el menú completo. Las tablas se muestran como tarjetas apiladas, una por fila, con sus datos y botones. Los popups ocupan toda la pantalla y se cierran igual que en ordenador. En servicios, la lista va arriba y el formulario del servicio elegido debajo.
+- **Reserva (móvil y ordenador):** los pasos van en este orden: 1. Tus datos (nombre, apellido, email y teléfono), 2. Fecha y hora (calendario y horas), 3. Servicios (uno por fila: casilla, nombre, descripción corta y precio). La tarjeta "Tu reserva" muestra el día y la hora ("Por elegir" si faltan), los servicios elegidos ("Aún no has elegido servicios" si no hay), el total, la casilla de privacidad y el botón "Reservar cita".
+- **Reserva en ordenador:** dos columnas. A la izquierda (unos dos tercios del ancho), los tres pasos uno debajo de otro, con el calendario y las horas lado a lado. A la derecha, la tarjeta "Tu reserva", fija al bajar (sticky, con un margen arriba) durante los tres pasos, que se para antes del pie de página sin taparlo. El resto de páginas públicas van centradas, con un ancho cómodo de lectura.
+- **Reserva en móvil:** una sola columna, sin nada fijo en pantalla. La tarjeta "Tu reserva" va al final, debajo de los servicios.
+- Contraste mínimo de 4,5:1 para el texto.
+- **Correos:** fondo claro con cabecera negra y el logo, porque muchos programas de correo cambian o rompen los fondos oscuros `(propuesta — confirmar)`.
+
+## Diseños de referencia (HTML)
+
+- Las pantallas y los correos se construyen siguiendo los diseños de la carpeta `disenos/` (en la raíz del repositorio): **un archivo HTML por pantalla**, exportado de Stitch, con el nombre exacto de la tabla de abajo. El logo es la única imagen (`logo.png`).
+- `disenos/` es **la referencia de diseño del proyecto**: la IA mira ahí cada vez que construye o cambia una pantalla o un correo, y no se inventa diseños fuera de ella.
+- Antes de programar una pantalla, la IA abre su HTML y sigue su estructura (bloques, orden y componentes), sus textos fijos, sus colores, tamaños y espaciados y su estilo.
+- **Los HTML son referencia, no código del proyecto.** La IA no copia ningún archivo tal cual: reescribe cada pantalla con HTML, CSS y JavaScript propios, siguiendo este archivo, `security.md` y el plan aprobado. En concreto:
+  - No usa Tailwind ni ningún otro framework de CSS: traduce lo que ve a CSS propio con los colores y tipografías de este archivo.
+  - No carga nada de otros dominios (scripts, hojas de estilo, fuentes de Google, iconos o imágenes): las fuentes van alojadas en el proyecto y los iconos son SVG propios.
+  - No ejecuta ni copia los scripts que traigan los HTML.
+- Los HTML los crea y los cambia solo el humano. La IA no añade, modifica, borra ni genera nada en `disenos/`.
+- Los diseños son referencia visual y **no añaden funcionalidades**: si uno muestra algo que no está en `agent.md` (por ejemplo, un botón de pago), no se construye y se anota en el log.
+- Si un diseño contradice a un archivo intocable (colores, campos, textos o datos que no deben verse), gana el intocable y se anota como contradicción.
+- Los textos de ejemplo de los diseños (nombres, precios, fechas) son de relleno: los reales salen de la base de datos.
+- Si falta el diseño de una pantalla, la IA lo avisa y no diseña esa pantalla por su cuenta hasta que el humano lo añada o le diga que siga el estilo general de este archivo.
+- Cada pantalla tiene dos diseños: el principal (la parte pública en móvil y el panel en ordenador) y su versión para el otro tamaño, con el sufijo `-escritorio` en la parte pública y `-movil` en el panel (por ejemplo, `01-reserva-escritorio.html` o `13-dashboard-movil.html`). Los dos se siguen igual.
+- Nombres de archivo sin tildes ni ñ.
+
+| Archivo | Pantalla | Fase |
+|---------|----------|------|
+| **Marca** | | |
+| `logo.png` | Logo de MDR Nails sin fondo. Se copia a `public/img/logo.png` y se usa hasta que la empresa suba otro desde el panel | 1 |
+| **Parte pública (móvil)** | | |
+| `01-reserva.html` | Reserva por pasos (datos, fecha y hora, servicios con "Ver todos") y la tarjeta "Tu reserva" al final, sin día elegido | 10 |
+| `01b-reserva-horas.html` | Reserva con un día elegido y sus horas disponibles | 10 |
+| `01c-reserva-errores.html` | Reserva con los mensajes de error de validación | 11 |
+| `02-gracias.html` | Página de gracias | 11 |
+| `03-politica-privacidad.html` | Política de privacidad | 12 |
+| `04-politica-cookies.html` | Política de cookies | 12 |
+| `05-aviso-legal.html` | Aviso legal | 12 |
+| `06-error.html` | Página no encontrada o error genérico | 3 |
+| **Parte pública (ordenador)** | | |
+| `01-reserva-escritorio.html` | Reserva: pasos a la izquierda (datos, fecha y hora, servicios) y tarjeta fija "Tu reserva" a la derecha, sin día elegido | 10 |
+| `01b-reserva-horas-escritorio.html` | Reserva con un día elegido y sus horas | 10 |
+| `01c-reserva-errores-escritorio.html` | Reserva con los mensajes de error | 11 |
+| `02-gracias-escritorio.html` | Página de gracias | 11 |
+| `03-politica-privacidad-escritorio.html` | Política de privacidad | 12 |
+| `04-politica-cookies-escritorio.html` | Política de cookies | 12 |
+| `05-aviso-legal-escritorio.html` | Aviso legal | 12 |
+| `06-error-escritorio.html` | Página de error | 3 |
+| **Panel (escritorio)** | | |
+| `10-login.html` | Inicio de sesión | 4 |
+| `11-recuperar-contrasena.html` | Pedir el enlace de recuperación | 5 |
+| `12-nueva-contrasena.html` | Poner contraseña nueva (recuperación e invitación) | 5 |
+| `13-dashboard.html` | Página principal: botón "Añadir gasto", ingresos, previstos, gastos, beneficio, gráfica mensual y gastos por categoría | 17 |
+| `14-citas.html` | Listado de citas con buscador por email | 14 |
+| `15-cita-crear.html` | Crear cita | 14 |
+| `16-cita-editar.html` | Editar cita: fecha, hora, servicios y estado | 14 |
+| `17-clientes.html` | Listado de clientes con el botón "Filtros" y, en cada fila, los botones "Ver ingresos" y "Editar" | 15 |
+| `17b-popup-filtros-clientes.html` | Popup de filtros: nombre o apellido, teléfono y email | 15 |
+| `18-popup-ingresos-cliente.html` | Popup "Ver ingresos" sobre 17-clientes: total gastado, citas realizadas y lista de sus citas | 15 |
+| `18b-popup-editar-cliente.html` | Popup "Editar" sobre 17-clientes: ficha del cliente y "Guardar cambios" | 15 |
+| `19-mejores-clientes.html` | Los 10 clientes que más han gastado | 15 |
+| `20-servicios.html` | Servicios: formulario del servicio elegido a la izquierda (40 %) y lista a la derecha (60 %) con el botón "+ Nuevo servicio", flechas ↑ ↓ para ordenar y la línea de los 8 visibles | 7 |
+| `21-popup-nuevo-servicio.html` | Popup que abre "+ Nuevo servicio": mismos datos del servicio y botón "Guardar servicio" | 7 |
+| `22-horario.html` | Horas de cita y días de la semana | 8 |
+| `23-dias-no-disponibles.html` | Crear bloqueos y listado de bloqueos | 9 |
+| `24-popup-citas-afectadas.html` | Aviso al bloquear con citas pendientes | 9 |
+| `25-empresa.html` | Datos de la empresa y logo | 6 |
+| `26-usuarios.html` | Usuarios e invitación | 5 |
+| `27-mi-cuenta.html` | Cambiar la propia contraseña | 5 |
+| `28-gastos.html` | Listado de gastos con filtros por mes y categoría y total | 16 |
+| `29-gasto-formulario.html` | Apuntar o editar un gasto | 16 |
+| **Panel (móvil)** | | |
+| `10-login-movil.html` | Inicio de sesión | 4 |
+| `11-recuperar-contrasena-movil.html` | Pedir el enlace de recuperación | 5 |
+| `12-nueva-contrasena-movil.html` | Poner contraseña nueva | 5 |
+| `13-dashboard-movil.html` | Dashboard: tarjetas en 2 x 2, gráfica deslizable y gastos por categoría | 17 |
+| `13b-menu-movil.html` | Menú abierto con el botón ☰ | 4 |
+| `14-citas-movil.html` | Citas como tarjetas | 14 |
+| `15-cita-crear-movil.html` | Crear cita | 14 |
+| `16-cita-editar-movil.html` | Editar cita | 14 |
+| `17-clientes-movil.html` | Clientes como tarjetas, con "Filtros", "Ver ingresos" y "Editar" | 15 |
+| `17b-popup-filtros-clientes-movil.html` | Filtros a pantalla completa | 15 |
+| `18-popup-ingresos-cliente-movil.html` | Ingresos de la clienta a pantalla completa | 15 |
+| `18b-popup-editar-cliente-movil.html` | Editar clienta a pantalla completa | 15 |
+| `19-mejores-clientes-movil.html` | Mejores clientes como tarjetas | 15 |
+| `20-servicios-movil.html` | Lista de servicios con flechas ↑ ↓ y la línea de los 8 visibles, y formulario debajo | 7 |
+| `21-popup-nuevo-servicio-movil.html` | Nuevo servicio a pantalla completa | 7 |
+| `22-horario-movil.html` | Horas y días de la semana, uno debajo del otro | 8 |
+| `23-dias-no-disponibles-movil.html` | Bloqueos: formulario y tarjetas | 9 |
+| `24-popup-citas-afectadas-movil.html` | Aviso de citas afectadas a pantalla completa | 9 |
+| `25-empresa-movil.html` | Datos de la empresa y logo | 6 |
+| `26-usuarios-movil.html` | Usuarios e invitación | 5 |
+| `27-mi-cuenta-movil.html` | Cambiar la propia contraseña | 5 |
+| `28-gastos-movil.html` | Gastos como tarjetas, con filtros y total | 16 |
+| `29-gasto-formulario-movil.html` | Apuntar o editar un gasto | 16 |
+| **Correos** | | |
+| `30-correo-confirmacion.html` | Confirmación a la clienta | 13 |
+| `31-correo-recordatorio.html` | Recordatorio de 24 h | 13 |
+| `32-correo-aviso-empresa.html` | Aviso de cita nueva a la empresa | 13 |
+| `33-correo-recuperar-contrasena.html` | Enlace de recuperación de contraseña | 5 |
+| `34-correo-invitacion.html` | Invitación al panel | 5 |
+
+## Guardarraíles
+
+### Del proceso de desarrollo (para la IA)
+- No añadir dependencias fuera de la lista cerrada sin aprobación.
+- No cambiar de tecnología (framework, librería JS u otra base de datos) sin aprobación.
+- No borrar archivos existentes sin avisar.
+- No cargar nada desde dominios externos (CDN, fuentes de Google, analítica, captcha, mapas).
+- (Las reglas de seguridad están en `security.md`.)
+
+### De la app
+- Una sola cita por fecha y hora.
+- Una cita ocupa una hora aunque tenga varios servicios, y tiene siempre al menos un servicio.
+- Reserva pública: desde hoy + 2 días hasta hoy + 60 días.
+- Máximo 2 usuarios del panel.
+- Los servicios no se borran (se desactivan) y las citas no se borran (se cancelan).
+- Servicios en la reserva: se ven los 8 primeros activos según `orden`; el resto, tras el botón "Ver todos los servicios (N)", que solo aparece si hay más de 8 activos. Los desactivados no cuentan.
+- Gastos: categorías fijas; se apuntan a mano (no hay gastos automáticos); concepto obligatorio de hasta 150 caracteres; importe mayor que 0; enlace a la factura opcional. Los gastos sí se pueden borrar, con confirmación.
+- Descripción de servicio: máximo 300 caracteres.
+- Ni la reserva ni las citas tienen campo de observaciones ni de texto libre (para no recoger datos de salud). No se añade ninguno sin cambiar antes `security.md`.
+- Formulario público: nombre y apellido de 3 caracteres o más; email con @ y un punto después de la @; teléfono español de 9 dígitos con +34 opcional; al menos un servicio; casilla de privacidad marcada.
+- Filtros de clientes: nombre o apellido, teléfono y email; se pueden combinar (la lista muestra los clientes que cumplen todos los filtros rellenados). Coincidencia parcial y sin distinguir mayúsculas ni tildes; en el teléfono se ignoran los espacios y el prefijo +34.
+- Los datos de la empresa (nombre, NIF, email, teléfono, WhatsApp, dirección y logo) **nunca se escriben a mano** en el código, las plantillas, los correos ni los textos legales: siempre se leen de la tabla `empresa`. Si se cambian en el apartado Empresa, cambian en toda la web y en los correos siguientes sin tocar código.
+- Los textos legales que aporte la empresa no llevan sus datos escritos dentro: el bloque de datos del titular se rellena desde la tabla `empresa`.
+- Los precios ya guardados en una cita no cambian si cambia el precio del servicio.
+- El recordatorio solo se envía a citas pendientes y solo una vez.
+
+## Procesos de ejecución
+
+- **Instalar dependencias:** `composer install`
+- **Configurar:** copiar `.env.example` a `.env` y rellenarlo.
+- **Base de datos local:** ejecutar `database/schema.sql` en HeidiSQL sobre una base vacía; después, `database/datos_prueba.sql` (solo datos ficticios).
+- **Primera cuenta del panel:** `php scripts/instalar.php`
+- **Arrancar en local:** Laragon, con la raíz web apuntando a `public/`.
+- **Correo en local:** los correos van a un capturador local, nunca a direcciones reales. La IA propone cuál en el plan (por ejemplo, Mailpit o el que trae Laragon) y el humano lo aprueba al aprobar el plan. Es una herramienta del equipo, no una librería del proyecto.
+- **Recordatorios:** `php scripts/recordatorios.php`. En producción, por cron cada 15 minutos `(propuesta — confirmar)`.
+- **Anonimización:** `php scripts/anonimizar.php`. En producción, por cron una vez al mes `(propuesta — confirmar)`.
+- **Antes de cerrar cada fase (obligatorio):**
+  1. Pruebas manuales de todos los criterios de la fase.
+  2. `composer audit` sin vulnerabilidades.
+  3. `php -l` sin errores en todos los `.php`.
+  4. Pestaña Red del navegador: no se carga nada de dominios externos.
+- **Despliegue:** fase 19 de `task.md` (la última). Los pasos concretos para el hosting elegido los escribe la IA en `data-ai-public/publicacion.md`; los ejecuta el humano.
+
+## Pendiente de decidir
+- Proveedor de hosting y si permite: cron, raíz web en `public/` o carpeta fuera de `public_html`, HTTPS, PHP 8.2+, MariaDB 10.11+ y terminal o SSH para los scripts.
+- Sin cron no hay recordatorio de 24 h: si el hosting no lo tiene, hay que decidir una alternativa.
+- La fase 19 (publicación) no empieza hasta que el hosting y el dominio estén decididos y escritos aquí.
+- Dominio y cuenta de correo para el SMTP de producción (no impiden empezar: con `MAIL_ADDRESS` vacío la web funciona sin enviar correos).
+
+## Historial de cambios
+- 2026-12-19 – Versión inicial (Nombre: Fco. Javier Delgado Rodríguez)

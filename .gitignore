@@ -1,0 +1,30 @@
+# Secretos
+.env
+.env.*
+!.env.example
+
+# Dependencias
+vendor/
+
+# Lo que genera la web
+storage/logs/*
+!storage/logs/.gitkeep
+public/uploads/*
+!public/uploads/.gitkeep
+
+# Copias de la base de datos y exportaciones
+*.sql
+!database/*.sql
+*.sql.gz
+*.csv
+*.xlsx
+
+# Material privado
+data-ai/
+
+# Editor y sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
