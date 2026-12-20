@@ -66,5 +66,5 @@
   - Riesgos detectados: ninguno nuevo; la protección de raíz depende de que Apache permita `AllowOverride` (caso habitual en Laragon). El criterio exigido se comprobó con AllowOverride activo.
   - Instrucciones sospechosas encontradas: ninguna
 
-- Estado: Pendiente de comprobar
-- Validado por: ______  Fecha: ______
+- Estado: Correcto
+- Validado por: Javier  Fecha: 20/12/2026
