@@ -86,7 +86,7 @@ Solo los nombres; los valores reales nunca salen del `.env`.
 `id_usuario`, `nombre`, `email` (único), `password_hash`, `activo`, `creado_en`, `actualizado_en`.
 
 ### `tokens_usuario`
-`id_token`, `id_usuario` (FK), `tipo` (`recuperacion` | `invitacion`), `token_hash`, `caduca_en`, `usado_en`.
+`id_token`, `id_usuario` (FK), `tipo` (`recuperacion` | `invitacion` | `recordar`), `token_hash`, `caduca_en`, `usado_en`.
 
 ### `intentos_login`
 `id_intento_login`, `email`, `ip`, `exito`, `creado_en`.
@@ -322,3 +322,4 @@ Las citas creadas o movidas desde el panel pueden ir a cualquier fecha y a cualq
 - 2026-12-20 – Base de datos: MySQL 8.4 en local y SQL compatible con MariaDB 10.11+; collation `utf8mb4_unicode_ci` (Javier)
 - 2026-12-20 – Confirmados el color del texto, el color de error, Lato a 16 px y el corte a 1024 px (Javier)
 - 2026-12-22 – Qué pasa cuando dos personas reservan la misma fecha y hora a la vez (Javier)
+- 2026-12-25 – `tokens_usuario`: tipo `recordar` para "Mantener la sesión iniciada 14 días" (Javier)

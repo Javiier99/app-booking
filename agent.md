@@ -39,6 +39,7 @@ Tanto la página de reserva como el panel se pueden usar en el móvil y en el or
 
 #### Panel privado
 - **Acceso:** solo por una URL que no aparece en la web. Inicio y cierre de sesión, cambio de la propia contraseña y recuperación de contraseña por correo.
+- En el login, la casilla "Mantener la sesión iniciada 14 días" permite no volver a escribir la contraseña en ese dispositivo durante 14 días.
 - **Usuarios:** página para invitar al segundo usuario (máximo 2). El invitado recibe un enlace por correo y pone él su contraseña. Nadie puede borrar su propia cuenta. La primera cuenta se crea con un script de instalación.
 - **Empresa:** editar nombre, NIF, email, teléfono, WhatsApp, dirección y logo. Todo lo que muestran la web, los correos y las páginas legales sale de aquí. El email de este apartado es el que se ve en la web, recibe el aviso de nueva cita y las respuestas de las clientas a los correos.
 - **Dashboard (página principal del panel):**
@@ -95,3 +96,4 @@ Tanto la página de reserva como el panel se pueden usar en el móvil y en el or
 ## Historial de cambios
 - 2026-12-19 – Versión inicial (Nombre: Fco. Javier Delgado Rodríguez)
 - 2026-12-22 – Qué pasa cuando dos personas reservan la misma fecha y hora a la vez (Javier)
+- 2026-12-25 – Casilla "Mantener la sesión iniciada 14 días" en el login (Javier)
