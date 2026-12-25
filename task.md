@@ -182,7 +182,7 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 - Página **Mi cuenta**: cambio de la propia contraseña.
 - Página **Usuarios**: invitar al segundo usuario por correo (máximo 2).
 
-**Criterios de aceptación** `(propuesta — confirmar)`
+**Criterios de aceptación** 
 - [ ] Cambiar la contraseña exige la actual; una nueva de menos de 12 caracteres se rechaza.
 - [ ] Recuperar contraseña con un email existente y con uno inexistente muestra el mismo mensaje; el enlace solo llega al existente, caduca a los 30 minutos y solo funciona una vez.
 - [ ] Con 2 usuarios creados, crear un tercero se rechaza también en el servidor (no solo ocultando el botón).

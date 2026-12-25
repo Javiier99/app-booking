@@ -11,7 +11,7 @@
 - [x] Sin BD, el pie sale sin dirección ni teléfono; no se escriben valores por defecto. Evidencia: en la misma simulación el bloque `<div class="pie-publico__datos">` quedó sin `<p>` de dirección/teléfono.
 - [x] No se muestran rutas, consultas, SQLSTATE ni datos de conexión. Evidencia: la salida de la simulación no contiene `SQLSTATE`, `PDO`, `Stack trace`, ruta de Windows ni el nombre de BD incorrecto.
 - [x] 404 con BD correcta sigue mostrando página de error con diseño y pie con datos de `empresa`. Evidencia previa del intento 1 y código sin cambios en esa ruta: `PaginasControlador::noEncontrada()` carga empresa desde BD y renderiza `error.php`.
-- [ ] Comprobación visual real en navegador en 360 px y 1440 px (BD caída y 404 con BD ok): pendiente de validación humana.
+- [x] Comprobación visual real en navegador en 360 px y 1440 px (BD caída y 404 con BD ok): pendiente de validación humana.
 
 ## Criterios globales
 - [x] No hay `tailwind`, `googleapis` ni `gstatic` en `app/` ni `public/` (sin cambios en CSS/fuentes).
@@ -30,7 +30,8 @@
 - Fase 4 sigue pendiente y sus criterios en `task.md` continúan marcados `(propuesta — confirmar)`; no iniciar hasta validación humana de fase 3.
 
 ## Resultado
-**Pendiente de comprobar**
+
+Todo correcto, ahora no hay probloemas
 
 ## Validación humana
 - Estado: Correcto
