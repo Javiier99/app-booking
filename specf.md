@@ -140,6 +140,13 @@ Una hora de un día está libre para la reserva pública **solo si se cumplen to
 El servidor aplica estas reglas al devolver las horas libres **y otra vez** al guardar la cita.
 Las citas creadas o movidas desde el panel pueden ir a cualquier fecha y a cualquier hora de la tabla `horas`; solo tienen que cumplir la regla 5.
 
+**Dos reservas a la vez para la misma fecha y hora:**
+- La cita, la clienta (si es nueva) y sus servicios se guardan en **una sola transacción**: o se guarda todo o no se guarda nada.
+- La garantía final es la restricción única de `citas`: aunque dos peticiones pasen a la vez la comprobación previa, la base de datos solo acepta una. La app captura ese error y lo trata como "hora ocupada", nunca como un error genérico.
+- A la persona que llega tarde no se le guarda nada de ese intento (ni cita, ni clienta nueva, ni servicios) y no se le envía ningún correo. Vuelve al formulario con el mensaje "Esa hora acaba de ocuparse, elige otra", conserva sus datos, el día y los servicios elegidos, la hora queda sin elegir y la lista de horas de ese día se recarga ya sin la hora ocupada.
+- El mensaje no da ningún dato de la otra cita.
+- En el panel pasa lo mismo al crear o mover una cita: si la hora se acaba de ocupar, no se guarda nada y se muestra "Esa hora ya tiene una cita, elige otra", conservando lo que se había rellenado.
+
 **Recordatorio:** lo recibe cada cita en estado `pendiente` cuya fecha y hora caen dentro de las próximas 24 h y que tiene `recordatorio_enviado_en` vacío, sea de origen `web` o `panel`. Una cita creada desde el panel con menos de 24 h de antelación lo recibe en la siguiente ejecución del script.
 
 **Confirmación a la clienta y aviso a la empresa:** solo para las citas de origen `web`. Crear una cita desde el panel no envía ningún correo.
@@ -314,3 +321,4 @@ Las citas creadas o movidas desde el panel pueden ir a cualquier fecha y a cualq
 - 2026-12-20 – Tipografías en `.ttf` aportadas por el humano en `public/fonts/` (Javier)
 - 2026-12-20 – Base de datos: MySQL 8.4 en local y SQL compatible con MariaDB 10.11+; collation `utf8mb4_unicode_ci` (Javier)
 - 2026-12-20 – Confirmados el color del texto, el color de error, Lato a 16 px y el corte a 1024 px (Javier)
+- 2026-12-22 – Qué pasa cuando dos personas reservan la misma fecha y hora a la vez (Javier)

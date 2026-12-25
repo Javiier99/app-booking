@@ -153,7 +153,7 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 - Plantilla del panel: menú lateral en ordenador y barra con el botón ☰ en móvil.
 - Página de inicio del panel provisional (el dashboard se completa en la fase 17).
 
-**Criterios de aceptación** `(propuesta — confirmar)`
+**Criterios de aceptación**
 - [ ] `scripts/instalar.php` solo funciona desde la línea de comandos y no crea nada si ya existe algún usuario.
 - [ ] El login está en la ruta definida en `ADMIN_PATH` del `.env`; no hay ningún enlace a ella en la parte pública y la ruta real no aparece en ningún archivo del repositorio.
 - [ ] Cualquier página del panel pedida sin sesión redirige al login.
@@ -325,7 +325,9 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 
 **Criterios de aceptación** `(propuesta — confirmar)`
 - [ ] Se rechaza con mensaje en español: nombre o apellido de menos de 3 caracteres; email sin @ o sin punto después de la @; teléfono que no sea español de 9 dígitos (+34 opcional); ningún servicio elegido; casilla de privacidad sin marcar.
-- [ ] Si dos personas envían la misma fecha y hora a la vez, solo se guarda una cita; la otra ve "Esa hora acaba de ocuparse, elige otra".
+- [ ] Con la reserva abierta en dos pestañas y la misma fecha y hora elegidas en las dos: al enviar la primera se guarda la cita; al enviar la segunda no se guarda nada y vuelve al formulario con "Esa hora acaba de ocuparse, elige otra", con sus datos, el día y los servicios conservados, la hora sin elegir y esa hora ya fuera de la lista.
+- [ ] Si en esa segunda pestaña se usó un email nuevo, después del rechazo no existe esa clienta en `clientes` ni hay filas nuevas en `cita_servicios` (comprobado en HeidiSQL).
+- [ ] Al enviar dos reservas para la misma fecha y hora exactamente a la vez (prueba con dos peticiones simultáneas, en local y con datos ficticios), en la base de datos queda una sola cita para esa fecha y hora y la otra petición recibe "Esa hora acaba de ocuparse, elige otra", no la página de error.
 - [ ] Enviar a mano (sin usar el calendario) un día no permitido, una hora ocupada o una hora desactivada se rechaza en el servidor.
 - [ ] Se pueden elegir varios servicios; el total en € que se ve antes de enviar coincide con el guardado.
 - [ ] Cambiar después el precio de un servicio no cambia el total de las citas ya guardadas.
@@ -380,6 +382,7 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 - [ ] Todos los correos salen desde `MAIL_ADDRESS` del `.env`, con el nombre de la empresa como remitente; nada de la cuenta de envío está escrito en el código.
 - [ ] Los correos a la clienta llevan como "Responder a" el email del apartado Empresa: si la clienta responde, la respuesta llega a ese email aunque sea distinto de `MAIL_ADDRESS`.
 - [ ] Con `MAIL_ADDRESS` vacío, una reserva se completa igual y no se envía ningún correo.
+- [ ] Una reserva rechazada porque la hora acaba de ocuparse no envía ningún correo, ni a la clienta ni a la empresa.
 - [ ] Un nombre como `Ana <script>alert(1)</script>` aparece como texto en los correos, sin ejecutarse.
 - [ ] En local, ningún correo sale a direcciones reales.
 
@@ -405,6 +408,7 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 - [ ] Se puede crear una cita para cualquier fecha (también hoy, mañana o un día bloqueado), pero nunca en una fecha y hora que ya tiene otra cita no cancelada.
 - [ ] Se pueden cambiar fecha, hora, servicios y estado; no existe ninguna opción para borrar una cita.
 - [ ] Mover una cita a una fecha y hora ocupadas se rechaza.
+- [ ] Si mientras se crea o se edita una cita en el panel esa fecha y hora se reservan desde la web (prueba con dos pestañas), al guardar no se guarda nada y se muestra "Esa hora ya tiene una cita, elige otra", sin perder lo rellenado.
 - [ ] Crear una cita desde el panel no envía ningún correo: ni confirmación a la clienta ni aviso a la empresa.
 - [ ] Una cita creada desde el panel recibe el recordatorio igual que las de la web. Si se crea para hoy o mañana, con menos de 24 h de antelación, el recordatorio sale en la siguiente ejecución de `scripts/recordatorios.php`, siempre que siga pendiente y no haya pasado.
 - [ ] Al cambiar la fecha u hora de una cita no se envía ningún correo de cambio, y el recordatorio se envía según la fecha nueva aunque ya se hubiera enviado el de la fecha anterior.
@@ -562,3 +566,5 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 - 2026-12-20 – Fase 1: tarea y criterio de protección con `.htaccess` si el servidor apunta a la raíz (Javier)
 - 2026-12-20 – Fase 2: MySQL 8.4 en local, collation `utf8mb4_unicode_ci` y SQL compatible con MariaDB; fase 19: comprobar el esquema en el motor del hosting (Javier)
 - 2026-12-20 – Confirmados los criterios de la fase 3 (Javier)
+- 2026-12-20 – Confirmados los criterios de la fase 4 (Javier)
+- 2026-12-22 – Fases 11, 13 y 14: criterios para dos reservas a la vez en la misma fecha y hora (Javier)

@@ -30,6 +30,7 @@ Tanto la página de reserva como el panel se pueden usar en el móvil y en el or
 - **Antelación:** no se puede reservar ni para hoy ni para mañana. Se puede reservar desde pasado mañana hasta 60 días vista.
   Ejemplo: si hoy es día 19, la primera fecha posible es el 21.
 - Una cita ocupa **una hora** del horario aunque lleve varios servicios. Nunca puede haber dos citas en la misma fecha y hora.
+- Si dos personas intentan reservar la misma fecha y hora a la vez, solo una lo consigue. A la otra se le avisa de que esa hora acaba de ocuparse y puede elegir otra sin volver a escribir sus datos.
 - El formulario muestra el total en € de los servicios elegidos antes de enviar.
 - Si alguien reserva con un email que ya existe, la cita se asocia a ese cliente y su ficha no cambia aunque el nombre o el teléfono escritos sean distintos (pueden ser erratas).
 - **Página de gracias:** confirma que la cita está reservada, avisa de que llegará un correo con los datos y de que revise la carpeta de spam (este aviso no sale si la cuenta de envío no está configurada), y ofrece un botón de WhatsApp para hablar con la empresa (por ejemplo, para cancelar).
@@ -93,3 +94,4 @@ Tanto la página de reserva como el panel se pueden usar en el móvil y en el or
 
 ## Historial de cambios
 - 2026-12-19 – Versión inicial (Nombre: Fco. Javier Delgado Rodríguez)
+- 2026-12-22 – Qué pasa cuando dos personas reservan la misma fecha y hora a la vez (Javier)
