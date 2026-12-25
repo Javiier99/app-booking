@@ -43,7 +43,7 @@ CREATE TABLE usuarios (
 CREATE TABLE tokens_usuario (
     id_token    INT UNSIGNED NOT NULL AUTO_INCREMENT,
     id_usuario  INT UNSIGNED NOT NULL,
-    tipo        ENUM('recuperacion', 'invitacion') NOT NULL,
+    tipo        ENUM('recuperacion','invitacion','recordar') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
     token_hash  CHAR(64)     NOT NULL,
     caduca_en   DATETIME     NOT NULL,
     usado_en    DATETIME     NULL DEFAULT NULL,
