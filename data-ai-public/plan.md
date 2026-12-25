@@ -1,6 +1,6 @@
 # plan.md
-Versión: 3 · Estado: Aprobado
-Aprobado por: Javier · Fecha: 20/12/2026
+Versión: 4 · Estado: Pendiente de aprobación
+Aprobado por: ______  Fecha: ______
 
 ## Resumen
 Voy a construir la app de reservas de MDR Nails (PHP 8.2+ sin framework, MariaDB, HTML/CSS/JS propios, Composer solo con `phpmailer/phpmailer` y `vlucas/phpdotenv`) siguiendo estrictamente `task.md`, `specf.md`, `security.md` y `agent.md`, y usando los diseños de `disenos/` como referencia visual. El trabajo se hará por fases (1 a 19), una rama por fase (`fase-N-nombre`), con validación humana al cierre de cada fase. En esta sesión no se ha programado nada: este documento es solo la planificación.
@@ -181,15 +181,15 @@ Voy a construir la app de reservas de MDR Nails (PHP 8.2+ sin framework, MariaDB
   2. Validación servidor: nombre/apellido >=3, email con @ y punto tras @, teléfono español 9 dígitos (+34 opcional), al menos un servicio, privacidad marcada.
   3. Antiabuso: honeypot, máximo 3 citas pendientes futuras por email, máximo 5 reservas por hora desde la misma IP (propuesta), registrar en `intentos_reserva`.
   4. Revalidar disponibilidad en servidor al guardar (reglas 1-5 de `specf.md`).
-  5. Guardar transaccionalmente: localizar/crear cliente por email; si existe, asociar cita al cliente existente y no cambiar su ficha. Crear cita y `cita_servicios` con precio actual. Total = suma de precios guardados.
-  6. Manejar condición de carrera con restricción única BD: conflicto => "Esa hora acaba de ocuparse, elige otra".
+  5. Guardar en **una sola transacción** cita + clienta (si es nueva) + `cita_servicios` (todo o nada): localizar/crear cliente por email; si existe, asociar cita al cliente existente y no cambiar su ficha. Crear cita y `cita_servicios` con precio actual. Total = suma de precios guardados.
+  6. Manejar condición de carrera con restricción única de BD: capturar el conflicto de hora ocupada como caso esperado (**no** error genérico). Si falla por hora ocupada, no se guarda nada del intento (ni cita, ni clienta nueva, ni servicios) y no se envía ningún correo; volver al formulario con "Esa hora acaba de ocuparse, elige otra", conservando datos/día/servicios, dejando la hora sin elegir y recargando las horas del día sin la ocupada. El mensaje no da datos de la otra cita.
   7. Guardar resumen en sesión para página de gracias; mostrar leyendo solo sesión (no por id en URL).
   8. Página de gracias: resumen, aviso spam solo si correo configurado, botón WhatsApp con datos de empresa.
   9. Escapar toda salida (incluyendo nombre) en HTML.
 - **Archivos/carpetas que voy a crear o cambiar:** `app/` (validación, servicio reserva, modelos cliente/cita/cita_servicios/intentos_reserva, vista gracias), `public/index.php`, `public/css/js`.
 - **Diseños de `disenos/` que voy a seguir:** `01c-reserva-errores.html`, `02-gracias.html`, `01c-reserva-errores-escritorio.html`, `02-gracias-escritorio.html`. Presentes en `disenos/`.
 - **Reglas de `specf.md` y `security.md` que aplico:** `specf.md` "Reglas de disponibilidad" (servidor al guardar); `specf.md` "Base de datos" (restricción única cita no cancelada, `cita_servicios.precio`, total suma); `specf.md` "Guardarraíles" (validaciones formulario público, una cita por fecha/hora, al menos un servicio); `agent.md` (asociar por email sin cambiar ficha; gracias con aviso spam condicional y WhatsApp); `security.md` "Datos sensibles" (gracias desde sesión, no por id URL); `security.md` "Validación y protección de entradas" (validación servidor, PDO preparado, escape HTML, CSRF, honeypot, 3 citas pendientes/email, 5 reservas/hora/IP propuesta); `security.md` "Protección de datos" (sin campo libre, datos ficticios); `task.md` fase 11.
-- **Cómo voy a comprobar los criterios de aceptación:** rechazos con mensaje en español (nombre/apellido <3, email inválido, teléfono no español 9 dígitos, sin servicios, privacidad sin marcar); doble envío misma hora => una guarda y otra "Esa hora acaba de ocuparse, elige otra"; envío manual de día/hora inválida rechazado en servidor; varios servicios y total coincide; cambio posterior de precio no altera citas guardadas; 4ª cita pendiente futura mismo email rechazada; honeypot relleno no crea cita; 6ª reserva misma IP/hora rechazada; email existente con otro nombre/teléfono no cambia ficha; nombre `<script>alert(1)</script>` se muestra como texto; gracias con resumen, aviso spam solo si correo configurado, WhatsApp, recargar/cambiar URL no muestra otra cita. Criterios globales.
+- **Cómo voy a comprobar los criterios de aceptación:** rechazos con mensaje en español (nombre/apellido <3, email inválido, teléfono español 9 dígitos, sin servicios, privacidad sin marcar); dos pestañas misma fecha/hora: la primera guarda; la segunda vuelve al formulario con "Esa hora acaba de ocuparse, elige otra", conserva datos/día/servicios, deja la hora sin elegir y recarga las horas del día sin la ocupada; si la segunda usaba email nuevo, no quedan ni clienta ni `cita_servicios` (HeidiSQL). Dos peticiones simultáneas (local, datos ficticios): solo 1 cita en BD y la otra recibe el mismo mensaje, no página de error; ninguna reserva rechazada por hora ocupada envía correo. Envío manual de día/hora inválida rechazado en servidor; varios servicios y total coincide; cambio posterior de precio no altera citas guardadas; 4ª cita pendiente futura mismo email rechazada; honeypot relleno no crea cita; 6ª reserva misma IP/hora rechazada; email existente con otro nombre/teléfono no cambia ficha; nombre `<script>alert(1)</script>` se muestra como texto; gracias con resumen, aviso spam solo si correo configurado, WhatsApp, recargar/cambiar URL no muestra otra cita. Criterios globales.
 - **Qué dejo para fases posteriores:** páginas legales (fase 12), correos (fase 13).
 
 ### Fase 12 – Páginas legales
@@ -210,7 +210,7 @@ Voy a construir la app de reservas de MDR Nails (PHP 8.2+ sin framework, MariaDB
   1. Crear rama `fase-13-correos-reserva`.
   2. Plantilla correo confirmación a clienta: fecha, hora, servicios, total, datos de contacto y WhatsApp de empresa.
   3. Correo aviso a empresa: fecha, hora, servicios, precio a pagar, nombre, apellido, email y teléfono; destinatario = email de tabla `empresa`.
-  4. Integrar envío al flujo de reserva web (solo origen web): si falla, la cita se guarda igual y el fallo se registra en log del servidor sin datos personales.
+  4. Integrar envío al flujo de reserva web (solo origen web) **solo cuando la reserva se ha guardado correctamente**; una reserva rechazada por hora ocupada no dispara envío. Si falla el envío, la cita se guarda igual y el fallo se registra en log del servidor sin datos personales.
   5. Remitente: `MAIL_ADDRESS`; nombre remitente = nombre empresa. Reply-To en correos a clienta = email de empresa.
   6. `MAIL_ADDRESS` vacío: no intentar enviar, no romper reserva.
   7. Crear `scripts/recordatorios.php` (solo CLI): citas pendientes dentro de próximas 24h con `recordatorio_enviado_en` NULL; envía y marca; idempotente.
@@ -219,16 +219,16 @@ Voy a construir la app de reservas de MDR Nails (PHP 8.2+ sin framework, MariaDB
 - **Archivos/carpetas que voy a crear o cambiar:** `app/` (servicio correo/plantillas), `scripts/recordatorios.php`, integración en flujo de reserva.
 - **Diseños de `disenos/` que voy a seguir:** `30-correo-confirmacion.html`, `31-correo-recordatorio.html`, `32-correo-aviso-empresa.html`. Presentes en `disenos/`.
 - **Reglas de `specf.md` y `security.md` que aplico:** `specf.md` "Correo: dos correos distintos" (desde `MAIL_ADDRESS`, Reply-To email empresa, vacío => no envía); `specf.md` "Reglas de disponibilidad / Recordatorio" (pendiente, <24h, `recordatorio_enviado_en` vacío, web o panel); `specf.md` "Procesos de ejecución" (cron 15 min propuesta); `agent.md` "Correos"; `security.md` "Secretos y repositorio público" (cuenta envío solo `.env`, sin datos personales en logs); `security.md` "Validación y protección de entradas" (escape HTML en correos); `security.md` "Scripts" (solo CLI); `task.md` fase 13.
-- **Cómo voy a comprobar los criterios de aceptación:** reserva envía confirmación a clienta y aviso a empresa con datos correctos; fallo de envío no impide guardar cita y queda en log sin datos personales; cambiar datos empresa y ver correos siguientes actualizados; `recordatorios.php` solo CLI; cita pendiente <24h recibe 1 recordatorio, segunda ejecución no duplica; cancelada/realizada/no presentado no reciben; From = `MAIL_ADDRESS`, Reply-To = email empresa; `MAIL_ADDRESS` vacío => reserva completa sin envío; nombre con `<script>` aparece como texto; en local ningún correo sale a direcciones reales. Criterios globales.
+- **Cómo voy a comprobar los criterios de aceptación:** reserva envía confirmación a clienta y aviso a empresa con datos correctos; fallo de envío no impide guardar cita y queda en log sin datos personales; cambiar datos empresa y ver correos siguientes actualizados; `recordatorios.php` solo CLI; cita pendiente <24h recibe 1 recordatorio, segunda ejecución no duplica; cancelada/realizada/no presentado no reciben; From = `MAIL_ADDRESS`, Reply-To = email empresa; `MAIL_ADDRESS` vacío => reserva completa sin envío; una reserva rechazada porque la hora acaba de ocuparse no envía correo ni a la clienta ni a la empresa; nombre con `<script>` aparece como texto; en local ningún correo sale a direcciones reales. Criterios globales.
 - **Qué dejo para fases posteriores:** gestión citas panel (fase 14) usa reglas de recordatorio/origen.
 
 ### Fase 14 – Gestión de citas en el panel
 - **Qué voy a hacer (en orden):**
   1. Crear rama `fase-14-citas-panel`.
   2. Listado de citas: fecha, hora, nombre cliente, servicios, total, estado; orden por fecha; buscador por email.
-  3. Crear cita desde panel: permite cualquier fecha (hoy/mañana/bloqueada) y cualquier hora de tabla `horas`, pero rechaza fecha/hora ocupada por cita no cancelada (regla 5). No envía correos.
+  3. Crear cita desde panel: permite cualquier fecha (hoy/mañana/bloqueada) y cualquier hora de tabla `horas`, pero rechaza fecha/hora ocupada por cita no cancelada (regla 5) mostrando "Esa hora ya tiene una cita, elige otra" y conservando lo rellenado (sin guardar nada). No envía correos.
   4. Editar cita: fecha, hora, servicios, estado. Al cambiar fecha/hora poner `recordatorio_enviado_en = NULL`.
-  5. Mover a fecha/hora ocupada rechazado. Cancelar deja hora libre. No borrar cita.
+  5. Mover a fecha/hora ocupada rechazado mostrando "Esa hora ya tiene una cita, elige otra" y conservando lo rellenado (sin guardar nada). Cancelar deja hora libre. No borrar cita.
   6. Servicios en cita: añadir con precio actual y recalcular total; quitar baja total; no permitir dejar cita sin servicios.
   7. Estados solo pendiente/realizada/cancelada/no_presentado desde panel.
   8. Resaltar citas pasadas pendientes.
@@ -236,7 +236,7 @@ Voy a construir la app de reservas de MDR Nails (PHP 8.2+ sin framework, MariaDB
 - **Archivos/carpetas que voy a crear o cambiar:** `app/` (controladores/modelos/vistas citas), `public/css/js`.
 - **Diseños de `disenos/` que voy a seguir:** `14-citas.html`, `15-cita-crear.html`, `16-cita-editar.html`, `14-citas-movil.html`, `15-cita-crear-movil.html`, `16-cita-editar-movil.html`. Presentes en `disenos/`.
 - **Reglas de `specf.md` y `security.md` que aplico:** `specf.md` "Reglas de disponibilidad" (panel solo regla 5); `specf.md` "Base de datos" (`citas` estado/origen/recordatorio_enviado_en, `cita_servicios` precio actual al añadir, total suma, cambio fecha/hora => recordatorio NULL); `specf.md` "Guardarraíles" (no borrar citas, una por fecha/hora, siempre >=1 servicio); `agent.md` "Citas" y "Correos" (panel no envía confirmación/aviso, sí recordatorio); `security.md` (permisos, CSRF, validación, escape, PDO); `task.md` fase 14.
-- **Cómo voy a comprobar los criterios de aceptación:** listado con campos/orden; buscador por email; crear cita hoy/mañana/día bloqueado válida y hora ocupada rechazada; editar fecha/hora/servicios/estado; sin borrar; mover a ocupada rechazado; crear desde panel no envía correos; cita panel recibe recordatorio; creada con <24h sale en siguiente ejecución si pendiente y no pasada; cambiar fecha/hora no envía correo y resetea recordatorio; añadir/quitar servicio actualiza total; no dejar sin servicios; cancelar libera hora; estados solo 4; pasadas pendientes resaltadas; 360px usable. Criterios globales.
+- **Cómo voy a comprobar los criterios de aceptación:** listado con campos/orden; buscador por email; crear cita hoy/mañana/día bloqueado válida y hora ocupada rechazada; editar fecha/hora/servicios/estado; sin borrar; mover a ocupada rechazado mostrando "Esa hora ya tiene una cita, elige otra" y conservando lo rellenado; si mientras se crea/edita en panel esa fecha/hora se reserva desde la web (dos pestañas), al guardar no se guarda nada y se muestra el mismo mensaje sin perder lo rellenado; crear desde panel no envía correos; cita panel recibe recordatorio; creada con <24h sale en siguiente ejecución si pendiente y no pasada; cambiar fecha/hora no envía correo y resetea recordatorio; añadir/quitar servicio actualiza total; no dejar sin servicios; cancelar libera hora; estados solo 4; pasadas pendientes resaltadas; 360px usable. Criterios globales.
 - **Qué dejo para fases posteriores:** popups cliente (fase 15), dashboard (fase 17).
 
 ### Fase 15 – Clientes, mejores clientes y anonimización
@@ -386,6 +386,7 @@ Hay criterios marcados `(propuesta — confirmar)` en `task.md` (fases 1-19), `s
 **Compromiso:** antes de empezar cada fase, revisaré sus criterios y los globales aplicables y te avisaré si siguen marcados como `(propuesta — confirmar)`, para que decidas si se confirman o se ajustan. No los trataré como definitivos hasta que lo indiques.
 
 ## Historial de versiones
+- v4 · 2026-12-25 · Fases 11, 13 y 14: dos reservas a la vez en la misma fecha y hora (transacción, mensaje y comprobaciones).
 - v3 · 2026-12-20 · Quita la duplicación, datos de prueba sin usuarios, estructura de app/ fijada, fuentes aportadas por el humano, sección "Cómo trabajaré en cada fase" y decisión 6 aprobada. Pendiente de aprobación.
 - v2 · 2026-12-20 · Incorpora respuestas del humano (diseños presentes, ADMIN_PATH placeholder, IPs 30 días en `anonimizar.php` diario confirmado, `dias_semana` en `schema.sql`, textos legales provisionales, menú fase 4). Alineado con `specf.md`/`security.md`/`task.md` actualizados por el humano. Pendiente de aprobación.
 - v1 · 2026-12-20 · Primera versión. Pendiente de aprobación.
