@@ -56,9 +56,10 @@
 
 - **La URL oculta no es una medida de seguridad.** El panel se protege igual que si su dirección fuera pública.
 - El mismo mensaje para un email inexistente y para una contraseña incorrecta.
-- Bloqueo tras **5 intentos fallidos** durante 15 minutos (duración `(propuesta — confirmar)`).
-- Contraseñas de 12 caracteres o más `(propuesta — confirmar)`.
-- Sesión: cookie `HttpOnly`, `SameSite=Strict` y `Secure` en producción; el id de sesión se regenera al iniciar sesión; caduca tras 30 minutos sin actividad `(propuesta — confirmar)`.
+- Bloqueo tras **5 intentos fallidos** durante 15 minutos.
+- Contraseñas de 25 caracteres o más, con al menos un carácter especial obligatorio: un carácter que no sea letra ni número, por ejemplo `! ? @ # $ % & * . -` (el espacio no cuenta). Se cuentan caracteres, no bytes (la ñ cuenta como uno). Se comprueba en el servidor siempre que se crea o se cambia una contraseña.
+- Sesión: cookie `HttpOnly`, `SameSite=Strict` y `Secure` en producción; el id de sesión se regenera al iniciar sesión; caduca tras 30 minutos sin actividad.
+- **Mantener la sesión iniciada:** en el login hay una casilla "Mantener la sesión iniciada 14 días", desmarcada por defecto. Si se marca, ese dispositivo sigue con la sesión iniciada hasta 14 días después del login, aunque pasen más de 30 minutos sin actividad; pasados los 14 días hay que volver a entrar. Se guarda con un token aleatorio (`random_bytes`) en una cookie `HttpOnly`, `SameSite=Strict` y `Secure` en producción; en la base de datos solo se guarda su hash, nunca el token. El token cambia cada vez que se usa para recuperar la sesión. Cerrar sesión lo anula en ese dispositivo, y cambiar o recuperar la contraseña anula los de todos los dispositivos. Para cambiar la propia contraseña siempre se pide la actual.
 - Recuperación de contraseña: enlace de un solo uso que caduca a los 30 minutos `(propuesta — confirmar)`; el mismo mensaje exista o no el email.
 - Invitación: enlace de un solo uso que caduca a las 24 h; la contraseña la pone el invitado.
 - Primera cuenta: solo con `scripts/instalar.php` por línea de comandos; no hace nada si ya existe algún usuario; la contraseña se pide por teclado, nunca como argumento del comando.
@@ -133,3 +134,5 @@
 ## Historial de cambios
 - 2026-12-19 – Versión inicial (Nombre: Fco. Javier Delgado Rodríguez)
 - 2026-12-20 – Solo `public/` accesible aunque el servidor apunte a la raíz: `.htaccess` en la raíz y en `public/` (Javier)
+- 2026-12-25 – Confirmados el bloqueo de 15 minutos, las contraseñas de 25 caracteres o más con un carácter especial obligatorio y la caducidad de la sesión a los 30 minutos (Javier)
+- 2026-12-25 – Casilla "Mantener la sesión iniciada 14 días" en el login (Javier)

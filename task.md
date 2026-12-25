@@ -155,12 +155,17 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 
 **Criterios de aceptación**
 - [ ] `scripts/instalar.php` solo funciona desde la línea de comandos y no crea nada si ya existe algún usuario.
+- [ ] `scripts/instalar.php` rechaza una contraseña de 24 caracteres (`Abcdefghijklmnopqrstuv!1`) y una de 25 sin carácter especial (`Abcdefghijklmnopqrstuvw12`); acepta `Abcdefghijklmnopqrstuv!12` (25). Una de 24 caracteres con ñ (`Añcdefghijklmnopqrstuv!1`) se rechaza: cuenta caracteres, no bytes.
 - [ ] El login está en la ruta definida en `ADMIN_PATH` del `.env`; no hay ningún enlace a ella en la parte pública y la ruta real no aparece en ningún archivo del repositorio.
 - [ ] Cualquier página del panel pedida sin sesión redirige al login.
 - [ ] Un email inexistente y una contraseña incorrecta muestran el mismo mensaje: "Email o contraseña incorrectos".
 - [ ] Tras 5 intentos fallidos con el mismo email, el login queda bloqueado 15 minutos aunque luego se ponga la contraseña correcta.
 - [ ] En la base de datos la contraseña aparece como hash (`$2y$…`), nunca en texto plano.
-- [ ] Tras 30 minutos sin actividad, la sesión caduca y hay que volver a entrar.
+- [ ] Al abrir el login, la casilla "Mantener la sesión iniciada 14 días" aparece desmarcada.
+- [ ] Sin marcar la casilla, tras 30 minutos sin actividad la sesión caduca y hay que volver a entrar.
+- [ ] Con la casilla marcada, tras cerrar el navegador o pasar más de 30 minutos sin actividad, el panel sigue abierto sin pedir la contraseña. Pasados 14 días desde el login, pide entrar de nuevo (se puede comprobar adelantando su fecha de caducidad en `tokens_usuario`).
+- [ ] En `tokens_usuario`, el token de "Mantener la sesión" está guardado como hash: no coincide con el valor de la cookie.
+- [ ] Después de cerrar sesión con la casilla marcada, cerrar y abrir el navegador vuelve a pedir la contraseña.
 - [ ] Después de cerrar sesión, pulsar "atrás" en el navegador no muestra datos del panel.
 - [ ] Cualquier formulario del panel enviado sin token CSRF válido se rechaza.
 - [ ] En un ordenador de 1440 px el menú lateral muestra todos los apartados del panel, con el apartado actual resaltado.
@@ -182,8 +187,9 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 - Página **Mi cuenta**: cambio de la propia contraseña.
 - Página **Usuarios**: invitar al segundo usuario por correo (máximo 2).
 
-**Criterios de aceptación** 
-- [ ] Cambiar la contraseña exige la actual; una nueva de menos de 12 caracteres se rechaza.
+**Criterios de aceptación** `(propuesta — confirmar)`
+- [ ] Cambiar la contraseña exige la actual; una nueva de menos de 25 caracteres o sin carácter especial se rechaza, también al poner la contraseña desde el enlace de recuperación o de invitación.
+- [ ] Al cambiar o recuperar la contraseña se anulan las sesiones mantenidas de todos los dispositivos: otro navegador que tenía marcada "Mantener la sesión iniciada 14 días" vuelve a pedir la contraseña.
 - [ ] Recuperar contraseña con un email existente y con uno inexistente muestra el mismo mensaje; el enlace solo llega al existente, caduca a los 30 minutos y solo funciona una vez.
 - [ ] Con 2 usuarios creados, crear un tercero se rechaza también en el servidor (no solo ocultando el botón).
 - [ ] El usuario invitado recibe un enlace que caduca a las 24 h y pone él su contraseña; quien lo invitó nunca la ve.
@@ -568,3 +574,5 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 - 2026-12-20 – Confirmados los criterios de la fase 3 (Javier)
 - 2026-12-20 – Confirmados los criterios de la fase 4 (Javier)
 - 2026-12-22 – Fases 11, 13 y 14: criterios para dos reservas a la vez en la misma fecha y hora (Javier)
+- 2026-12-25 – Fases 4 y 5: contraseñas de 25 caracteres o más con carácter especial obligatorio (Javier)
+- 2026-12-25 – Fases 4 y 5: casilla "Mantener la sesión iniciada 14 días" (Javier)
