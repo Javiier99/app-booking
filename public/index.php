@@ -92,11 +92,18 @@ try {
             'GET' => [
                 '/' => [App\Controladores\AuthControlador::class, 'mostrarLogin'],
                 '/inicio' => [App\Controladores\PanelControlador::class, 'inicio'],
+                '/mi-cuenta' => [App\Controladores\MiCuentaControlador::class, 'mostrar'],
+                '/mi-cuenta/frase' => [App\Controladores\MiCuentaControlador::class, 'mostrarFrase'],
+                '/usuarios' => [App\Controladores\UsuariosControlador::class, 'mostrar'],
             ],
             'POST' => [
                 '/' => [App\Controladores\AuthControlador::class, 'procesarLogin'],
                 '/entrar' => [App\Controladores\AuthControlador::class, 'procesarLogin'],
                 '/salir' => [App\Controladores\AuthControlador::class, 'cerrarSesion'],
+                '/mi-cuenta/frase/iniciar' => [App\Controladores\MiCuentaControlador::class, 'iniciarFrase'],
+                '/mi-cuenta/frase/confirmar' => [App\Controladores\MiCuentaControlador::class, 'confirmarFrase'],
+                '/mi-cuenta/password' => [App\Controladores\MiCuentaControlador::class, 'cambiarPassword'],
+                '/usuarios/invitar' => [App\Controladores\UsuariosControlador::class, 'invitar'],
             ],
         ];
 

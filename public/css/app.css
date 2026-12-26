@@ -962,3 +962,12 @@ table {
     padding: 2rem;
   }
 }
+
+/* Fase 5 */
+.panel-alerta{padding:1rem 1.25rem;border:1px solid var(--borde);border-radius:var(--radio);background:var(--superficie-baja);color:var(--texto);margin-bottom:1rem;}
+.panel-alerta--exito{border-color:var(--dorado);color:var(--texto);}
+.tabla-contenedor{overflow-x:auto;}
+.tabla{width:100%;border-collapse:collapse;}
+.tabla th,.tabla td{padding:0.75rem;border-bottom:1px solid var(--borde-suave);text-align:left;vertical-align:top;}
+.tabla th{color:var(--dorado-claro);font-weight:700;}
+.frase-lista li{padding:0.25rem 0;}
