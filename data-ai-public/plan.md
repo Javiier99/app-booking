@@ -1,6 +1,6 @@
 # plan.md
-Versión: 5 · Estado: Pendiente de aprobación
-Aprobado por: ______  Fecha: ______
+Versión: 5 · Estado: Aprobado
+Aprobado por: Javier  Fecha: 26/12/2026
 
 ## Resumen
 Voy a construir la app de reservas de MDR Nails (PHP 8.2+ sin framework, MariaDB, HTML/CSS/JS propios, Composer solo con `phpmailer/phpmailer` y `vlucas/phpdotenv`) siguiendo estrictamente `task.md`, `specf.md`, `security.md` y `agent.md`, y usando los diseños de `disenos/` como referencia visual. El trabajo se hará por fases (1 a 19), una rama por fase (`fase-N-nombre`), con validación humana al cierre de cada fase. En esta sesión no se ha programado nada: este documento es solo la planificación.
