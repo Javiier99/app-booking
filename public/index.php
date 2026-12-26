@@ -23,6 +23,7 @@ header('X-Frame-Options: DENY');
 header('Referrer-Policy: same-origin');
 
 require $raiz . '/app/Utilidades/ayudas.php';
+require $raiz . '/app/Utilidades/seguridad.php';
 
 spl_autoload_register(static function (string $clase) use ($raiz): void {
     $prefijo = 'App\\';
@@ -40,9 +41,8 @@ spl_autoload_register(static function (string $clase) use ($raiz): void {
     }
 });
 
-try {
-    $pdo = require $raiz . '/config/database.php';
-} catch (Throwable $e) {
+function renderizar_error_bd(string $raiz): void
+{
     http_response_code(500);
     header('Content-Type: text/html; charset=UTF-8');
 
@@ -62,6 +62,12 @@ try {
     $enlaceBoton = '/';
 
     require $raiz . '/app/Vistas/publico/error.php';
+}
+
+try {
+    $pdo = require $raiz . '/config/database.php';
+} catch (Throwable $e) {
+    renderizar_error_bd($raiz);
     exit;
 }
 
@@ -69,6 +75,43 @@ try {
     $metodo = $_SERVER['REQUEST_METHOD'] ?? 'GET';
     $uri = $_SERVER['REQUEST_URI'] ?? '/';
     $ruta = parse_url($uri, PHP_URL_PATH) ?: '/';
+    $ruta = rtrim($ruta, '/') ?: '/';
+
+    $adminPath = rtrim((string) ($config['admin_path'] ?? '/panel-ejemplo-cambiar'), '/') ?: '/panel-ejemplo-cambiar';
+
+    if ($ruta === $adminPath || str_starts_with($ruta, $adminPath . '/')) {
+        header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+        header('Pragma: no-cache');
+        header('Expires: 0');
+        header('X-Robots-Tag: noindex, nofollow, noarchive');
+
+        $subruta = substr($ruta, strlen($adminPath));
+        $subruta = $subruta === '' ? '/' : $subruta;
+
+        $rutasPanel = [
+            'GET' => [
+                '/' => [App\Controladores\AuthControlador::class, 'mostrarLogin'],
+                '/inicio' => [App\Controladores\PanelControlador::class, 'inicio'],
+            ],
+            'POST' => [
+                '/' => [App\Controladores\AuthControlador::class, 'procesarLogin'],
+                '/entrar' => [App\Controladores\AuthControlador::class, 'procesarLogin'],
+                '/salir' => [App\Controladores\AuthControlador::class, 'cerrarSesion'],
+            ],
+        ];
+
+        $accion = $rutasPanel[$metodo][$subruta] ?? null;
+        if ($accion === null) {
+            $controlador = new App\Controladores\PaginasControlador();
+            $controlador->noEncontrada($config, $pdo);
+            exit;
+        }
+
+        [$claseControlador, $metodoControlador] = $accion;
+        $controlador = new $claseControlador();
+        $controlador->$metodoControlador($config, $pdo, $adminPath);
+        exit;
+    }
 
     $rutas = require $raiz . '/app/rutas.php';
     $accion = $rutas[$metodo][$ruta] ?? null;

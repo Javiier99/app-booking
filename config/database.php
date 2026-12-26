@@ -10,8 +10,14 @@ $clave = $_ENV['DB_PASS'] ?? '';
 
 $dsn = sprintf('mysql:host=%s;port=%s;dbname=%s;charset=utf8mb4', $host, $puerto, $nombre);
 
-return new PDO($dsn, $usuario, $clave, [
+$pdo = new PDO($dsn, $usuario, $clave, [
     PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
     PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
     PDO::ATTR_EMULATE_PREPARES => false,
 ]);
+
+$offset = (new DateTimeImmutable('now', new DateTimeZone('Europe/Madrid')))->format('P');
+$consultaZona = $pdo->prepare('SET time_zone = :zona');
+$consultaZona->execute(['zona' => $offset]);
+
+return $pdo;
