@@ -40,12 +40,11 @@ final class AuthControlador
         $ip = $this->ipCliente();
 
         if (!csrf_valido($csrf)) {
-            http_response_code(400);
             $this->renderLogin($pdo, $adminPath, [
                 'email' => $email,
                 'recordar' => false,
                 'error' => 'La sesión ha caducado. Vuelve a intentarlo.',
-            ]);
+            ], 400);
             return;
         }
 
@@ -88,7 +87,7 @@ final class AuthControlador
         $this->redirigir($adminPath);
     }
 
-    private function renderLogin(PDO $pdo, string $adminPath, array $datos): void
+    private function renderLogin(PDO $pdo, string $adminPath, array $datos, int $status = 200): void
     {
         $empresa = $this->cargarEmpresa($pdo);
         $email = (string) ($datos['email'] ?? '');
@@ -96,7 +95,7 @@ final class AuthControlador
         $error = (string) ($datos['error'] ?? '');
         $action = $adminPath;
 
-        http_response_code(200);
+        http_response_code($status);
         header('Content-Type: text/html; charset=UTF-8');
         require dirname(__DIR__) . '/Vistas/panel/login.php';
     }
