@@ -1,9 +1,9 @@
 # plan.md
-Versión: 5 · Estado: Aprobado
-Aprobado por: Javier  Fecha: 26/12/2026
+Versión: 6 · Estado: Pendiente de aprobación
+Aprobado por: ______  Fecha: ______
 
 ## Resumen
-Voy a construir la app de reservas de MDR Nails (PHP 8.2+ sin framework, MariaDB, HTML/CSS/JS propios, Composer solo con `phpmailer/phpmailer` y `vlucas/phpdotenv`) siguiendo estrictamente `task.md`, `specf.md`, `security.md` y `agent.md`, y usando los diseños de `disenos/` como referencia visual. El trabajo se hará por fases (1 a 19), una rama por fase (`fase-N-nombre`), con validación humana al cierre de cada fase. En esta sesión no se ha programado nada: este documento es solo la planificación.
+Voy a construir la app de reservas de MDR Nails (PHP 8.2+ sin framework, MySQL 8.4 en local (compatible con MariaDB 10.11+), HTML/CSS/JS propios, Composer solo con `phpmailer/phpmailer` y `vlucas/phpdotenv`) siguiendo estrictamente `task.md`, `specf.md`, `security.md` y `agent.md`, y usando los diseños de `disenos/` como referencia visual. El trabajo se hará por fases (1 a 19), una rama por fase (`fase-N-nombre`), con validación humana al cierre de cada fase. En esta sesión no se ha programado nada: este documento es solo la planificación.
 
 ## Cómo trabajaré en cada fase
 1. Revisión inicial (sección "Antes de modificar nada" de task.md): leer los cuatro intocables, plan.md y todos los logs; comprobar la rama y git status; escribir el resumen (fase actual, última fase en Correcto, estado del último log, qué voy a hacer y qué reglas de security.md afectan). Si algo no cuadra, paro y aviso.
@@ -85,21 +85,17 @@ Voy a construir la app de reservas de MDR Nails (PHP 8.2+ sin framework, MariaDB
 - **Qué dejo para fases posteriores:** recuperación/invitación/mi cuenta/usuarios (fase 5), resto apartados, dashboard real.
 
 ### Fase 5 – Correo, contraseñas y usuarios
-- **Qué voy a hacer (en orden):**
-  1. Crear rama `fase-5-correo-usuarios`.
-  2. Módulo correo con PHPMailer leyendo solo `.env` (`MAIL_ADDRESS`, `MAIL_PASS`, `MAIL_HOST`, `MAIL_PORT`). Remitente `MAIL_ADDRESS`, nombre remitente = nombre empresa. Si `MAIL_ADDRESS` vacío: no enviar, registrar en log del servidor sin datos personales, mostrar aviso en panel.
-  3. Configurar uso de capturador local (Mailpit propuesto) en entorno local.
-  4. Recuperación de contraseña: mismo mensaje exista o no; si existe, token seguro (`random_bytes`), guardar solo hash SHA-256 en `tokens_usuario` tipo `recuperacion`, caducidad 30 min, un solo uso; enviar enlace.
-  5. Pantalla "nueva contraseña" (recuperación e invitación): valida token hash/caducidad/no usado; nueva contraseña >=25 caracteres y >=1 carácter especial (no letra ni número; espacio no cuenta), contando caracteres con `mb_strlen`; guarda bcrypt y marca token usado. Al cambiar/recuperar la contraseña se anulan las sesiones mantenidas (`tokens_usuario` tipo `recordar`) de todos los dispositivos del usuario.
-  6. "Mi cuenta": cambio de contraseña exigiendo actual y nueva >=25 caracteres y >=1 carácter especial (no letra ni número; espacio no cuenta), contando caracteres con `mb_strlen`. Al cambiar la contraseña se anulan las sesiones mantenidas (`tokens_usuario` tipo `recordar`) de todos los dispositivos del usuario.
-  7. "Usuarios": listar, invitar segundo usuario (máximo 2 en servidor), token `invitacion` 24h un solo uso, correo. No mostrar contraseña. No permitir borrarse a sí mismo.
-  8. Aviso "El correo no está configurado" en panel cuando `MAIL_ADDRESS` vacío.
-  9. CSRF, validación servidor y escape HTML en vistas/formularios/correos nuevos.
-- **Archivos/carpetas que voy a crear o cambiar:** `app/` (mailer, controladores/vistas recuperar, nueva contraseña, mi cuenta, usuarios), `config/`, `public/css/`, `public/js/` mínimo.
-- **Diseños de `disenos/` que voy a seguir:** `11-recuperar-contrasena`, `12-nueva-contrasena`, `26-usuarios`, `27-mi-cuenta`, `33-correo-recuperar-contrasena`, `34-correo-invitacion` y versiones `-movil` (`11-recuperar-contrasena-movil`, `12-nueva-contrasena-movil`, `26-usuarios-movil`, `27-mi-cuenta-movil`). Presentes en `disenos/`.
-- **Reglas de `specf.md` y `security.md` que aplico:** `specf.md` "Correo: dos correos distintos" (envío solo `.env`, `MAIL_ADDRESS` vacío => no envía/avisa); `specf.md` "Variables de entorno"; `security.md` "Datos sensibles" (no recuperar contraseña, tokens SHA-256); `security.md` "Autenticación del panel" (recuperación 30 min un solo uso, mismo mensaje, invitación 24h un solo uso, contraseña invitado, >=12); `security.md` "Roles y permisos" (máx 2, no borrarse); `security.md` "Validación y protección de entradas" (CSRF, validación, escape en correos); `security.md` "Secretos y repositorio público" (sin secretos en logs, SMTP no visible en panel); `task.md` fase 5.
-- **Cómo voy a comprobar los criterios de aceptación:** cambio contraseña exige actual y nueva >=25 caracteres con >=1 carácter especial (contando caracteres con `mb_strlen`, no bytes); rechazo de contraseña corta/sin especial también en recuperación e invitación; al cambiar o recuperar la contraseña se anulan las sesiones mantenidas de todos los dispositivos (otro navegador con "Mantener la sesión iniciada 14 días" vuelve a pedir la contraseña); recuperación mismo mensaje exista/no; enlace solo existente, caduca 30 min, un solo uso; tercer usuario rechazado en servidor; invitación 24h un solo uso; nadie borra su cuenta; correos al capturador en local; cambiar `MAIL_ADDRESS`/`MAIL_PASS` cambia remitente; `MAIL_ADDRESS` vacío => no envía, log sin datos personales, aviso panel; sin campos SMTP en panel. Criterios globales.
-- **Qué dejo para fases posteriores:** correos de reserva/recordatorio (fase 13), legales.
+- Objetivo: envío de correo configurable por `.env`, recuperación de contraseña por correo, Mi cuenta (frase de recuperación + cambio de contraseña) y alta/invitación del segundo usuario.
+- Tareas:
+  1. Actualizar `database/schema.sql` en la rama de fase 5 para añadir a `usuarios`: `frase_hash`, `frase_creada_en`, `frase_fallos`, `frase_bloqueo_hasta` (según `specf.md`). Entregar al humano la sentencia `ALTER TABLE` compatible MySQL 8.4 / MariaDB 10.11+ para su BD local.
+  2. Crear `app/Datos/palabras-frase.txt` (una palabra por línea, >=2048, minúsculas, 3-8 letras, sin tildes/ñ/palabras malsonantes), según `specf.md`. Revisable por humano.
+  3. Módulo de correo con PHPMailer usando solo `MAIL_ADDRESS`, `MAIL_PASS`, `MAIL_HOST`, `MAIL_PORT` del `.env`. Si `MAIL_ADDRESS` está vacío: no intentar envío, registrar en log interno sin datos personales y mostrar aviso en panel. En local usar capturador (Mailpit). Plantillas HTML de correo basadas en `disenos/33-*` y `34-*` (escape de datos).
+  4. Recuperación (`11-recuperar-contrasena`, `12-nueva-contrasena`): formulario pide email; mismo mensaje exista o no. Si existe y correo configurado, genera token aleatorio (`random_bytes`), guarda solo hash SHA-256 en `tokens_usuario` tipo `recuperacion`, caduca 30 min, 1 uso. Enlace con token abre pantalla de nueva contraseña; valida token vigente/no usado, contraseña 25+ y carácter especial (`mb_strlen`), guarda `password_hash` bcrypt coste 12, marca token usado y anula tokens `recordar` de todos los dispositivos del usuario. Recuperar la contraseña por correo no pide la frase y no la cambia (según `security.md` / criterio de fase 5).
+  5. Mi cuenta (`27-mi-cuenta`): ver datos básicos. Sin frase creada, Mi cuenta muestra "Crear frase de recuperación" y no deja cambiar la contraseña. Crear la frase y generar una nueva piden la contraseña actual; la app elige 25 palabras al azar de la lista y las muestra una sola vez; para terminar de crearla, el usuario escribe 3 palabras que la app le pide por su posición. Al guardar frase: normalizar antes de comparar/guardar (minúsculas, un solo espacio entre palabras, sin espacios al principio ni al final), calcular resumen SHA-256 y guardar `password_hash` (bcrypt, coste 12) de ese resumen; guardar `frase_creada_en`; no registrar frase ni resumen. Generar una nueva invalida la anterior. Cambio de contraseña exige la frase de recuperación (no la contraseña actual): comprobar bloqueo 15 min tras 5 fallos (`frase_fallos`/`frase_bloqueo_hasta`), normalizar frase introducida, verificar con `password_verify` sobre el resumen SHA-256; validar nueva contraseña (25+ y especial, `mb_strlen`), actualizar hash, limpiar fallos, anular tokens `recordar` de todos los dispositivos. Contradicción: `27-mi-cuenta` no trae UI de frase; se añade con estilo del diseño y se anota en log.
+  6. Usuarios (`26-usuarios`): listar usuarios (máx. 2), invitar segundo usuario por correo. Invitación: token aleatorio hash SHA-256, tipo `invitacion`, caduca 24 h, 1 uso. Al aceptar, crea/activa usuario con contraseña válida (25+ y especial) y marca token usado. Si ya hay 2 usuarios, bloquear invitación. Respeta límite y estados.
+  7. Todas las acciones POST con CSRF; validación servidor; mensajes claros; sin enumeración de usuarios; sin secretos/tokens/frases/contraseñas en logs ni correos de log.
+- Criterios de aceptación (task.md, fase 5): los confirmados en `task.md` (frase 25 palabras una sola vez; crear/generar nueva frase pide contraseña actual y confirmación de 3 palabras por posición; cambio contraseña exige frase; bloqueo 5 fallos/15 min; invalidación sesiones recordadas al cambiar/recuperar; misma respuesta email exista/no exista; enlace recuperación 30 min 1 uso; recuperar por correo no pide la frase y no cambia la frase guardada; invitación 24 h; límite 2 usuarios; diseño acorde; correos en capturador local con datos ficticios).
+- Pruebas: `php -l`; flujo recuperar (email existente/no existente), token caducado/usado, comprobar que recuperación no cambia `frase_hash`/frase; crear frase/mostrar una vez/confirmación 3 palabras/cambio contraseña con frase correcta/incorrecta/bloqueo; regenerar frase (pide contraseña actual); invitación y aceptación; comprobar invalidación de tokens `recordar` al cambiar/recuperar; comprobar que BD guarda hashes (no frase/token plano); `git diff` sin intocables/diseños/data-ai/.env.
 
 ### Fase 6 – Apartado Empresa
 - **Qué voy a hacer (en orden):**
@@ -379,6 +375,13 @@ Voy a construir la app de reservas de MDR Nails (PHP 8.2+ sin framework, MariaDB
    - **Dónde:** `specf.md` "Diseño" indica fuentes `woff2` en `public/fonts/`; el humano ha indicado que use los `.ttf` ya presentes en `public/fonts/` (Cinzel-Regular, Cinzel-Bold, Lato-Regular, Lato-Bold, GreatVibes-Regular) tal cual, sin descargarlos ni convertirlos.
    - **Regla provisional (`security.md > specf.md > task.md > agent.md > plan.md`):** `specf.md` pide woff2, pero el humano (dueño de los intocables) ha dado instrucción explícita de usar los `.ttf` existentes. Aplicaré la instrucción del humano y lo dejaré anotado en el log de la fase 3 como contradicción resuelta por decisión humana; si quieres, puedes actualizar `specf.md` para dejarlo alineado.
 
+
+10. **Frase de recuperación en `27-mi-cuenta` (contradicción a anotar).**
+    - **Dónde:** `disenos/27-mi-cuenta.html` y `disenos/27-mi-cuenta-movil.html` no incluyen UI para frase de recuperación de 25 palabras (crear/ver una vez/regenerar, confirmación de 3 palabras por posición, ni campo para introducir frase al cambiar contraseña).
+    - **Regla a aplicar:** gana el intocable (`task.md`/`specf.md`/`security.md`). Se implementará con el estilo visual existente y se anotará en el log de la fase 5.
+
+11. **Fase 5 (decisiones confirmadas).**
+    - Frase de recuperación de 25 palabras confirmada (intocables actualizados en main). Caducidad enlace recuperación 30 min confirmada. Diseño de correos confirmado.
 ## Criterios pendientes de confirmar
 Hay criterios marcados `(propuesta — confirmar)` en `task.md` (fases 1-19), `specf.md` (colores `#F2EDE4`, `#E5484D`, `#8C8377`, Lato 16px, corte responsive 1024px, correos fondo claro, cron recordatorios cada 15 min) y `security.md` (bloqueo 5 intentos/15 min, contraseñas 12 chars, caducidad sesión 30 min, recuperación 30 min, 5 reservas/hora/IP).
 
@@ -387,6 +390,7 @@ Hay criterios marcados `(propuesta — confirmar)` en `task.md` (fases 1-19), `s
 **Compromiso:** antes de empezar cada fase, revisaré sus criterios y los globales aplicables y te avisaré si siguen marcados como `(propuesta — confirmar)`, para que decidas si se confirman o se ajustan. No los trataré como definitivos hasta que lo indiques.
 
 ## Historial de versiones
+- v6 - 2026-12-26 - Fase 5: frase de recuperación 25 palabras (crear/generar pide contraseña actual y confirma 3 palabras por posición; sin frase creada no permite cambiar contraseña; cambio contraseña exige frase; normalización/verificación según security.md; bloqueo 5/15 min; recuperación por correo no pide ni cambia la frase; invalidación tokens recordar; ALTER TABLE usuarios). Aprobación pendiente.
 - v5 · 2026-12-25 · Fase 4: contraseña 25+ con carácter especial (mb_strlen), "Mantener la sesión iniciada 14 días" (token recordar), hardening sesión/CSRF; Fase 5: anular sesiones mantenidas al cambiar/recuperar contraseña y alineación regla contraseña.
 - v4 · 2026-12-25 · Fases 11, 13 y 14: dos reservas a la vez en la misma fecha y hora (transacción, mensaje y comprobaciones).
 - v3 · 2026-12-20 · Quita la duplicación, datos de prueba sin usuarios, estructura de app/ fijada, fuentes aportadas por el humano, sección "Cómo trabajaré en cada fase" y decisión 6 aprobada. Pendiente de aprobación.
