@@ -26,13 +26,17 @@ CREATE TABLE empresa (
 -- Tabla: usuarios (máximo 2, controlado por la aplicación)
 -- --------------------------------------------------------
 CREATE TABLE usuarios (
-    id_usuario      INT UNSIGNED NOT NULL AUTO_INCREMENT,
-    nombre          VARCHAR(100) NOT NULL,
-    email           VARCHAR(150) NOT NULL,
-    password_hash   VARCHAR(255) NOT NULL,
-    activo          TINYINT(1)   NOT NULL DEFAULT 1,
-    creado_en       DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    actualizado_en  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    id_usuario          INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    nombre              VARCHAR(100) NOT NULL,
+    email               VARCHAR(150) NOT NULL,
+    password_hash       VARCHAR(255) NOT NULL,
+    frase_hash          VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '',
+    frase_creada_en     DATETIME     NULL DEFAULT NULL,
+    frase_fallos        TINYINT UNSIGNED NOT NULL DEFAULT 0,
+    frase_bloqueo_hasta DATETIME     NULL DEFAULT NULL,
+    activo              TINYINT(1)   NOT NULL DEFAULT 1,
+    creado_en           DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    actualizado_en      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (id_usuario),
     UNIQUE KEY uk_usuarios_email (email)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
