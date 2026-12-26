@@ -1,394 +1,256 @@
 # plan.md
-Versión: 5 · Estado: Aprobado
-Aprobado por: Javier  Fecha: 26/12/2026
+Versión: 6 · Estado: Pendiente de aprobación
+Aprobado por: ______  Fecha: ______
 
 ## Resumen
-Voy a construir la app de reservas de MDR Nails (PHP 8.2+ sin framework, MariaDB, HTML/CSS/JS propios, Composer solo con `phpmailer/phpmailer` y `vlucas/phpdotenv`) siguiendo estrictamente `task.md`, `specf.md`, `security.md` y `agent.md`, y usando los diseños de `disenos/` como referencia visual. El trabajo se hará por fases (1 a 19), una rama por fase (`fase-N-nombre`), con validación humana al cierre de cada fase. En esta sesión no se ha programado nada: este documento es solo la planificación.
+Voy a construir la app de reservas de MDR Nails (PHP 8.2+ sin framework, MySQL 8.4 en local (compatible con MariaDB 10.11+), HTML/CSS/JS propios, Composer solo con `phpmailer/phpmailer` y `vlucas/phpdotenv`) siguiendo estrictamente `task.md`, `specf.md`, `security.md` y `agent.md`, y usando los diseños de `disenos/` como referencia visual. El trabajo se hará por fases (1 a 19), una rama por fase (`fase-N-nombre`), con validación humana al cierre de cada fase. La fase 5 incluye la frase de recuperación de 25 palabras confirmada en los intocables.
 
 ## Cómo trabajaré en cada fase
-1. Revisión inicial (sección "Antes de modificar nada" de task.md): leer los cuatro intocables, plan.md y todos los logs; comprobar la rama y git status; escribir el resumen (fase actual, última fase en Correcto, estado del último log, qué voy a hacer y qué reglas de security.md afectan). Si algo no cuadra, paro y aviso.
-2. Comprobar que la fase anterior está en Correcto con nombre y fecha, y avisar si los criterios de la fase siguen marcados "(propuesta — confirmar)".
-3. Crear la rama fase-N-nombre desde main.
-4. Abrir los diseños HTML de la fase en disenos/ (solo como referencia; no copiar).
-5. Programar solo lo de esta fase, con la estructura de app/ de este plan y cumpliendo security.md.
-6. Comprobar uno a uno los criterios de la fase y los criterios comunes de task.md.
-7. Hacer commit en la rama (sin push ni merge) y escribir el log en data-ai-public/logs/fase-N-intento-X.md con estado "Pendiente de comprobar".
-8. Parar y esperar a que el humano pruebe, firme y fusione la rama. No empezar la fase siguiente.
+- Antes de tocar nada: revisar `git status`, rama actual y último commit, y releer `task.md`, `specf.md`, `security.md` y `agent.md`. Reportaré resumen, fase, qué haré y reglas de `security.md` que afectan.
+- Crearé rama `fase-N-nombre` desde `main` (una fase = una rama).
+- Haré solo las tareas y criterios de esa fase. No adelantaré fases siguientes.
+- Si faltan decisiones de diseño/negocio: parar y preguntar.
+- Si detecto un problema de seguridad: parar, avisar y proponer alternativa segura.
+- Al terminar: comprobaré criterios de aceptación + criterios globales + checklist de `security.md`, haré commit en la rama, escribiré `data-ai-public/logs/fase-N-intento-M.md` (plantilla de `task.md`) y pararé. No marcaré “Correcto”: la validación la hace el humano.
+- No haré push/merge a `main` ni pasaré a la siguiente fase hasta validación humana.
 
-### Fase 1 – Estructura del proyecto y `.env`
-- **Qué voy a hacer (en orden):**
-  1. Crear la rama `fase-1-estructura` desde `main` (solo cuando el plan esté aprobado).
-  2. Crear la estructura de carpetas de `specf.md` (sección "Estructura del proyecto"): `app/` (con subcarpetas internas coherentes), `config/`, `database/`, `scripts/`, `storage/logs/`, `public/` (`public/css/`, `public/js/`, `public/fonts/`, `public/img/`, `public/uploads/`). Dejar `.gitkeep` en carpetas que deban existir vacías (`storage/logs/`, `public/uploads/` y las que hagan falta).
-  3. Revisar el `.gitignore` existente y completarlo sin quitar nada de lo que ya tiene, para que incluya como mínimo `.env`, `vendor/`, `storage/logs/`, `public/uploads/` y `data-ai/` (ya los incluye; solo añadiré lo que falte si se detecta algún hueco).
-  4. Crear `.env.example` con todas las variables listadas en `specf.md` ("Variables de entorno"): `APP_ENV`, `APP_DEBUG`, `APP_URL`, `ADMIN_PATH`, `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS`, `MAIL_ADDRESS`, `MAIL_PASS`, `MAIL_HOST`, `MAIL_PORT`, con valores inventados/placeholder (nunca reales). Para `ADMIN_PATH` usaré el placeholder acordado `/panel-ejemplo-cambiar` (la ruta real solo irá en el `.env`).
-  5. Crear `composer.json` con únicamente `phpmailer/phpmailer` y `vlucas/phpdotenv` y ejecutar `composer install` para generar `composer.lock`.
-  6. Crear la configuración de lectura del `.env` en `config/` (usando `vlucas/phpdotenv`) y la conexión a base de datos con PDO en un punto central, leyendo credenciales del `.env`.
-  7. Configurar PDO con modo seguro: sentencias preparadas reales (`PDO::ATTR_EMULATE_PREPARES = false`), errores por excepciones, charset `utf8mb4`.
-  8. Añadir una entrada mínima en `public/index.php` que permita comprobar la conexión de forma controlada y que, ante fallo, muestre un mensaje genérico (sin credenciales, sin rutas, sin SQL).
-  9. Copiar `disenos/logo.png` a `public/img/logo.png` (sin tocar `disenos/`).
-  10. Comprobar que `public/` es la única carpeta pensada para el DocumentRoot y que no hay archivos sensibles servibles dentro de `public/`.
-- **Archivos/carpetas que voy a crear o cambiar:** `.env.example`, `composer.json`, `composer.lock`, `config/`, `app/` (estructura base mínima), `database/` (estructura), `scripts/` (estructura), `storage/logs/.gitkeep`, `public/index.php`, `public/css/`, `public/js/`, `public/fonts/`, `public/img/logo.png`, `public/uploads/.gitkeep`. Cambiar `.gitignore` solo si falta algo exigido (sin quitar líneas existentes). No tocar: `task.md`, `agent.md`, `specf.md`, `security.md`, `disenos/`, `data-ai/`, `LICENSE`.
-- **Diseños de `disenos/` que voy a seguir:** `disenos/logo.png` (copia a `public/img/logo.png`). No hay diseños HTML en esta fase.
-- **Reglas de `specf.md` y `security.md` que aplico:** `specf.md` "Estructura del proyecto" (estructura y `public/` como única carpeta accesible); `specf.md` "Tecnología" (PHP 8.2+ sin framework, MariaDB, Composer, solo 2 librerías); `specf.md` "Variables de entorno"; `specf.md` "Procesos de ejecución" (`composer install`, `.env.example`→`.env`, raíz web en `public/`); `security.md` "Secretos y repositorio público" (secretos solo en `.env`, `.env` ignorado, solo `.env.example` con valores inventados, no subir `vendor/`/`storage/logs/`/`public/uploads/`/`data-ai/`); `security.md` "Validación y protección de entradas" (PDO preparado, `PDO::ATTR_EMULATE_PREPARES = false`); `security.md` "Dependencias" (lista cerrada, `composer.lock`); `security.md` "Límites de la IA" (no tocar intocables ni `disenos/`, no usar `data-ai/`); `task.md` fase 1.
-- **Cómo voy a comprobar los criterios de aceptación:** crear `.env` local y comprobar con `git status` que no aparece; revisar `.env.example` sin secretos reales; revisar `composer.json` (solo 2 deps); con Laragon pedir `/.env`, `/composer.json`, `/vendor/` y confirmar que no devuelven contenido; forzar fallo de conexión y ver mensaje genérico sin usuario/contraseña/rutas. Globales: buscar `tailwind/googleapis/gstatic` en `app/` y `public/`; `git status`; `git diff main --stat`; `composer audit`; `php -l` en todos los `.php`.
-- **Qué dejo para fases posteriores:** login, tablas, páginas reales, estilos finales.
+## Fases
 
-### Fase 2 – Base de datos y datos de prueba
-- **Qué voy a hacer (en orden):**
-  1. Crear rama `fase-2-base-datos` (tras fase 1 en `Correcto`).
-  2. Diseñar `database/schema.sql` con las 13 tablas de `specf.md` ("Base de datos"): `empresa`, `usuarios`, `tokens_usuario`, `intentos_login`, `servicios`, `horas`, `dias_semana`, `bloqueos`, `clientes`, `citas`, `cita_servicios`, `intentos_reserva`, `gastos`.
-  3. Aplicar convención: español, minúsculas, guiones bajos, PK `id_<tabla_singular>`, FKs con `ON DELETE RESTRICT`.
-  4. Definir tipos/NOT NULL/UNIQUE/defaults: emails únicos (`clientes`, `usuarios`); hora única (`horas`); `descripcion` VARCHAR(300); precios DECIMAL(8,2); `concepto` VARCHAR(150); `enlace_factura` VARCHAR(500) nullable; valores controlados para `tipo`, `estado`, `origen`, `categoria`.
-  5. Implementar restricción "no dos citas no canceladas misma fecha y hora" con columna generada `PERSISTENT` + índice `UNIQUE` (`specf.md` "citas").
-  6. Cargar las 7 filas de `dias_semana` (1=lunes..7=domingo) como catálogo fijo en `schema.sql` (decisión confirmada por el humano).
-  7. Crear `database/datos_prueba.sql` con datos ficticios: empresa inventada, horas 10:00–13:00 y 18:00–20:00, servicios, clientes y citas inventados (incluyendo cancelada/realizada/pendiente futura/pasada). **`datos_prueba.sql` no incluirá ningún usuario del panel ni ninguna contraseña/hash**; la primera cuenta del panel se crea siempre con `scripts/instalar.php` (`specf.md` "Procesos de ejecución", `security.md` "Autenticación del panel").
-  8. Verificar ejecución en MariaDB vacía: `schema.sql` y luego `datos_prueba.sql`.
-- **Archivos/carpetas que voy a crear o cambiar:** `database/schema.sql`, `database/datos_prueba.sql`.
-- **Diseños de `disenos/` que voy a seguir:** ninguno.
-- **Reglas de `specf.md` y `security.md` que aplico:** `specf.md` "Base de datos" (tablas/campos/convención/`ON DELETE RESTRICT`/restricción única citas/`bloqueos.fecha_fin` vacía = inicio en lógica/total = suma `cita_servicios.precio`); `specf.md` "Tecnología" (MariaDB 10.11+, InnoDB, `utf8mb4`, `STRICT_TRANS_TABLES`); `specf.md` "Procesos de ejecución"; `security.md` "Secretos y repositorio público" (solo `schema.sql` y `datos_prueba.sql` ficticios); `security.md` "Datos sensibles" (hash bcrypt coste 12, tokens SHA-256); `security.md` "Protección de datos (RGPD)" (datos inventados); `task.md` fase 2.
-- **Cómo voy a comprobar los criterios de aceptación:** ejecutar `schema.sql` en base vacía y confirmar 13 tablas; cargar `datos_prueba.sql`; revisar que no hay datos reales; pedir `/database/schema.sql` por navegador; probar inserciones: email duplicado cliente → error; dos citas no canceladas misma fecha/hora → error; una cancelada y otra no misma fecha/hora → permitido; cita con `id_cliente` inexistente → error; descripción 301 chars → error. Criterios globales.
-- **Qué dejo para fases posteriores:** lógica de aplicación, scripts CLI, anonimización real, consultas de disponibilidad.
+### Fase 1 – Estructura y esqueleto técnico
+- Objetivo: proyecto arrancable, estructura base, dependencias, config por `.env` y seguridad mínima de arranque.
+- Tareas:
+  1. Crear estructura: `public/` (front controller `index.php`, `.htaccess`, `css/`, `js/`, `img/`, `fonts/`), `app/` (`Controladores/`, `Modelos/`, `Vistas/`, `Servicios/`, `Utilidades/`), `config/`, `database/` (vacío en esta fase salvo `.gitkeep` si hace falta), `scripts/`, `data-ai-public/logs/`.
+  2. Inicializar Composer (`composer.json`/`composer.lock`) con `phpmailer/phpmailer` y `vlucas/phpdotenv` (últimas estables compatibles). `.gitignore` para `vendor/`, `.env`, y temporales.
+  3. Crear `.env.example` con claves de `specf.md` (APP, ADMIN_PATH, DB, MAIL) y valores de ejemplo; crear `.env` local (no versionado) para mi entorno de pruebas.
+  4. `config/` para cargar `.env` y exponer config; conexión PDO en utf8mb4, errores en excepción, consultas preparadas por defecto.
+  5. Router/front controller mínimo: enruta a una página pública de prueba y a un placeholder de panel bajo `ADMIN_PATH` (sin login aún, solo estructura).
+  6. `public/.htaccess`: redirigir todo a `index.php` y bloquear acceso directo a rutas sensibles.
+  7. Copiar el logo a `public/img/` para uso de la app.
+- Criterios de aceptación (task.md): estructura creada, `composer install` ejecutable, `.env`/`.env.example` según spec, carga de config y conexión PDO lista (aunque BD aún no tenga tablas).
+- Pruebas: `php -l` en archivos PHP; `composer validate`; carga de home de prueba en local; verificar que `.env` no queda trackeado.
 
-### Fase 3 – Base visual y página de error
-- **Qué voy a hacer (en orden):**
-  1. Crear rama `fase-3-base-visual`.
-  2. Usar las fuentes que ya están en `public/fonts/` en formato `.ttf` (Cinzel-Regular.ttf, Cinzel-Bold.ttf, Lato-Regular.ttf, Lato-Bold.ttf y GreatVibes-Regular.ttf), con sus licencias OFL. Se cargan con `@font-face` desde el propio proyecto y no se descarga nada de internet. Si al llegar a la fase 3 falta alguna, avisaré al humano.
-  3. Crear CSS base en `public/css/` con variables CSS: `--fondo: #0F0E0C`, `--dorado: #C3A573`, `--dorado-claro: #D3B380`, `--texto: #F2EDE4`, `--error: #E5484D`, `--gastos: #8C8377` (propuestas usadas tal cual hasta confirmación). Definir tipografías, base Lato 16px y estilos comunes (botones, campos, tarjetas, popups, mensajes error).
-  4. Crear plantilla pública reutilizable (cabecera con logo y título, pie con dirección/teléfono/enlaces legales) leyendo datos de tabla `empresa`.
-  5. Layout responsive con corte 1024px y comprobación 360px/1440px.
-  6. Implementar página de error (404/error genérico) siguiendo `disenos/06-error.html` y `disenos/06-error-escritorio.html`, con botón para volver a la reserva.
-  7. Configurar `public/index.php` para rutas inexistentes → error y, con `APP_DEBUG=false`, mostrar error genérico.
-  8. Emitir cabeceras de seguridad base desde PHP: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: same-origin` y CSP `'self'` compatible con recursos propios.
-- **Archivos/carpetas que voy a crear o cambiar:** `public/css/`, `public/fonts/`, `public/js/` (mínimo), `public/index.php`, `app/` (vistas/layout/controlador error), `config/` si hace falta.
-- **Diseños de `disenos/` que voy a seguir:** `06-error.html`, `06-error-escritorio.html` (presentes). Para cabecera/pie/estilos comunes, referencia visual de pantallas públicas de `disenos/` (presentes).
-- **Reglas de `specf.md` y `security.md` que aplico:** `specf.md` "Diseño" (paleta, tipografías, responsive 1024px, 360/1440, sin scroll lateral); `specf.md` "Diseños de referencia (HTML)" (abrir HTML, seguir estructura/estilos, no copiar tal cual, no Tailwind, no recursos externos, no scripts de los HTML); `specf.md` "Guardarraíles" (datos empresa nunca a mano); `security.md` "Secretos y repositorio público" (`APP_DEBUG=false`, errores genéricos); `security.md` "Validación y protección de entradas" (escape `htmlspecialchars`, cabeceras, CSP `'self'`); `security.md` "Protección de datos (RGPD)" (sin recursos de terceros); `task.md` criterios globales.
-- **Cómo voy a comprobar los criterios de aceptación:** colores/tipografías desde variables CSS (buscar hex fuera de variables); pestaña Red sin fuentes externas; URL inexistente muestra error con botón volver en 360/1440; cambiar datos empresa en BD y ver reflejo en cabecera/pie/error; `APP_DEBUG=false` fuerza error genérico sin detalles. Criterios globales.
-- **Qué dejo para fases posteriores:** formulario reserva, panel, login, correos.
+### Fase 2 – Base de datos
+- Objetivo: esquema completo y datos iniciales coherentes con la especificación.
+- Tareas:
+  1. Crear `database/schema.sql` con las 13 tablas de `specf.md` (empresa, usuarios, tokens_usuario, intentos_login, servicios, horas, dias_semana, dias_bloqueados, clientes, citas, cita_servicios, gastos, pagos) y relaciones/FK con `ON DELETE RESTRICT` donde aplique.
+  2. Incluir tablas/columnas de soporte exigidas por seguridad: `tokens_usuario` (token_hash, tipo, caducidad, usado), `intentos_login` (ip/email/fecha/contador o registro).
+  3. Definir tipos/constraints: `utf8mb4_unicode_ci`, precios DECIMAL, duración > 0, unicidades razonables (email usuario, email cliente, hora, fecha+bloqueo, día semana, token hash).
+  4. Semilla mínima: 1 fila `empresa` con datos reales de MDR Nails; 7 filas `dias_semana` (lunes-domingo) con valores por defecto coherentes; horas por defecto (10:00-14:00 y 16:00-20:00) si se confirma como dato inicial (si no, solo estructura).
+  5. Crear `database/datos_prueba.sql` con servicios/horarios/bloqueos/clientes/citas/gastos de ejemplo (datos ficticios, sin datos reales sensibles).
+- Criterios de aceptación (task.md): SQL ejecuta desde cero en MariaDB, crea las 13 tablas con relaciones, y deja datos iniciales/dummy.
+- Pruebas: ejecutar `schema.sql` en BD limpia local; ejecutar `datos_prueba.sql`; verificar constraints básicas (FK, únicos, NOT NULL).
 
-### Fase 4 – Inicio de sesión y plantilla del panel
-- **Qué voy a hacer (en orden):**
-  1. Crear rama `fase-4-login-panel` (si no existe ya) desde `main`.
-  2. Actualizar `database/schema.sql` para incluir `'recordar'` en `tokens_usuario.tipo` (`ENUM('recuperacion','invitacion','recordar') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL`). La sentencia `ALTER TABLE` equivalente para BD local ya creada la aporta el humano (ya aplicada en local).
-  3. Crear `scripts/instalar.php` (solo CLI, `php_sapi_name() === 'cli'`): si ya existe algún usuario no crea nada; pide nombre, email y contraseña por teclado (nunca como argumento); valida contraseña >=25 caracteres y >=1 carácter especial (no letra ni número; el espacio no cuenta) contando caracteres con `mb_strlen` (no bytes); crea la cuenta con `password_hash` bcrypt coste 12.
-  4. Login en la ruta `ADMIN_PATH` (`.env`), con formulario que incluye casilla **"Mantener la sesión iniciada 14 días"** desmarcada por defecto. Verificación con `password_verify`. Mismo mensaje para email inexistente o contraseña incorrecta: "Email o contraseña incorrectos".
-  5. Anti fuerza bruta: registrar en `intentos_login`; bloquear tras 5 intentos fallidos por el mismo email durante 15 minutos (el bloqueo aplica igual exista o no el email).
-  6. Sesión segura: cookie `HttpOnly`, `SameSite=Strict`, `Secure` en producción; regenerar id al iniciar sesión; caducidad 30 min sin actividad cuando no se marca "Mantener sesión".
-  7. "Mantener la sesión iniciada 14 días": si se marca, generar token aleatorio (`random_bytes`), guardar **solo su hash** en `tokens_usuario` tipo `recordar` con `caduca_en` a 14 días; guardar el token en cookie `HttpOnly`, `SameSite=Strict`, `Secure` en producción. El token rota cada vez que se usa para recuperar sesión. Al recuperar la sesión con el token `recordar`, regenerar el id de sesión igual que en un login normal. Antes de recuperarla, comprobar que el usuario sigue activo (`activo = 1`); si no lo está, anular el token y pedir login. Si la sesión normal caduca pero el token recordar es válido, reabrir sesión y rotar token. Cerrar sesión anula el token recordar de ese dispositivo. Cambiar o recuperar la contraseña anula los tokens `recordar` de todos los dispositivos del usuario.
-  8. CSRF token en formularios del panel. Cierre de sesión por POST con CSRF válido.
-  9. Proteger panel: sin sesión redirige a login; `Cache-Control: no-store` (y cabeceras afines) en respuestas del panel para que "atrás" no muestre datos; páginas panel con `noindex`; sin enlaces al panel en la parte pública.
-  10. Plantilla panel: menú lateral en escritorio, barra superior con logo y botón ☰ en móvil; menú completo móvil según diseño. Marcar apartado activo. Página de inicio provisional del panel protegida (dashboard real en fase 17).
-  11. Contradicción de diseño a anotar en log: `disenos/10-login*.html` no incluye la casilla "Mantener la sesión iniciada 14 días"; se añade con el estilo visual del diseño porque gana el intocable (`task.md`/`security.md`).
-- **Archivos/carpetas que voy a crear o cambiar:** `database/schema.sql` (tipo `recordar`), `scripts/instalar.php`, `app/` (auth, control de acceso, vistas/layout panel), `public/index.php`, `public/css/`, `public/js/`.
-- **Diseños de `disenos/` que voy a seguir:** `10-login.html`, `10-login-movil.html`, `13b-menu-movil.html` y menú lateral de `13-dashboard.html` (solo referencia de menú, sin implementar dashboard). Diseños presentes en `disenos/`. La casilla "Mantener la sesión iniciada 14 días" se añade por requisito de intocable aunque no aparezca en el diseño.
-- **Reglas de `specf.md` y `security.md` que aplico:** `specf.md` (`ADMIN_PATH`, `tokens_usuario` tipo `recordar`, procesos/scripts); `security.md` (bcrypt coste 12, URL oculta no es seguridad, mismo mensaje, bloqueo 5/15 min, contraseña 25+ con carácter especial contando caracteres no bytes con `mb_strlen`, sesión `HttpOnly`/`SameSite=Strict`/`Secure` prod + regenerar id + 30 min, mantener sesión 14 días con token aleatorio/hash/rotación/anulación y comprobación de usuario activo, CSRF, no-store, noindex, instalar.php solo CLI sin contraseña por argumento); `task.md` fase 4.
-- **Cómo voy a comprobar los criterios de aceptación:** `instalar.php` solo CLI y no crea si ya existe usuario; rechaza `Abcdefghijklmnopqrstuv!1` (24) y `Abcdefghijklmnopqrstuvw12` (25 sin especial); acepta `Abcdefghijklmnopqrstuv!12`; rechaza 24 caracteres con ñ (`Añcdefghijklmnopqrstuv!1`) contando caracteres; login solo en `ADMIN_PATH`; sin sesión redirige; mismo mensaje email inexistente/contraseña incorrecta; 5 fallos mismo email bloquean 15 min (incluso luego con contraseña correcta); hash `$2y$` en BD; casilla "Mantener la sesión iniciada 14 días" desmarcada por defecto; sin marcar => sesión caduca a 30 min; con marcar => sobrevive cierre navegador / >30 min inactividad y pide login tras 14 días (adelantando `caduca_en` en `tokens_usuario`); token recordar guardado como hash (no coincide con cookie); cerrar sesión con casilla marcada invalida y vuelve a pedir contraseña; "atrás" tras logout no muestra datos; POST sin CSRF válido rechazado (incl. logout); 1440px menú lateral con activo; 360px barra con ☰ abre/cierra menú. Zona horaria coherente con `Europe/Madrid` explicada en log y probada. Criterios globales.
-- **Qué dejo para fases posteriores:** recuperación/invitación/mi cuenta/usuarios (fase 5), resto apartados, dashboard real.
+### Fase 3 – Base visual
+- Objetivo: maquetación reusable y fiel a diseños para público y panel.
+- Tareas:
+  1. Inventariar `disenos/` y mapear cada HTML a ruta/función (tabla interna en el log de fase).
+  2. Crear layout público (header/footer, contenedor, tipografía, colores, componentes) tomando como referencia `01-reserva` y páginas legales.
+  3. Crear layout panel (sidebar desktop + menú móvil + topbar) tomando como referencia `13-dashboard` y `13b-menu-movil`.
+  4. Implementar `public/css/app.css` (tokens/variables, utilidades mínimas propias, responsive móvil/desktop). Sin Tailwind, sin Google Fonts, sin CDNs.
+  5. Descargar localmente (con licencia adecuada) las fuentes necesarias y servir desde `public/fonts/`; documentar fuente/licencia en comentario interno del log.
+  6. Maquetar componentes comunes: botones, campos, alertas, tablas, tarjetas, modales, badges de estado, paginación.
+  7. Crear páginas de error/estado básicas (404, error genérico) con estilo coherente.
+- Criterios de aceptación (task.md): estilos en `public/css`, responsive 360/1440, sin Tailwind/CDNs/Google Fonts; estructura común de panel.
+- Pruebas: revisión visual manual en móvil y escritorio; comprobar en código que no hay enlaces a `fonts.googleapis.com`, `gstatic`, `cdn.tailwindcss.com`.
+
+### Fase 4 – Login y plantilla del panel
+- Objetivo: acceso privado seguro y navegación interna.
+- Tareas:
+  1. `scripts/instalar.php` CLI: si no existe ningún usuario, pide nombre, email y contraseña por teclado (sin argumentos con contraseña), valida contraseña (25+ caracteres y al menos 1 carácter especial, contando caracteres con `mb_strlen`), la hashea con `password_hash` (bcrypt, coste 12) y crea el primer usuario; si ya existe, no hace nada.
+  2. Modelo/servicio de usuarios y de intentos de login.
+  3. Login en `ADMIN_PATH`: formulario, validación, mensaje genérico ante fallo, sesión segura (`HttpOnly`, `SameSite=Strict`, `Secure` en producción), regeneración de ID al iniciar sesión, timeout 30 min.
+  4. Casilla "Mantener la sesión iniciada 14 días" (desmarcada por defecto): si se marca, crear token aleatorio (`random_bytes`), guardar solo hash en `tokens_usuario` tipo `recordar` con caducidad 14 días, cookie `HttpOnly`/`SameSite=Strict`/`Secure` en producción. Si no se marca, no crear cookie/token de recordar. Al recuperar sesión por cookie válida, rotar token y regenerar ID de sesión. Antes de recuperar, comprobar que el usuario siga activo; si no, invalidar token y exigir login. Al cerrar sesión o cambiar/recuperar contraseña, invalidar tokens recordar del usuario.
+  5. Límite de 5 intentos fallidos / 15 min (por IP y/o cuenta según diseño seguro) y registro en `intentos_login`.
+  6. Middleware/guard para rutas `/panel/*`: sin sesión válida -> redirigir a login.
+  7. Logout por POST con CSRF; al salir invalidar sesión/cookie recordar y redirigir.
+  8. Plantilla autenticada del panel con menú (Dashboard, Citas, Clientes, Servicios, Horario, Días no disponibles, Empresa, Usuarios, Mi cuenta, Cerrar sesión) y marcas de sección activa.
+  9. CSRF en formularios; cabeceras anti-caché en zona privada; `robots`/meta noindex donde aplique.
+- Criterios de aceptación (task.md): login funcional con sesión segura; sin sesión no hay acceso a `/panel/*`; logout correcto.
+- Pruebas: login correcto/incorrecto; bloqueo por intentos; acceso directo a ruta panel sin sesión; logout; reenvío de formulario sin CSRF.
 
 ### Fase 5 – Correo, contraseñas y usuarios
-- **Qué voy a hacer (en orden):**
-  1. Crear rama `fase-5-correo-usuarios`.
-  2. Módulo correo con PHPMailer leyendo solo `.env` (`MAIL_ADDRESS`, `MAIL_PASS`, `MAIL_HOST`, `MAIL_PORT`). Remitente `MAIL_ADDRESS`, nombre remitente = nombre empresa. Si `MAIL_ADDRESS` vacío: no enviar, registrar en log del servidor sin datos personales, mostrar aviso en panel.
-  3. Configurar uso de capturador local (Mailpit propuesto) en entorno local.
-  4. Recuperación de contraseña: mismo mensaje exista o no; si existe, token seguro (`random_bytes`), guardar solo hash SHA-256 en `tokens_usuario` tipo `recuperacion`, caducidad 30 min, un solo uso; enviar enlace.
-  5. Pantalla "nueva contraseña" (recuperación e invitación): valida token hash/caducidad/no usado; nueva contraseña >=25 caracteres y >=1 carácter especial (no letra ni número; espacio no cuenta), contando caracteres con `mb_strlen`; guarda bcrypt y marca token usado. Al cambiar/recuperar la contraseña se anulan las sesiones mantenidas (`tokens_usuario` tipo `recordar`) de todos los dispositivos del usuario.
-  6. "Mi cuenta": cambio de contraseña exigiendo actual y nueva >=25 caracteres y >=1 carácter especial (no letra ni número; espacio no cuenta), contando caracteres con `mb_strlen`. Al cambiar la contraseña se anulan las sesiones mantenidas (`tokens_usuario` tipo `recordar`) de todos los dispositivos del usuario.
-  7. "Usuarios": listar, invitar segundo usuario (máximo 2 en servidor), token `invitacion` 24h un solo uso, correo. No mostrar contraseña. No permitir borrarse a sí mismo.
-  8. Aviso "El correo no está configurado" en panel cuando `MAIL_ADDRESS` vacío.
-  9. CSRF, validación servidor y escape HTML en vistas/formularios/correos nuevos.
-- **Archivos/carpetas que voy a crear o cambiar:** `app/` (mailer, controladores/vistas recuperar, nueva contraseña, mi cuenta, usuarios), `config/`, `public/css/`, `public/js/` mínimo.
-- **Diseños de `disenos/` que voy a seguir:** `11-recuperar-contrasena`, `12-nueva-contrasena`, `26-usuarios`, `27-mi-cuenta`, `33-correo-recuperar-contrasena`, `34-correo-invitacion` y versiones `-movil` (`11-recuperar-contrasena-movil`, `12-nueva-contrasena-movil`, `26-usuarios-movil`, `27-mi-cuenta-movil`). Presentes en `disenos/`.
-- **Reglas de `specf.md` y `security.md` que aplico:** `specf.md` "Correo: dos correos distintos" (envío solo `.env`, `MAIL_ADDRESS` vacío => no envía/avisa); `specf.md` "Variables de entorno"; `security.md` "Datos sensibles" (no recuperar contraseña, tokens SHA-256); `security.md` "Autenticación del panel" (recuperación 30 min un solo uso, mismo mensaje, invitación 24h un solo uso, contraseña invitado, >=12); `security.md` "Roles y permisos" (máx 2, no borrarse); `security.md` "Validación y protección de entradas" (CSRF, validación, escape en correos); `security.md` "Secretos y repositorio público" (sin secretos en logs, SMTP no visible en panel); `task.md` fase 5.
-- **Cómo voy a comprobar los criterios de aceptación:** cambio contraseña exige actual y nueva >=25 caracteres con >=1 carácter especial (contando caracteres con `mb_strlen`, no bytes); rechazo de contraseña corta/sin especial también en recuperación e invitación; al cambiar o recuperar la contraseña se anulan las sesiones mantenidas de todos los dispositivos (otro navegador con "Mantener la sesión iniciada 14 días" vuelve a pedir la contraseña); recuperación mismo mensaje exista/no; enlace solo existente, caduca 30 min, un solo uso; tercer usuario rechazado en servidor; invitación 24h un solo uso; nadie borra su cuenta; correos al capturador en local; cambiar `MAIL_ADDRESS`/`MAIL_PASS` cambia remitente; `MAIL_ADDRESS` vacío => no envía, log sin datos personales, aviso panel; sin campos SMTP en panel. Criterios globales.
-- **Qué dejo para fases posteriores:** correos de reserva/recordatorio (fase 13), legales.
+- Objetivo: envío de correo configurable por `.env`, recuperación de contraseña por correo, Mi cuenta (frase de recuperación + cambio de contraseña) y alta/invitación del segundo usuario.
+- Tareas:
+  1. Actualizar `database/schema.sql` en la rama de fase 5 para añadir a `usuarios`: `frase_hash`, `frase_creada_en`, `frase_fallos`, `frase_bloqueo_hasta` (según `specf.md`). Entregar al humano la sentencia `ALTER TABLE` compatible MySQL 8.4 / MariaDB 10.11+ para su BD local.
+  2. Crear `app/Datos/palabras-frase.txt` (una palabra por línea, >=2048, minúsculas, 3-8 letras, sin tildes/ñ/palabras malsonantes), según `specf.md`. Revisable por humano.
+  3. Módulo de correo con PHPMailer usando solo `MAIL_ADDRESS`, `MAIL_PASS`, `MAIL_HOST`, `MAIL_PORT` del `.env`. Si `MAIL_ADDRESS` está vacío: no intentar envío, registrar en log interno sin datos personales y mostrar aviso en panel. En local usar capturador (Mailpit). Plantillas HTML de correo basadas en `disenos/33-*` y `34-*` (escape de datos).
+  4. Recuperación (`11-recuperar-contrasena`, `12-nueva-contrasena`): formulario pide email; mismo mensaje exista o no. Si existe y correo configurado, genera token aleatorio (`random_bytes`), guarda solo hash SHA-256 en `tokens_usuario` tipo `recuperacion`, caduca 30 min, 1 uso. Enlace con token abre pantalla de nueva contraseña; valida token vigente/no usado, contraseña 25+ y carácter especial (`mb_strlen`), guarda `password_hash` bcrypt coste 12, marca token usado y anula tokens `recordar` de todos los dispositivos del usuario. Recuperar la contraseña por correo no pide la frase y no la cambia (según `security.md` / criterio de fase 5).
+  5. Mi cuenta (`27-mi-cuenta`): ver datos básicos. Sin frase creada, Mi cuenta muestra "Crear frase de recuperación" y no deja cambiar la contraseña. Crear la frase y generar una nueva piden la contraseña actual; la app elige 25 palabras al azar de la lista y las muestra una sola vez; para terminar de crearla, el usuario escribe 3 palabras que la app le pide por su posición. Al guardar frase: normalizar antes de comparar/guardar (minúsculas, un solo espacio entre palabras, sin espacios al principio ni al final), calcular resumen SHA-256 y guardar `password_hash` (bcrypt, coste 12) de ese resumen; guardar `frase_creada_en`; no registrar frase ni resumen. Generar una nueva invalida la anterior. Cambio de contraseña exige la frase de recuperación (no la contraseña actual): comprobar bloqueo 15 min tras 5 fallos (`frase_fallos`/`frase_bloqueo_hasta`), normalizar frase introducida, verificar con `password_verify` sobre el resumen SHA-256; validar nueva contraseña (25+ y especial, `mb_strlen`), actualizar hash, limpiar fallos, anular tokens `recordar` de todos los dispositivos. Contradicción: `27-mi-cuenta` no trae UI de frase; se añade con estilo del diseño y se anota en log.
+  6. Usuarios (`26-usuarios`): listar usuarios (máx. 2), invitar segundo usuario por correo. Invitación: token aleatorio hash SHA-256, tipo `invitacion`, caduca 24 h, 1 uso. Al aceptar, crea/activa usuario con contraseña válida (25+ y especial) y marca token usado. Si ya hay 2 usuarios, bloquear invitación. Respeta límite y estados.
+  7. Todas las acciones POST con CSRF; validación servidor; mensajes claros; sin enumeración de usuarios; sin secretos/tokens/frases/contraseñas en logs ni correos de log.
+- Criterios de aceptación (task.md, fase 5): los confirmados en `task.md` (frase 25 palabras una sola vez; crear/generar nueva frase pide contraseña actual y confirmación de 3 palabras por posición; cambio contraseña exige frase; bloqueo 5 fallos/15 min; invalidación sesiones recordadas al cambiar/recuperar; misma respuesta email exista/no exista; enlace recuperación 30 min 1 uso; recuperar por correo no pide la frase y no cambia la frase guardada; invitación 24 h; límite 2 usuarios; diseño acorde; correos en capturador local con datos ficticios).
+- Pruebas: `php -l`; flujo recuperar (email existente/no existente), token caducado/usado, comprobar que recuperación no cambia `frase_hash`/frase; crear frase/mostrar una vez/confirmación 3 palabras/cambio contraseña con frase correcta/incorrecta/bloqueo; regenerar frase (pide contraseña actual); invitación y aceptación; comprobar invalidación de tokens `recordar` al cambiar/recuperar; comprobar que BD guarda hashes (no frase/token plano); `git diff` sin intocables/diseños/data-ai/.env.
 
-### Fase 6 – Apartado Empresa
-- **Qué voy a hacer (en orden):**
-  1. Crear rama `fase-6-empresa`.
-  2. Apartado Empresa en panel (protegido, CSRF): editar nombre, NIF, email, teléfono, WhatsApp, dirección y logo.
-  3. Leer/guardar en tabla `empresa` (fila única). Validar campos en servidor.
-  4. Subida de logo: solo PNG/JPG/WebP hasta 2 MB; tipo real con `finfo` (no extensión); renombrar aleatorio; guardar en `public/uploads/` (no ejecutable para PHP); actualizar BD. Rechazar SVG y disfrazados.
-  5. Asegurar cabecera/pie/públicas leen logo y datos desde BD.
-  6. Mantener `public/img/logo.png` como logo por defecto si no hay subido.
-- **Archivos/carpetas que voy a crear o cambiar:** `app/` (controlador/modelo/vista Empresa), `public/uploads/` (runtime, no se sube), `public/css/js` si hace falta.
-- **Diseños de `disenos/` que voy a seguir:** `25-empresa.html`, `25-empresa-movil.html`. Presentes en `disenos/`.
-- **Reglas de `specf.md` y `security.md` que aplico:** `specf.md` "Base de datos" (`empresa` una fila); `specf.md` "Guardarraíles" (datos empresa nunca a mano); `specf.md` "Diseño" (logo por defecto/subido); `security.md` "Validación y protección de entradas" (logo PNG/JPG/WebP hasta 2MB, `finfo`, nombre aleatorio, carpeta no ejecutable, SVG prohibido); `security.md` "Roles y permisos"; `security.md` "Validación y protección de entradas" (CSRF, validación, escape); `task.md` fase 6.
-- **Cómo voy a comprobar los criterios de aceptación:** cambios persisten y se ven al recargar; PNG 1MB aceptado; SVG/`.php` renombrado/3MB rechazados; cambio dirección/teléfono/logo se refleja en cabecera/pie públicas y error. Criterios globales.
-- **Qué dejo para fases posteriores:** email empresa en correos (fase 13), textos legales (fase 12).
+### Fase 6 – Empresa
+- Objetivo: datos del negocio editables y usados por toda la app.
+- Tareas:
+  1. Modelo Empresa (obtener/actualizar la única fila).
+  2. Pantalla panel Empresa (`22-empresa`) con campos: nombre, NIF, email, teléfono, WhatsApp, dirección, logo.
+  3. Subida de logo: validar tipo real (MIME), tamaño máximo, extensión permitida; nombre seguro; guardar en `public/img/` o carpeta definida; actualizar BD.
+  4. Mostrar datos de empresa en cabecera/pie público y en panel donde corresponda.
+- Criterios de aceptación (task.md): se ve y se guarda; datos se reflejan en la parte pública.
+- Pruebas: editar datos; subir logo válido e inválido; comprobar refresco en reserva.
 
 ### Fase 7 – Servicios
-- **Qué voy a hacer (en orden):**
-  1. Crear rama `fase-7-servicios`.
-  2. Página servicios: listado y formulario de edición del servicio seleccionado.
-  3. Crear servicio: nombre, descripción (máx 300), precio (rechazar negativo/no numérico), activo, orden al final.
-  4. Editar, activar/desactivar.
-  5. Reordenar con flechas ↑ ↓ intercambiando `orden` (primero no sube, último no baja), persistiendo.
-  6. Marcar línea tras 8.º servicio activo (desactivados no cuentan).
-  7. Popup "+ Nuevo servicio" (Nombre, Descripción 0/300, Precio, Activo, Guardar); cerrar con X sin guardar.
-  8. No implementar borrado.
-  9. Validaciones servidor iguales en crear/editar; en popup errores sin cerrar.
-- **Archivos/carpetas que voy a crear o cambiar:** `app/` (controlador/modelo/vistas servicios), `public/css/js`.
-- **Diseños de `disenos/` que voy a seguir:** `20-servicios.html`, `21-popup-nuevo-servicio.html`, `20-servicios-movil.html`, `21-popup-nuevo-servicio-movil.html`. Presentes en `disenos/`.
-- **Reglas de `specf.md` y `security.md` que aplico:** `specf.md` "Base de datos" (`servicios`: descripcion 300, precio, activo, orden); `specf.md` "Guardarraíles" (no borrar servicios, descripción máx 300, precio guardado en cita no cambia, orden define reserva, nuevo al final); `security.md` "Roles y permisos"; `security.md` "Validación y protección de entradas" (CSRF, validación, escape); `task.md` fase 7.
-- **Cómo voy a comprobar los criterios de aceptación:** crear válido; descripción >300 rechazada; precio negativo/no numérico rechazado; seleccionar activo/desactivado para editar; flechas ↑↓ con persistencia y límites; línea tras 8.º activo; nuevo al final; popup abre/cierra/guarda; validaciones en popup; no existe borrar; servicio desactivado no sale en lista disponible para reservar; 360px tarjetas y popup pantalla completa. Criterios globales.
-- **Qué dejo para fases posteriores:** mostrar servicios en reserva (fase 10) y precios en citas (fases 11/14).
+- Objetivo: CRUD completo de servicios.
+- Tareas:
+  1. Modelo Servicio (listar, crear, editar, activar/desactivar, obtener).
+  2. Pantalla listado (`16-servicios`) con estado activo/inactivo.
+  3. Pantalla crear/editar (`17-servicio-editar`): nombre, descripción, precio, activo.
+  4. Validación servidor: nombre obligatorio, precio >= 0, campos saneados.
+  5. No borrar físicamente servicios con citas: solo desactivar.
+- Criterios de aceptación (task.md): alta/edición/desactivación funciona y se ve en el listado.
+- Pruebas: crear, editar, desactivar, reactivar; intentar datos inválidos.
 
-### Fase 8 – Horario
-- **Qué voy a hacer (en orden):**
-  1. Crear rama `fase-8-horario`.
-  2. Página Horario: lista de horas (activar/desactivar/añadir) y días de semana (activar/desactivar).
-  3. Añadir hora con validación de formato y unicidad.
-  4. Activar/desactivar horas y días (incluido sábado y domingo).
-  5. Al desactivar hora con citas pendientes: implementar detección y conectar con el popup de citas afectadas de fase 9 (decisión confirmada: detección en fase 8, popup completo en fase 9). Si la fase 8 se cerrara antes de integrar el popup, quedará anotado explícitamente en el log.
-- **Archivos/carpetas que voy a crear o cambiar:** `app/` (controlador/modelo/vistas horario), `public/css/js`.
-- **Diseños de `disenos/` que voy a seguir:** `22-horario.html`, `22-horario-movil.html`. Presentes en `disenos/`.
-- **Reglas de `specf.md` y `security.md` que aplico:** `specf.md` "Base de datos" (`horas` TIME única, activo; `dias_semana` 1-7 activo); `specf.md` "Reglas de disponibilidad" (horas/días activos); `agent.md` "Horario"; `security.md` (CSRF, validación, permisos, escape); `task.md` fase 8.
-- **Cómo voy a comprobar los criterios de aceptación:** añadir hora (ej. 17:00), activar/desactivar; duplicada rechazada; cada día activable/desactivable; desactivar hora con citas pendientes dispara aviso o se anota según dependencia fase 9. Criterios globales.
-- **Qué dejo para fases posteriores:** uso en calendario público (fase 10); integración visual completa del aviso si no queda cerrada en esta fase.
+### Fase 8 – Horario y días no disponibles
+- Objetivo: configurar disponibilidad base.
+- Tareas:
+  1. Modelo Horas y DíasSemana: listar horas, activar/desactivar; listar días y marcar abierto/cerrado.
+  2. Pantalla Horario (`19-horario`): horas mañana/tarde con activar/desactivar; días abiertos/cerrados.
+  3. Modelo DiasBloqueados: crear, listar, eliminar.
+  4. Pantalla Días no disponibles (`20-dias-no-disponibles`, `21-dia-no-disponible-editar`): alta de fecha, motivo opcional, listado, eliminación.
+  5. Validaciones: fecha válida, no duplicar bloqueo, no bloquear fechas pasadas salvo decisión (preguntar si aparece).
+- Criterios de aceptación (task.md): se pueden activar/desactivar horas, marcar días y añadir/quitar bloqueos.
+- Pruebas: cambiar horario; bloquear día; comprobar persistencia.
 
-### Fase 9 – Días no disponibles
-- **Qué voy a hacer (en orden):**
-  1. Crear rama `fase-9-bloqueos`.
-  2. Página bloqueos: crear día suelto, rango y franja horaria; listar y borrar.
-  3. Validar servidor: `fecha_fin >= fecha_inicio`; si `fecha_fin` vacía guardar `fecha_fin = fecha_inicio`; si hay horas, `hora_hasta >= hora_desde`; franja incluye ambas horas.
-  4. Detectar citas pendientes afectadas por bloqueo o desactivación de hora (integrar con fase 8).
-  5. Popup aviso con número de citas afectadas y recomendación de hablar con clientas; si confirma, guardar y mantener citas en pie.
-  6. Al borrar bloqueo, fechas/horas vuelven a estar disponibles.
-- **Archivos/carpetas que voy a crear o cambiar:** `app/` (controlador/modelo/vistas bloqueos, detección afectadas), `public/css/js`.
-- **Diseños de `disenos/` que voy a seguir:** `23-dias-no-disponibles.html`, `24-popup-citas-afectadas.html`, `23-dias-no-disponibles-movil.html`, `24-popup-citas-afectadas-movil.html`. Presentes en `disenos/`.
-- **Reglas de `specf.md` y `security.md` que aplico:** `specf.md` "Base de datos" (`bloqueos`: fecha_fin vacía = inicio; rango; horas incluidas); `specf.md` "Reglas de disponibilidad"; `agent.md` "Días no disponibles" y "Avisos al bloquear"; `security.md` (validación, CSRF, escape, permisos); `task.md` fase 9.
-- **Cómo voy a comprobar los criterios de aceptación:** crear bloqueo día suelto, rango 1-15 agosto, franja 24/12 18:00-20:00 (bloquea 18,19,20); rechazar fin < inicio y hora_hasta < hora_desde; fin vacía en 25/12 bloquea solo 25/12 y 26/12 libre; bloqueo con citas pendientes muestra popup y al confirmar guarda manteniendo citas; borrar bloqueo libera; 360px tarjetas y popup pantalla completa. Criterios globales.
-- **Qué dejo para fases posteriores:** calendario público (fase 10).
+### Fase 9 – Clientes
+- Objetivo: gestión interna de clientes.
+- Tareas:
+  1. Modelo Cliente: listar con búsqueda/filtro, crear, editar, ficha.
+  2. Listado (`23-clientes`) con búsqueda por nombre/teléfono/email.
+  3. Ficha/edición (`25-cliente-detalle`): datos y notas internas editables.
+  4. Alta manual (`24-cliente-editar`).
+  5. Validación de email/teléfono y unicidad de email.
+- Criterios de aceptación (task.md): se pueden buscar, ver, crear y editar clientes.
+- Pruebas: alta, búsqueda, edición, duplicado de email.
 
-### Fase 10 – Reserva pública 1: pasos, calendario y horas
-- **Qué voy a hacer (en orden):**
-  1. Crear rama `fase-10-reserva-ui`.
-  2. Maquetar la página pública de reserva siguiendo los diseños (móvil y escritorio): 3 pasos en orden (1. Tus datos, 2. Fecha y hora, 3. Servicios) y tarjeta "Tu reserva".
-  3. Implementar calendario dinámico (JS propio) que consulte disponibilidad al servidor. No permitir elegir hoy ni mañana; permitir desde pasado mañana hasta +60 días (`Europe/Madrid`). Deshabilitar días de semana inactivos y bloqueos de día completo.
-  4. Implementar endpoint/acción de "horas disponibles por día" que devuelva solo horas disponibles (sin datos de clientes/citas). Aplicar reglas de disponibilidad de `specf.md` en servidor.
-  5. Mostrar servicios activos ordenados por `orden`; mostrar 8 primeros y botón "Ver todos los servicios (N)" solo si hay más de 8 activos.
-  6. Implementar tarjeta "Tu reserva": día/hora "Por elegir" cuando falte, servicios elegidos, total en €, casilla privacidad, botón "Reservar cita" (sin guardar aún; el envío/guardado real se completa en fase 11).
-  7. Responsive: escritorio dos columnas con tarjeta sticky que no tape pie; móvil una columna sin sticky, tarjeta al final.
-  8. Mantener estado del formulario al cambiar tamaño (JS) sin perder datos escritos/seleccionados.
-  9. No incluir campo observaciones ni texto libre. No enlazar al panel.
-- **Archivos/carpetas que voy a crear o cambiar:** `app/` (controlador público, consulta disponibilidad, vistas reserva), `public/index.php`, `public/css/`, `public/js/`.
-- **Diseños de `disenos/` que voy a seguir:** `01-reserva.html`, `01b-reserva-horas.html`, `01-reserva-escritorio.html`, `01b-reserva-horas-escritorio.html`. Presentes en `disenos/`.
-- **Reglas de `specf.md` y `security.md` que aplico:** `specf.md` "Reglas de disponibilidad" (5 reglas en servidor al devolver horas y al guardar en fase 11); `specf.md` "Guardarraíles" (antelación +2 a +60 días, 8 servicios visibles, sin observaciones, datos empresa desde BD); `specf.md` "Diseño" (responsive 1024px, 360/1440, reserva móvil/ordenador); `agent.md` "Página pública de reserva"; `security.md` "Datos sensibles" (horas disponibles solo devuelve horas); `security.md` "Validación y protección de entradas" (validación servidor, escape, sin recursos externos); `task.md` fase 10.
-- **Cómo voy a comprobar los criterios de aceptación:** solo formulario y enlaces legales; orden pasos 1-2-3; sin observaciones; hoy=19 => 19 y 20 deshabilitados, 21 disponible; >60 días deshabilitado; días inactivos/bloqueos enteros deshabilitados; al pinchar día solo horas libres (activas, sin cita no cancelada, sin franja bloqueada); cancelar cita en BD de pruebas libera hora; respuesta de horas sin datos de clientes/citas; 20 servicios activos => 8 visibles + botón "Ver todos los servicios (20)"; 8 o menos sin botón; servicio desplegado suma al total y aparece en Tu reserva; cambiar orden en panel cambia en reserva; sin día/hora/servicios muestra "Por elegir" / "Aún no has elegido servicios" / 0,00 €; 1440px pasos izquierda y tarjeta derecha sticky sin tapar pie; 360px tarjeta al final sin sticky; redimensionar sin perder datos. Criterios globales.
-- **Qué dejo para fases posteriores:** guardado real, validación de envío, antiabuso, página de gracias (fase 11).
+### Fase 10 – Agenda interna
+- Objetivo: operar citas desde el panel.
+- Tareas:
+  1. Modelo Cita: listar por rango/fecha/estado, crear, editar, cambiar estado.
+  2. Agenda (`14-agenda`) con vista operativa (día/semana según diseño) y acceso a detalle.
+  3. Nueva cita (`15-cita-nueva`) y edición/gestión (`15b-cita-editar`): cliente, fecha, hora, servicios, estado, notas internas.
+  4. Calcular/guardar total y duración (snapshot) con servicios seleccionados.
+  5. Validar conflicto de horario también desde panel (ver Fase 11 para regla transaccional).
+- Criterios de aceptación (task.md): se pueden crear, consultar y editar citas.
+- Pruebas: crear cita, editar estado, comprobar que aparece en agenda.
 
-### Fase 11 – Reserva pública 2: guardar la cita y página de gracias
-- **Qué voy a hacer (en orden):**
-  1. Crear rama `fase-11-reserva-guardar`.
-  2. Validación servidor: nombre/apellido >=3, email con @ y punto tras @, teléfono español 9 dígitos (+34 opcional), al menos un servicio, privacidad marcada.
-  3. Antiabuso: honeypot, máximo 3 citas pendientes futuras por email, máximo 5 reservas por hora desde la misma IP (propuesta), registrar en `intentos_reserva`.
-  4. Revalidar disponibilidad en servidor al guardar (reglas 1-5 de `specf.md`).
-  5. Guardar en **una sola transacción** cita + clienta (si es nueva) + `cita_servicios` (todo o nada): localizar/crear cliente por email; si existe, asociar cita al cliente existente y no cambiar su ficha. Crear cita y `cita_servicios` con precio actual. Total = suma de precios guardados.
-  6. Manejar condición de carrera con restricción única de BD: capturar el conflicto de hora ocupada como caso esperado (**no** error genérico). Si falla por hora ocupada, no se guarda nada del intento (ni cita, ni clienta nueva, ni servicios) y no se envía ningún correo; volver al formulario con "Esa hora acaba de ocuparse, elige otra", conservando datos/día/servicios, dejando la hora sin elegir y recargando las horas del día sin la ocupada. El mensaje no da datos de la otra cita.
-  7. Guardar resumen en sesión para página de gracias; mostrar leyendo solo sesión (no por id en URL).
-  8. Página de gracias: resumen, aviso spam solo si correo configurado, botón WhatsApp con datos de empresa.
-  9. Escapar toda salida (incluyendo nombre) en HTML.
-- **Archivos/carpetas que voy a crear o cambiar:** `app/` (validación, servicio reserva, modelos cliente/cita/cita_servicios/intentos_reserva, vista gracias), `public/index.php`, `public/css/js`.
-- **Diseños de `disenos/` que voy a seguir:** `01c-reserva-errores.html`, `02-gracias.html`, `01c-reserva-errores-escritorio.html`, `02-gracias-escritorio.html`. Presentes en `disenos/`.
-- **Reglas de `specf.md` y `security.md` que aplico:** `specf.md` "Reglas de disponibilidad" (servidor al guardar); `specf.md` "Base de datos" (restricción única cita no cancelada, `cita_servicios.precio`, total suma); `specf.md` "Guardarraíles" (validaciones formulario público, una cita por fecha/hora, al menos un servicio); `agent.md` (asociar por email sin cambiar ficha; gracias con aviso spam condicional y WhatsApp); `security.md` "Datos sensibles" (gracias desde sesión, no por id URL); `security.md` "Validación y protección de entradas" (validación servidor, PDO preparado, escape HTML, CSRF, honeypot, 3 citas pendientes/email, 5 reservas/hora/IP propuesta); `security.md` "Protección de datos" (sin campo libre, datos ficticios); `task.md` fase 11.
-- **Cómo voy a comprobar los criterios de aceptación:** rechazos con mensaje en español (nombre/apellido <3, email inválido, teléfono español 9 dígitos, sin servicios, privacidad sin marcar); dos pestañas misma fecha/hora: la primera guarda; la segunda vuelve al formulario con "Esa hora acaba de ocuparse, elige otra", conserva datos/día/servicios, deja la hora sin elegir y recarga las horas del día sin la ocupada; si la segunda usaba email nuevo, no quedan ni clienta ni `cita_servicios` (HeidiSQL). Dos peticiones simultáneas (local, datos ficticios): solo 1 cita en BD y la otra recibe el mismo mensaje, no página de error; ninguna reserva rechazada por hora ocupada envía correo. Envío manual de día/hora inválida rechazado en servidor; varios servicios y total coincide; cambio posterior de precio no altera citas guardadas; 4ª cita pendiente futura mismo email rechazada; honeypot relleno no crea cita; 6ª reserva misma IP/hora rechazada; email existente con otro nombre/teléfono no cambia ficha; nombre `<script>alert(1)</script>` se muestra como texto; gracias con resumen, aviso spam solo si correo configurado, WhatsApp, recargar/cambiar URL no muestra otra cita. Criterios globales.
-- **Qué dejo para fases posteriores:** páginas legales (fase 12), correos (fase 13).
+### Fase 11 – Disponibilidad y reserva pública
+- Objetivo: flujo público completo de reserva con reglas de negocio.
+- Tareas:
+  1. Servicio de disponibilidad: recibe fecha + servicio(s); calcula duración total; obtiene horas activas; filtra por día cerrado, día bloqueado y solapes con citas existentes.
+  2. Endpoint AJAX (JSON) para consultar horas disponibles.
+  3. Pantalla reserva (`01-reserva`): selector de servicio(s), fecha, horas disponibles, datos cliente, aceptación de política de privacidad obligatoria.
+  4. Crear/obtener cliente por email dentro de la reserva (sin cuenta). Guardar solo datos necesarios.
+  5. Crear cita y líneas `cita_servicios` con precio/duración snapshot en transacción.
+  6. Regla anti-solape: comprobar conflicto dentro de la misma transacción; si la hora ya no está libre, no guardar cita ni datos de clienta a medias, mostrar "Esa hora acaba de reservarse. Elige otra." y recargar horas disponibles conservando lo que la clienta había escrito.
+  7. Pantalla gracias (`04-gracias`).
+  8. Textos legales visibles (`05-privacidad`, `06-aviso-legal`, `07-cookies`).
+- Criterios de aceptación (task.md): flujo selección->datos->confirmación; no permite horas ocupadas/bloqueadas; guarda cita y servicios con snapshot.
+- Pruebas: reservar hueco libre; intentar reservar hueco ocupado (debe fallar); día cerrado/bloqueado; servicio inactivo.
 
-### Fase 12 – Páginas legales
-- **Qué voy a hacer (en orden):**
-  1. Crear rama `fase-12-legales`.
-  2. Crear páginas de política de privacidad, política de cookies y aviso legal, accesibles desde pie/enlaces públicos.
-  3. Usar textos provisionales marcados claramente como "TEXTO PROVISIONAL – PENDIENTE DE REVISIÓN LEGAL" (los definitivos los aporta empresa/asesor).
-  4. Bloque de datos del titular rellenado dinámicamente desde tabla `empresa` (NIF, nombre, dirección, email, teléfono/WhatsApp según corresponda).
-  5. Asegurar enlaces legales en pie y enlace a privacidad desde reserva.
-- **Archivos/carpetas que voy a crear o cambiar:** `app/` (vistas/controlador páginas legales), `public/index.php`, `public/css`.
-- **Diseños de `disenos/` que voy a seguir:** `03-politica-privacidad.html`, `04-politica-cookies.html`, `05-aviso-legal.html`, `03-politica-privacidad-escritorio.html`, `04-politica-cookies-escritorio.html`, `05-aviso-legal-escritorio.html`. Presentes en `disenos/`.
-- **Reglas de `specf.md` y `security.md` que aplico:** `specf.md` "Guardarraíles" (datos empresa nunca a mano; textos legales sin datos escritos dentro); `security.md` "Protección de datos (RGPD)" (páginas privacidad/cookies/aviso legal; textos aporta empresa/asesor, IA deja estructura); `security.md` "Datos sensibles" (datos empresa públicos en web/legales); `task.md` fase 12.
-- **Cómo voy a comprobar los criterios de aceptación:** existen las 3 páginas y muestran datos de `empresa` (incluido NIF); cambiar datos en Empresa se refleja en reserva, gracias (WhatsApp), legales y error; buscar en código dirección/teléfono/email de datos de prueba no da resultados fuera de `database/datos_prueba.sql`. Criterios globales.
-- **Qué dejo para fases posteriores:** correos (fase 13).
+### Fase 12 – Dashboard y métricas
+- Objetivo: resumen útil para la dueña.
+- Tareas:
+  1. Consultas de métricas: citas hoy/semana, próximas citas, ingresos/gastos del periodo, servicios más reservados (según diseño).
+  2. Pantalla dashboard (`13-dashboard`) con tarjetas/listados.
+  3. Manejar estados vacíos (sin citas, sin datos).
+- Criterios de aceptación (task.md): dashboard muestra métricas coherentes con datos reales.
+- Pruebas: comparar métricas con consultas SQL manuales sobre datos de prueba.
 
-### Fase 13 – Correos de reserva y recordatorio
-- **Qué voy a hacer (en orden):**
-  1. Crear rama `fase-13-correos-reserva`.
-  2. Plantilla correo confirmación a clienta: fecha, hora, servicios, total, datos de contacto y WhatsApp de empresa.
-  3. Correo aviso a empresa: fecha, hora, servicios, precio a pagar, nombre, apellido, email y teléfono; destinatario = email de tabla `empresa`.
-  4. Integrar envío al flujo de reserva web (solo origen web) **solo cuando la reserva se ha guardado correctamente**; una reserva rechazada por hora ocupada no dispara envío. Si falla el envío, la cita se guarda igual y el fallo se registra en log del servidor sin datos personales.
-  5. Remitente: `MAIL_ADDRESS`; nombre remitente = nombre empresa. Reply-To en correos a clienta = email de empresa.
-  6. `MAIL_ADDRESS` vacío: no intentar enviar, no romper reserva.
-  7. Crear `scripts/recordatorios.php` (solo CLI): citas pendientes dentro de próximas 24h con `recordatorio_enviado_en` NULL; envía y marca; idempotente.
-  8. No enviar recordatorio a cancelada/realizada/no presentado.
-  9. Escapar toda salida HTML en correos.
-- **Archivos/carpetas que voy a crear o cambiar:** `app/` (servicio correo/plantillas), `scripts/recordatorios.php`, integración en flujo de reserva.
-- **Diseños de `disenos/` que voy a seguir:** `30-correo-confirmacion.html`, `31-correo-recordatorio.html`, `32-correo-aviso-empresa.html`. Presentes en `disenos/`.
-- **Reglas de `specf.md` y `security.md` que aplico:** `specf.md` "Correo: dos correos distintos" (desde `MAIL_ADDRESS`, Reply-To email empresa, vacío => no envía); `specf.md` "Reglas de disponibilidad / Recordatorio" (pendiente, <24h, `recordatorio_enviado_en` vacío, web o panel); `specf.md` "Procesos de ejecución" (cron 15 min propuesta); `agent.md` "Correos"; `security.md` "Secretos y repositorio público" (cuenta envío solo `.env`, sin datos personales en logs); `security.md` "Validación y protección de entradas" (escape HTML en correos); `security.md` "Scripts" (solo CLI); `task.md` fase 13.
-- **Cómo voy a comprobar los criterios de aceptación:** reserva envía confirmación a clienta y aviso a empresa con datos correctos; fallo de envío no impide guardar cita y queda en log sin datos personales; cambiar datos empresa y ver correos siguientes actualizados; `recordatorios.php` solo CLI; cita pendiente <24h recibe 1 recordatorio, segunda ejecución no duplica; cancelada/realizada/no presentado no reciben; From = `MAIL_ADDRESS`, Reply-To = email empresa; `MAIL_ADDRESS` vacío => reserva completa sin envío; una reserva rechazada porque la hora acaba de ocuparse no envía correo ni a la clienta ni a la empresa; nombre con `<script>` aparece como texto; en local ningún correo sale a direcciones reales. Criterios globales.
-- **Qué dejo para fases posteriores:** gestión citas panel (fase 14) usa reglas de recordatorio/origen.
+### Fase 13 – Confirmación por email al crear cita
+- Objetivo: notificar al negocio y a la clienta.
+- Tareas:
+  1. Plantilla correo nueva cita negocio (`29-correo-nueva-cita-negocio`) con datos de cita/cliente/servicios.
+  2. Plantilla correo confirmación clienta (`28-correo-confirmacion-cita`) con resumen y aviso de revisar spam.
+  3. Envío tras crear cita en panel y en reserva pública.
+  4. Si `MAIL_ADDRESS` está vacío: no enviar, registrar aviso interno sin datos personales, y mostrar mensaje adecuado en panel; en reserva pública no romper el flujo.
+  5. Si el envío falla: la cita ya guardada no se pierde; registrar error técnico sin datos personales.
+  6. No enviar correo de confirmación a la clienta si la reserva se rechaza por conflicto de hora ocupada (carrera): en ese caso no se guarda la cita.
+- Criterios de aceptación (task.md): al crear cita se envían correos correctos; con correo no configurado no se rompe la app.
+- Pruebas: crear cita con Mailpit; crear cita sin MAIL_ADDRESS; simular fallo SMTP.
 
-### Fase 14 – Gestión de citas en el panel
-- **Qué voy a hacer (en orden):**
-  1. Crear rama `fase-14-citas-panel`.
-  2. Listado de citas: fecha, hora, nombre cliente, servicios, total, estado; orden por fecha; buscador por email.
-  3. Crear cita desde panel: permite cualquier fecha (hoy/mañana/bloqueada) y cualquier hora de tabla `horas`, pero rechaza fecha/hora ocupada por cita no cancelada (regla 5) mostrando "Esa hora ya tiene una cita, elige otra" y conservando lo rellenado (sin guardar nada). No envía correos.
-  4. Editar cita: fecha, hora, servicios, estado. Al cambiar fecha/hora poner `recordatorio_enviado_en = NULL`.
-  5. Mover a fecha/hora ocupada rechazado mostrando "Esa hora ya tiene una cita, elige otra" y conservando lo rellenado (sin guardar nada). Cancelar deja hora libre. No borrar cita.
-  6. Servicios en cita: añadir con precio actual y recalcular total; quitar baja total; no permitir dejar cita sin servicios.
-  7. Estados solo pendiente/realizada/cancelada/no_presentado desde panel.
-  8. Resaltar citas pasadas pendientes.
-  9. Creación desde panel no dispara correos de confirmación/aviso.
-- **Archivos/carpetas que voy a crear o cambiar:** `app/` (controladores/modelos/vistas citas), `public/css/js`.
-- **Diseños de `disenos/` que voy a seguir:** `14-citas.html`, `15-cita-crear.html`, `16-cita-editar.html`, `14-citas-movil.html`, `15-cita-crear-movil.html`, `16-cita-editar-movil.html`. Presentes en `disenos/`.
-- **Reglas de `specf.md` y `security.md` que aplico:** `specf.md` "Reglas de disponibilidad" (panel solo regla 5); `specf.md` "Base de datos" (`citas` estado/origen/recordatorio_enviado_en, `cita_servicios` precio actual al añadir, total suma, cambio fecha/hora => recordatorio NULL); `specf.md` "Guardarraíles" (no borrar citas, una por fecha/hora, siempre >=1 servicio); `agent.md` "Citas" y "Correos" (panel no envía confirmación/aviso, sí recordatorio); `security.md` (permisos, CSRF, validación, escape, PDO); `task.md` fase 14.
-- **Cómo voy a comprobar los criterios de aceptación:** listado con campos/orden; buscador por email; crear cita hoy/mañana/día bloqueado válida y hora ocupada rechazada; editar fecha/hora/servicios/estado; sin borrar; mover a ocupada rechazado mostrando "Esa hora ya tiene una cita, elige otra" y conservando lo rellenado; si mientras se crea/edita en panel esa fecha/hora se reserva desde la web (dos pestañas), al guardar no se guarda nada y se muestra el mismo mensaje sin perder lo rellenado; crear desde panel no envía correos; cita panel recibe recordatorio; creada con <24h sale en siguiente ejecución si pendiente y no pasada; cambiar fecha/hora no envía correo y resetea recordatorio; añadir/quitar servicio actualiza total; no dejar sin servicios; cancelar libera hora; estados solo 4; pasadas pendientes resaltadas; 360px usable. Criterios globales.
-- **Qué dejo para fases posteriores:** popups cliente (fase 15), dashboard (fase 17).
+### Fase 14 – Cancelación con antelación
+- Objetivo: permitir cancelación segura dentro de plazo.
+- Tareas:
+  1. Generar token de cancelación al crear cita; guardar hash y caducidad/reglas asociadas.
+  2. Enlace en correo de confirmación a `/cancelar-cita?token=...`.
+  3. Pantalla cancelación (`02-cancelar-cita`) con datos de cita y confirmación.
+  4. Validar plazo: mínimo 24 h antes. Si falta menos, mostrar mensaje de llamar por teléfono.
+  5. Cancelación transaccional: cambia estado, libera hueco, invalida token para reutilización.
+  6. Correos de cita cancelada (`30` negocio, `31` clienta).
+  7. Programar/implementar tarea de anonimización de citas/clientes > 12 meses (`scripts/anonimizar.php`) y documentar ejecución cron; ejecutar también al aplicar en hosting y al cierre de proyecto.
+- Criterios de aceptación (task.md): enlace funciona; >=24h cancela y notifica; <24h no cancela y muestra teléfono.
+- Pruebas: token válido dentro/fuera de plazo; token inválido/reutilizado; cita ya cancelada.
 
-### Fase 15 – Clientes, mejores clientes y anonimización
-- **Qué voy a hacer (en orden):**
-  1. Crear rama `fase-15-clientes`.
-  2. Listado clientes (un cliente por email) con nombre, apellido, email, teléfono y nº de citas.
-  3. Popup filtros (nombre/apellido, teléfono, email) combinables (AND), coincidencia parcial sin mayúsculas/tildes; en teléfono ignorar espacios y prefijo +34.
-  4. Popup "Ver ingresos": total gastado (solo citas realizadas), nº citas realizadas, lista de citas.
-  5. Popup "Editar": editar nombre, apellido, email, teléfono; guardar y reflejar en citas; rechazar email duplicado de otro cliente.
-  6. Enlace "Editar ficha de la clienta" desde edición de cita abre el mismo popup.
-  7. Mejores clientes: top 10 por gasto total de citas realizadas, agrupando por email.
-  8. Crear `scripts/anonimizar.php` (solo CLI): anonimiza clientes cuya última cita fue hace más de 3 años (nombre, apellido, email, teléfono) y marca `anonimizado_en`; no borra citas ni afecta ingresos. Además borra registros de `intentos_login` e `intentos_reserva` de más de 30 días (confirmado; mismo script, ejecución diaria en producción según `specf.md`).
-- **Archivos/carpetas que voy a crear o cambiar:** `app/` (controladores/modelos/vistas clientes/mejores clientes), `scripts/anonimizar.php`, `public/css/js`.
-- **Diseños de `disenos/` que voy a seguir:** `17-clientes.html`, `17b-popup-filtros-clientes.html`, `18-popup-ingresos-cliente.html`, `18b-popup-editar-cliente.html`, `19-mejores-clientes.html` y versiones móviles (`17-clientes-movil.html`, `17b-popup-filtros-clientes-movil.html`, `18-popup-ingresos-cliente-movil.html`, `18b-popup-editar-cliente-movil.html`, `19-mejores-clientes-movil.html`). Presentes en `disenos/`.
-- **Reglas de `specf.md` y `security.md` que aplico:** `specf.md` "Guardarraíles" (filtros combinables, coincidencia parcial sin mayúsculas/tildes, teléfono ignora espacios/+34); `specf.md` "Base de datos" (`clientes.anonimizado_en`); `specf.md` "Procesos de ejecución" (`scripts/anonimizar.php` anonimiza >3 años y borra IPs >30 días; cron diario en producción); `agent.md` "Clientes" y "Mejores clientes"; `security.md` "Protección de datos (RGPD)" (anonimizar tras 3 años, conservar citas para ingresos); `security.md` "Datos sensibles" (IPs de intentos se borran a los 30 días con `scripts/anonimizar.php`); `security.md` "Scripts" (solo CLI); `security.md` (CSRF, validación, escape, permisos); `task.md` fase 15.
-- **Cómo voy a comprobar los criterios de aceptación:** un cliente por email con contador; filtros combinables y limpiar; búsquedas "lucia/navarro/nav" y "612 345/345678/+34612345678"; sin resultados muestra "No hay clientes con esos filtros"; botones Ver ingresos/Editar abren popup en misma página; Ver ingresos muestra total solo realizadas (ej. 45 € y 2 citas); Editar guarda y refleja en citas; email duplicado rechazado sin cerrar popup; cierres de popups correctos; enlace desde editar cita abre popup editar; mejores clientes top 10 solo realizadas; `anonimizar.php` anonimiza >3 años y mantiene ingresos; `anonimizar.php` borra `intentos_login` e `intentos_reserva` de más de 30 días y mantiene los recientes; script solo CLI; 360px tarjetas y popups pantalla completa. Criterios globales.
-- **Qué dejo para fases posteriores:** gastos y dashboard.
+### Fase 15 – Aviso 24 horas
+- Objetivo: recordatorio automático.
+- Tareas:
+  1. Script CLI `scripts/enviar-avisos.php` ejecutable por cron.
+  2. Seleccionar citas confirmadas/pendientes (según regla) cuya cita sea en ~24h y que no tengan aviso enviado.
+  3. Plantilla correo (`32-correo-aviso-24h`) y envío.
+  4. Marcar `aviso_24h_enviado_at` (o campo equivalente) para no duplicar.
+  5. Log técnico de ejecución sin datos personales.
+- Criterios de aceptación (task.md): script localizable, selecciona solo pendientes de aviso, marca enviadas.
+- Pruebas: ejecutar script con datos de prueba; segunda ejecución no reenvía.
 
-### Fase 16 – Gastos
-- **Qué voy a hacer (en orden):**
-  1. Crear rama `fase-16-gastos`.
-  2. Listado de gastos con filtros por mes y categoría y total del filtrado.
-  3. Alta/edición/borrado. Borrado con confirmación.
-  4. Validar: fecha, concepto obligatorio <=150, categoría en lista fija, importe numérico > 0, enlace factura opcional pero si existe debe empezar por `https://` y <=500.
-  5. Enlace factura escapado, `target="_blank" rel="noopener noreferrer"`. La app nunca lo visita/descarga.
-- **Archivos/carpetas que voy a crear o cambiar:** `app/` (controlador/modelo/vistas gastos), `public/css/js`.
-- **Diseños de `disenos/` que voy a seguir:** `28-gastos.html`, `29-gasto-formulario.html`, `28-gastos-movil.html`, `29-gasto-formulario-movil.html`. Presentes en `disenos/`.
-- **Reglas de `specf.md` y `security.md` que aplico:** `specf.md` "Base de datos" (`gastos`, categorías fijas); `specf.md` "Guardarraíles" (gastos manuales, no automáticos; concepto <=150; importe >0; enlace opcional; borrar con confirmación); `security.md` "Datos sensibles" (gastos solo panel); `security.md` "Validación y protección de entradas" (enlace solo `https://`, rechazar `javascript:` y otros esquemas, máximo 500, escapado, `noopener noreferrer`, nunca visitado por la app); `security.md` (CSRF, validación, permisos); `task.md` fase 16.
-- **Cómo voy a comprobar los criterios de aceptación:** crear gasto válido con/sin enlace; rechazar importe 0/negativo/no numérico, concepto vacío o >150, enlace no https (incl. `javascript:alert(1)`); enlace abre en pestaña nueva y sin petición server-side; editar y borrar con confirmación; filtros por mes/categoría y total correcto; 360px tarjetas. Criterios globales.
-- **Qué dejo para fases posteriores:** dashboard (fase 17).
+### Fase 16 – Facturas, tickets y gastos
+- Objetivo: control básico económico.
+- Tareas:
+  1. Modelo Gasto: alta, listado, filtros por fecha/categoría, edición/eliminación controlada.
+  2. Pantalla gastos (`18-gastos`).
+  3. Definir e implementar comportamiento de factura/ticket según decisión pendiente (bloqueante hasta confirmar).
+  4. Generar documento imprimible/PDF solo con datos ya guardados.
+  5. Registro de pagos/estado si aplica a factura.
+- Criterios de aceptación (task.md): se pueden registrar gastos y verlos; se puede generar factura simple asociada a cita.
+- Pruebas: crear gasto; generar factura de cita; verificar totales.
 
-### Fase 17 – Dashboard
-- **Qué voy a hacer (en orden):**
-  1. Crear rama `fase-17-dashboard`.
-  2. Dashboard como página principal del panel.
-  3. Calcular ingresos (suma citas realizadas) por periodo: día, semana, mes o rango.
-  4. Calcular ingresos previstos (suma citas pendientes) mismo periodo.
-  5. Calcular gastos mismo periodo y beneficio = ingresos realizados - gastos (pendientes no cuentan).
-  6. Gráfica mensual (ingresos y gastos por mes) dibujada con CSS/SVG/Canvas propio (sin librerías externas).
-  7. Mostrar gastos por categoría del periodo.
-  8. Botón "Añadir gasto" que abre formulario y al guardar vuelve al dashboard con cifras actualizadas.
-  9. Beneficio negativo con signo menos y color de error.
-- **Archivos/carpetas que voy a crear o cambiar:** `app/` (controlador/modelo/vistas dashboard), `public/css/js` (gráfica propia).
-- **Diseños de `disenos/` que voy a seguir:** `13-dashboard.html`, `13-dashboard-movil.html`. Presentes en `disenos/`.
-- **Reglas de `specf.md` y `security.md` que aplico:** `specf.md` "Diseño" (gráfica hecha a mano, sin librerías ni servicios externos); `specf.md` "Guardarraíles" (beneficio sin contar pendientes); `agent.md` "Dashboard"; `security.md` (permisos servidor, escape salida, sin recursos externos); `task.md` fase 17.
-- **Cómo voy a comprobar los criterios de aceptación:** selector día/semana/mes/rango; ingresos previstos mismo periodo; gráfica por meses sin librerías externas; datos de prueba (3 realizadas 20€ enero, 1 cancelada) => 60€ ingresos enero; gastos mismo periodo; gastos por categoría; beneficio 60-25=35€; beneficio negativo con signo menos y color error; botón Añadir gasto actualiza dashboard al volver; 360px selector, botón, 4 tarjetas 2x2, gráfica y gastos por categoría, sin scroll lateral (gráfica deslizable dentro de su recuadro). Criterios globales.
-- **Qué dejo para fases posteriores:** README (18), publicación (19).
+### Fase 17 – RGPD visible
+- Objetivo: información legal y privacidad visibles y coherentes.
+- Tareas:
+  1. Revisar/enlazar `05-privacidad`, `06-aviso-legal`, `07-cookies` desde footer y reserva.
+  2. Mostrar texto de consentimiento en reserva y guardar evidencia mínima necesaria (aceptación + fecha/hora/contexto).
+  3. Revisar textos para no prometer funciones inexistentes.
+  4. Documentar rutina de anonimización (script fase 14) y revisión manual.
+- Criterios de aceptación (task.md): documentos accesibles, consentimiento visible, sin promesas incumplidas.
+- Pruebas: navegación footer/reserva; verificar registro de aceptación.
 
-### Fase 18 – README final
-- **Qué voy a hacer (en orden):**
-  1. Crear rama `fase-18-readme`.
-  2. Escribir `README.md` sustituyendo el existente: qué es la app y para quién, tecnología, cómo instalar en local con `.env.example` y datos de prueba, cómo se ha trabajado (archivos intocables, `disenos/`, plan y logs en `data-ai-public/`) y licencia.
-  3. Incluir licencia: todos los derechos reservados, igual que `LICENSE`, y que el nombre MDR Nails y su logo no se pueden usar sin permiso del titular.
-  4. Revisar que no contiene ruta del panel, contraseñas, claves ni datos personales reales.
-- **Archivos/carpetas que voy a crear o cambiar:** `README.md`.
-- **Diseños de `disenos/` que voy a seguir:** ninguno.
-- **Reglas de `specf.md` y `security.md` que aplico:** `task.md` fase 18; `security.md` "Secretos y repositorio público" (no exponer ruta panel/contraseñas/claves/datos reales); `specf.md` "Procesos de ejecución" (pasos locales reales).
-- **Cómo voy a comprobar los criterios de aceptación:** seguir README en equipo limpio con Laragon y BD vacía para arrancar con datos de prueba; buscar ruta panel/secretos/datos reales en README; comparar texto de licencia con `LICENSE`. Criterios globales.
-- **Qué dejo para fases posteriores:** publicación (fase 19).
+### Fase 18 – Accesibilidad AA y SEO local
+- Objetivo: remate de calidad visible.
+- Tareas:
+  1. Revisión semántica: h1-h2, labels, focus visible, teclado, contraste, botones/enlaces.
+  2. Meta title/description por página pública.
+  3. Schema.org `BeautySalon` con datos reales de Empresa.
+  4. `sitemap.xml` y `robots.txt` (indexar público, no indexar panel).
+  5. Favicon/logo y revisión móvil final.
+  6. Ejecutar `scripts/anonimizar.php` al cierre de proyecto/instalación final y documentar cron en hosting.
+- Criterios de aceptación (task.md): checklist WCAG AA básica cumplida; sitemap/robots/schema presentes.
+- Pruebas: Lighthouse/inspección manual accesibilidad; validar sitemap/robots; rich result/schema check.
 
-### Fase 19 – Publicación en el hosting (última)
-- **Qué voy a hacer (en orden):**
-  1. **Antes de empezar:** comprobar que `specf.md` "Pendiente de decidir" tiene hosting y dominio decididos y escritos. Si no está, me detengo y aviso.
-  2. Crear rama `fase-19-publicacion` solo cuando se den las condiciones previas.
-  3. Escribir `data-ai-public/publicacion.md` con guía paso a paso para el hosting elegido, sin contraseñas, sin ruta del panel y sin datos del hosting (usuario, IP, rutas del servidor).
-  4. Dejar lista configuración de producción en código/config: `APP_ENV=production`, `APP_DEBUG=false`, cookies `Secure`, `HttpOnly`, `SameSite`, redirección HTTP→HTTPS y acceso web solo a `public/`.
-  5. Comprobar en local con configuración de producción que los errores muestran página genérica.
-  6. No ejecutar tareas de hosting: las tareas del humano quedan documentadas en la guía (DB y usuario con permisos mínimos, cargar schema sin datos_prueba, subir proyecto con raíz en `public/`, `.env` producción con `ADMIN_PATH` distinto y correo, `composer install` sin dev, HTTPS, crear cuenta con `php scripts/instalar.php`, datos reales Empresa, textos legales definitivos, cron recordatorios/anonimizar, SPF/DKIM, backups).
-- **Archivos/carpetas que voy a crear o cambiar:** `data-ai-public/publicacion.md` y ajustes mínimos de código/config necesarios para producción en `config/`/`public/index.php`/bootstrap.
-- **Diseños de `disenos/` que voy a seguir:** ninguno nuevo; se verifica lo ya implementado.
-- **Reglas de `specf.md` y `security.md` que aplico:** `task.md` fase 19 (no empezar sin hosting/dominio decidido; IA no entra en hosting; IA prepara local y guía); `specf.md` "Procesos de ejecución / Despliegue"; `security.md` "Secretos y repositorio público" (sin contraseñas/ruta panel/datos hosting en guía; no subir `.env` ni backups); `security.md` "Autenticación del panel" (cookies `Secure` en producción); `security.md` "Validación y protección de entradas" (HTTPS obligatorio en producción); `security.md` "Límites de la IA" (sin acceso a producción ni datos reales).
-- **Cómo voy a comprobar los criterios de aceptación:** verificar redirección HTTP→HTTPS en config; comprobar que recursos sensibles no son servibles (webroot `public/`); forzar error con `APP_DEBUG=false` => página genérica; revisar que `publicacion.md` no contiene secretos/ruta panel/datos hosting. Los criterios de hosting real (HTTPS real, cron, SPF/DKIM, backups, reserva real) se documentarán como comprobaciones del humano en la guía y en el log. Criterios globales.
-- **Qué dejo para fases posteriores:** ninguna (última fase).
+### Fase 19 – Revisión final y despliegue
+- Objetivo: entrega segura y operativa.
+- Tareas:
+  1. Revisión integral de flujos: reserva, cancelación, panel, correos, horarios.
+  2. Checklist de `security.md` completo.
+  3. Preparar `.env` de producción (sin subirlo), `APP_DEBUG=false`, HTTPS, permisos de carpetas.
+  4. Verificar cron de avisos y de anonimización.
+  5. Backup BD y procedimiento de restauración.
+  6. Despliegue manual a hosting y smoke test final.
+- Criterios de aceptación (task.md): checklist seguridad OK, app en hosting, correo funciona, backups y cron activos.
+- Pruebas: smoke test en producción (reserva real de prueba, login, cancelación, correo).
 
-## Decisiones que propongo
-1. **Capturador de correo en local (fases 5/13): propongo Mailpit.**
-   - **Por qué:** captura SMTP sin enviar correos reales, cumple `specf.md` "Correo en local" y `security.md` "Protección de datos", y no añade dependencias al proyecto. Configuración local típica: `MAIL_HOST=127.0.0.1`, `MAIL_PORT=1025`, `MAIL_ADDRESS` inventada, `MAIL_PASS` vacío/ficticio según capturador.
-   - **Alternativa:** el capturador que ya traiga Laragon, si prefieres no instalar Mailpit.
+## Contradicciones detectadas (a registrar en logs cuando aplique)
+- Las ya registradas en v5.
+- Fase 5: `disenos/27-mi-cuenta`/`27-mi-cuenta-movil` no incluyen UI para frase de recuperación de 25 palabras (crear/ver una vez/regenerar / confirmación de 3 palabras por posición / campo para introducir frase al cambiar contraseña). Se implementará según `task.md`/`specf.md`/`security.md` con el estilo visual existente y se anotará en el log.
 
-2. **Valor de ejemplo para `ADMIN_PATH` en `.env.example`: `/panel-ejemplo-cambiar`.**
-   - **Por qué:** `specf.md` exige `ADMIN_PATH` en `.env.example`, pero `security.md` prohíbe exponer la ruta real. Un placeholder inventado cumple ambas. El valor real solo irá en `.env`.
+## Decisiones del humano ya confirmadas
+- Las de v5.
+- Fase 5: frase de recuperación de 25 palabras confirmada (intocables actualizados en main). Caducidad enlace recuperación 30 min confirmada. Diseño de correos confirmado.
 
-3. **Estructura de `app/` (definitiva, se usa igual en todas las fases).**
-   - `public/index.php`: única entrada; recibe todas las peticiones y las pasa a `app/rutas.php`.
-   - `app/rutas.php`: lista de direcciones y qué controlador atiende cada una. La ruta del panel sale de `ADMIN_PATH` del `.env`.
-   - `app/Controladores/`: reciben la petición, validan y llaman a modelos y servicios.
-   - `app/Modelos/`: solo consultas a la base de datos con PDO y sentencias preparadas.
-   - `app/Servicios/`: lógica compartida (correo, disponibilidad, reservas…).
-   - `app/Utilidades/`: sesión, CSRF, validación, escape de salida y respuestas de error.
-   - `app/Vistas/plantillas/` (cabecera, pie, menú del panel), `app/Vistas/publico/`, `app/Vistas/panel/` y `app/Vistas/correos/`.
-   - `config/`: carga del `.env` y configuración.
-   - **Regla:** si en alguna fase necesito otra carpeta, no la crearé: lo anotaré en el log y te lo preguntaré. La ubicación de cada tipo de archivo es la indicada arriba y se mantiene en todas las fases.
-
-4. **CSP inicial compatible con la app.**
-   - **Por qué:** `security.md` exige CSP solo con `'self'`. Permitirá recursos propios (CSS/JS/fuentes/imágenes del propio dominio) y nada externo. No se copiarán inline scripts/styles de los HTML de diseño.
-
-5. **Limpieza de `intentos_login` e `intentos_reserva` a 30 días (confirmada).**
-   - **Decisión del humano:** confirmada la limpieza a 30 días dentro de `scripts/anonimizar.php`, que se ejecuta una vez al día; no se crea script separado. (Reflejado en `specf.md`, `security.md` y `task.md` actualizados por el humano.)
-
-6. **Aviso de "hora desactivada con citas pendientes" (fase 8/9) (decisión aprobada por el humano).**
-   - **Decisión aprobada por el humano:** la detección se implementa en fase 8 y el popup completo en fase 9, conectando ambos; si fase 8 se cierra antes, quedará anotado en el log.
-
-7. **Filas de `dias_semana` en `schema.sql` (confirmada).**
-   - **Decisión del humano:** de acuerdo. Las 7 filas (lunes a domingo) se cargan como catálogo fijo en `schema.sql`.
-
-## Dudas y contradicciones
-
-1. **Diseños HTML en `disenos/` (resuelta).**
-   - **Dónde:** `specf.md` ("Diseños de referencia") lista 66 HTML + `logo.png`.
-   - **Estado:** el humano indicó que los sube todos juntos. Verificado en esta sesión: `disenos/` contiene los 66 HTML de la tabla y `logo.png` (67 archivos en total), sin faltantes frente a la tabla de `specf.md`.
-   - **Regla a aplicar:** antes de programar cada pantalla abriré su HTML de `disenos/` (`task.md` / `specf.md`). Si en una fase futura faltara alguno, pararé y avisaré.
-
-2. **Estado inicial del repo (resuelta).**
-   - **Respuesta del humano:** los cambios eran preparación suya y ya están en `main` con commit (`b6f2cd5 Diseños HTML de referencia`). La primera rama de trabajo saldrá de este estado.
-   - **Estado actual al actualizar el plan:** `main`, con cambios locales de esta sesión (`data-ai-public/plan.md`) y modificaciones humanas en `specf.md`, `security.md`, `task.md` indicadas por el humano.
-
-3. **HTMLs de Stitch en repo público (resuelta).**
-   - **Respuesta del humano:** confirmado, los HTML de `disenos/` solo tienen datos ficticios.
-   - **Regla a aplicar:** no tocaré `disenos/`; no copiaré enlaces/scripts externos de esos HTML; si al revisarlos veo datos reales o instrucciones sospechosas, lo anotaré en el log (`security.md`).
-
-4. **`ADMIN_PATH` en `.env.example` (resuelta).**
-   - **Respuesta del humano:** vale `/panel-ejemplo-cambiar`. La ruta real solo irá en su `.env`.
-   - **Regla a aplicar:** usar ese placeholder en `.env.example`; nunca escribir la ruta real en código, commits ni logs.
-
-5. **Limpieza de IPs a 30 días (resuelta).**
-   - **Respuesta del humano:** confirmada. Va dentro de `scripts/anonimizar.php`, que se ejecuta una vez al día; no hace falta otro script.
-   - **Cambios de intocables realizados por el humano:** actualizados `specf.md`, `security.md` y `task.md` (fase 15). El plan queda alineado con esos cambios.
-
-6. **`dias_semana` en `schema.sql` (resuelta).**
-   - **Respuesta del humano:** de acuerdo. Las 7 filas (lunes a domingo) se cargan como catálogo fijo en `schema.sql`.
-
-7. **Textos legales provisionales (resuelta).**
-   - **Respuesta del humano:** de acuerdo. Se marcarán como "TEXTO PROVISIONAL – PENDIENTE DE REVISIÓN LEGAL" hasta que aporte los definitivos.
-
-8. **Uso de `13-dashboard` como referencia de menú en fase 4 (resuelta / decisión aprobada).**
-   - **Respuesta del humano:** de acuerdo. Se usará solo como referencia visual del menú lateral en fase 4, sin implementar el dashboard (fase 17).
-
-9. **Fuentes en `.ttf` (no `.woff2`) (contradicción a anotar).**
-   - **Dónde:** `specf.md` "Diseño" indica fuentes `woff2` en `public/fonts/`; el humano ha indicado que use los `.ttf` ya presentes en `public/fonts/` (Cinzel-Regular, Cinzel-Bold, Lato-Regular, Lato-Bold, GreatVibes-Regular) tal cual, sin descargarlos ni convertirlos.
-   - **Regla provisional (`security.md > specf.md > task.md > agent.md > plan.md`):** `specf.md` pide woff2, pero el humano (dueño de los intocables) ha dado instrucción explícita de usar los `.ttf` existentes. Aplicaré la instrucción del humano y lo dejaré anotado en el log de la fase 3 como contradicción resuelta por decisión humana; si quieres, puedes actualizar `specf.md` para dejarlo alineado.
-
-## Criterios pendientes de confirmar
-Hay criterios marcados `(propuesta — confirmar)` en `task.md` (fases 1-19), `specf.md` (colores `#F2EDE4`, `#E5484D`, `#8C8377`, Lato 16px, corte responsive 1024px, correos fondo claro, cron recordatorios cada 15 min) y `security.md` (bloqueo 5 intentos/15 min, contraseñas 12 chars, caducidad sesión 30 min, recuperación 30 min, 5 reservas/hora/IP).
-
-**Nota de actualización (v2):** la limpieza de IPs a 30 días y la ejecución diaria de `scripts/anonimizar.php` ya no son propuestas: el humano las confirmó y actualizó `specf.md`, `security.md` y `task.md`.
-
-**Compromiso:** antes de empezar cada fase, revisaré sus criterios y los globales aplicables y te avisaré si siguen marcados como `(propuesta — confirmar)`, para que decidas si se confirman o se ajustan. No los trataré como definitivos hasta que lo indiques.
-
-## Historial de versiones
-- v5 · 2026-12-25 · Fase 4: contraseña 25+ con carácter especial (mb_strlen), "Mantener la sesión iniciada 14 días" (token recordar), hardening sesión/CSRF; Fase 5: anular sesiones mantenidas al cambiar/recuperar contraseña y alineación regla contraseña.
-- v4 · 2026-12-25 · Fases 11, 13 y 14: dos reservas a la vez en la misma fecha y hora (transacción, mensaje y comprobaciones).
-- v3 · 2026-12-20 · Quita la duplicación, datos de prueba sin usuarios, estructura de app/ fijada, fuentes aportadas por el humano, sección "Cómo trabajaré en cada fase" y decisión 6 aprobada. Pendiente de aprobación.
-- v2 · 2026-12-20 · Incorpora respuestas del humano (diseños presentes, ADMIN_PATH placeholder, IPs 30 días en `anonimizar.php` diario confirmado, `dias_semana` en `schema.sql`, textos legales provisionales, menú fase 4). Alineado con `specf.md`/`security.md`/`task.md` actualizados por el humano. Pendiente de aprobación.
-- v1 · 2026-12-20 · Primera versión. Pendiente de aprobación.
+## Historial de cambios
+- v1: Plan inicial creado.
+- v2: `scripts/anonimizar.php` pasa a la fase 14; nota aclaratoria en fase 12.
+- v3: `scripts/anonimizar.php` se ejecuta también en la fase 18.
+- v4 (2026-12-26): alineadas las fases 11, 13 y 14 con `task.md`/`specf.md`/`security.md` para la reserva transaccional y la carrera por la misma hora.
+- v5 (2026-12-26): fase 4 ampliada con contraseña 25+ y carácter especial (`mb_strlen`), casilla “Mantener la sesión iniciada 14 días”, token `recordar` y nota de contradicción 10-login. Fase 5 alineada para invalidar sesiones recordadas al cambiar/recuperar contraseña.
+- v6 (propuesta, 2026-12-26): fase 5 detallada según intocables actualizados (frase de recuperación de 25 palabras: crear/generar pide contraseña actual y confirmar 3 palabras por posición; cambio de contraseña exige frase; normalización y verificación según `security.md`; bloqueo 5/15 min; lista `app/Datos/palabras-frase.txt`; recuperación por correo no pide ni cambia la frase; invalidación de tokens `recordar`; ALTER TABLE usuarios). Criterios fase 5 confirmados en `task.md`.
