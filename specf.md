@@ -12,7 +12,7 @@
 - **Librerías permitidas (lista cerrada):**
   - `phpmailer/phpmailer`: envío de correos por SMTP.
   - `vlucas/phpdotenv`: lectura del `.env`.
-- **Funciones nativas de PHP que se usan en lugar de librerías:** PDO (base de datos), `password_hash` / `password_verify` (contraseñas), `random_bytes` (tokens), `finfo` (tipo real de los archivos subidos).
+- **Funciones nativas de PHP que se usan en lugar de librerías:** PDO (base de datos), `password_hash` / `password_verify` (contraseñas), `random_bytes` (tokens), `random_int` (palabras de la frase de recuperación), `finfo` (tipo real de los archivos subidos).
 - **Entorno local:** Laragon (Windows) con MySQL 8.4, y HeidiSQL para ver y manejar la base de datos.
 - **Producción:** hosting compartido. PENDIENTE: proveedor (ver "Pendiente de decidir").
 - **Control de versiones:** Git + GitHub, repositorio **público**.
@@ -39,6 +39,7 @@ app-booking-sister/
 ├── composer.lock         ← se sube (versiones fijadas)
 ├── vendor/               ← no se sube
 ├── app/                  ← código PHP: controladores, modelos, vistas, correo
+│   └── Datos/palabras-frase.txt ← lista propia de palabras para la frase de recuperación
 ├── config/               ← configuración que lee el .env
 ├── database/
 │   ├── schema.sql        ← estructura, sin datos
@@ -83,7 +84,9 @@ Solo los nombres; los valores reales nunca salen del `.env`.
 `id_empresa`, `nombre`, `nif`, `email`, `telefono`, `whatsapp`, `direccion`, `logo` (nombre del archivo), `actualizado_en`.
 
 ### `usuarios` (máximo 2)
-`id_usuario`, `nombre`, `email` (único), `password_hash`, `activo`, `creado_en`, `actualizado_en`.
+`id_usuario`, `nombre`, `email` (único), `password_hash`, `frase_hash` (vacío hasta que se crea la frase), `frase_creada_en`, `frase_fallos`, `frase_bloqueo_hasta`, `activo`, `creado_en`, `actualizado_en`.
+- `frase_fallos` cuenta las frases incorrectas seguidas al cambiar la contraseña; al llegar a 5 se rellena `frase_bloqueo_hasta` (15 minutos después) y el contador vuelve a 0. Un acierto también lo pone a 0.
+- **Lista de palabras** (`app/Datos/palabras-frase.txt`): una palabra por línea, al menos 2048 palabras distintas, palabras comunes en español de 3 a 8 letras, en minúsculas, sin tildes, sin ñ y sin palabras malsonantes. La genera la IA y la revisa el humano. Es un archivo de datos del proyecto, no una librería.
 
 ### `tokens_usuario`
 `id_token`, `id_usuario` (FK), `tipo` (`recuperacion` | `invitacion` | `recordar`), `token_hash`, `caduca_en`, `usado_en`.
@@ -172,7 +175,7 @@ Las citas creadas o movidas desde el panel pueden ir a cualquier fecha y a cualq
 - **Reserva en ordenador:** dos columnas. A la izquierda (unos dos tercios del ancho), los tres pasos uno debajo de otro, con el calendario y las horas lado a lado. A la derecha, la tarjeta "Tu reserva", fija al bajar (sticky, con un margen arriba) durante los tres pasos, que se para antes del pie de página sin taparlo. El resto de páginas públicas van centradas, con un ancho cómodo de lectura.
 - **Reserva en móvil:** una sola columna, sin nada fijo en pantalla. La tarjeta "Tu reserva" va al final, debajo de los servicios.
 - Contraste mínimo de 4,5:1 para el texto.
-- **Correos:** fondo claro con cabecera negra y el logo, porque muchos programas de correo cambian o rompen los fondos oscuros `(propuesta — confirmar)`.
+- **Correos:** fondo claro con cabecera negra y el logo, porque muchos programas de correo cambian o rompen los fondos oscuros.
 
 ## Diseños de referencia (HTML)
 
@@ -233,7 +236,7 @@ Las citas creadas o movidas desde el panel pueden ir a cualquier fecha y a cualq
 | `24-popup-citas-afectadas.html` | Aviso al bloquear con citas pendientes | 9 |
 | `25-empresa.html` | Datos de la empresa y logo | 6 |
 | `26-usuarios.html` | Usuarios e invitación | 5 |
-| `27-mi-cuenta.html` | Cambiar la propia contraseña | 5 |
+| `27-mi-cuenta.html` | Cambiar la propia contraseña. El diseño no tiene la frase de recuperación: se añade (crear frase, generar una nueva y pedirla al cambiar la contraseña) con el estilo de esta pantalla | 5 |
 | `28-gastos.html` | Listado de gastos con filtros por mes y categoría y total | 16 |
 | `29-gasto-formulario.html` | Apuntar o editar un gasto | 16 |
 | **Panel (móvil)** | | |
@@ -257,7 +260,7 @@ Las citas creadas o movidas desde el panel pueden ir a cualquier fecha y a cualq
 | `24-popup-citas-afectadas-movil.html` | Aviso de citas afectadas a pantalla completa | 9 |
 | `25-empresa-movil.html` | Datos de la empresa y logo | 6 |
 | `26-usuarios-movil.html` | Usuarios e invitación | 5 |
-| `27-mi-cuenta-movil.html` | Cambiar la propia contraseña | 5 |
+| `27-mi-cuenta-movil.html` | Cambiar la propia contraseña, con la frase de recuperación añadida igual que en ordenador | 5 |
 | `28-gastos-movil.html` | Gastos como tarjetas, con filtros y total | 16 |
 | `29-gasto-formulario-movil.html` | Apuntar o editar un gasto | 16 |
 | **Correos** | | |
@@ -323,3 +326,5 @@ Las citas creadas o movidas desde el panel pueden ir a cualquier fecha y a cualq
 - 2026-12-20 – Confirmados el color del texto, el color de error, Lato a 16 px y el corte a 1024 px (Javier)
 - 2026-12-22 – Qué pasa cuando dos personas reservan la misma fecha y hora a la vez (Javier)
 - 2026-12-25 – `tokens_usuario`: tipo `recordar` para "Mantener la sesión iniciada 14 días" (Javier)
+- 2026-12-26 – Confirmado el diseño de los correos: fondo claro con cabecera negra y logo (Javier)
+- 2026-12-26 – Frase de recuperación: columnas nuevas en `usuarios`, lista de palabras y pantalla Mi cuenta (Javier)

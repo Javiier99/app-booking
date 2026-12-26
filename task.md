@@ -184,11 +184,22 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 **Tareas**
 - Módulo de envío de correo con PHPMailer, configurado solo desde el `.env` (`MAIL_ADDRESS`, `MAIL_PASS`, `MAIL_HOST`, `MAIL_PORT`; en local, a un capturador de correo), según la sección "Correo: dos correos distintos" de `specf.md`.
 - Recuperación de contraseña por correo.
-- Página **Mi cuenta**: cambio de la propia contraseña.
+- Lista de palabras `app/Datos/palabras-frase.txt` (`specf.md`, tabla `usuarios`).
+- Página **Mi cuenta**: crear la frase de recuperación de 25 palabras, generar una nueva y cambiar la propia contraseña con ella (`security.md`, "Frase de recuperación").
 - Página **Usuarios**: invitar al segundo usuario por correo (máximo 2).
 
-**Criterios de aceptación** `(propuesta — confirmar)`
-- [ ] Cambiar la contraseña exige la actual; una nueva de menos de 25 caracteres o sin carácter especial se rechaza, también al poner la contraseña desde el enlace de recuperación o de invitación.
+**Criterios de aceptación**
+- [ ] Cambiar la contraseña en Mi cuenta exige la frase de recuperación de 25 palabras, no la contraseña actual. Una nueva de menos de 25 caracteres o sin carácter especial se rechaza, también al poner la contraseña desde el enlace de recuperación o de invitación.
+- [ ] Sin frase creada, Mi cuenta muestra "Crear frase de recuperación" y no deja cambiar la contraseña.
+- [ ] Crear la frase pide la contraseña actual; con una contraseña incorrecta no se crea.
+- [ ] La frase tiene 25 palabras de `app/Datos/palabras-frase.txt` y se muestra una sola vez: para terminar hay que escribir bien las 3 palabras que pide la app por su posición, y al recargar la página ya no se ve.
+- [ ] En `usuarios` la frase aparece solo como hash (`$2y$…`), nunca las palabras. Dos frases generadas seguidas son distintas.
+- [ ] La frase se acepta aunque se escriba en mayúsculas o con espacios de más. Con cualquier palabra cambiada se rechaza, también si solo se cambia la última (la 25.ª), lo que demuestra que cuentan las 25 palabras.
+- [ ] Tras 5 frases incorrectas, el cambio de contraseña queda bloqueado 15 minutos aunque luego se escriba la frase correcta.
+- [ ] "Generar una frase nueva" pide la contraseña actual; después, la frase anterior ya no sirve y la nueva sí.
+- [ ] Recuperar la contraseña por correo no pide la frase y no la cambia.
+- [ ] La frase no aparece en ningún correo, mensaje de error, log del servidor ni log de fase.
+- [ ] `app/Datos/palabras-frase.txt` tiene al menos 2048 palabras distintas, en minúsculas, sin tildes ni ñ.
 - [ ] Al cambiar o recuperar la contraseña se anulan las sesiones mantenidas de todos los dispositivos: otro navegador que tenía marcada "Mantener la sesión iniciada 14 días" vuelve a pedir la contraseña.
 - [ ] Recuperar contraseña con un email existente y con uno inexistente muestra el mismo mensaje; el enlace solo llega al existente, caduca a los 30 minutos y solo funciona una vez.
 - [ ] Con 2 usuarios creados, crear un tercero se rechaza también en el servidor (no solo ocultando el botón).
@@ -576,3 +587,5 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 - 2026-12-22 – Fases 11, 13 y 14: criterios para dos reservas a la vez en la misma fecha y hora (Javier)
 - 2026-12-25 – Fases 4 y 5: contraseñas de 25 caracteres o más con carácter especial obligatorio (Javier)
 - 2026-12-25 – Fases 4 y 5: casilla "Mantener la sesión iniciada 14 días" (Javier)
+- 2026-12-26 – Fase 5: frase de recuperación de 25 palabras para cambiar la contraseña (Javier)
+- 2026-12-26 – Confirmados los criterios de la fase 5 (Javier)

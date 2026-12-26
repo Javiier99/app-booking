@@ -7,6 +7,7 @@
 | Dato | Dónde | Cómo se guarda | Quién lo ve |
 |------|-------|----------------|-------------|
 | Contraseña de los usuarios del panel | `usuarios` | Hash con `password_hash` (bcrypt, coste 12) | Nadie |
+| Frase de recuperación (25 palabras) de los usuarios del panel | `usuarios` | Hash con `password_hash` (bcrypt, coste 12) de su resumen SHA-256; las palabras solo se muestran una vez | Nadie |
 | Tokens de recuperación e invitación | `tokens_usuario` | Hash SHA-256; el token solo viaja en el enlace del correo | Nadie |
 | Nombre, apellido, email y teléfono de clientes | `clientes` | Texto | Solo usuarios del panel |
 | Gastos (conceptos, importes y enlaces a facturas) | `gastos` | Texto | Solo usuarios del panel |
@@ -59,8 +60,16 @@
 - Bloqueo tras **5 intentos fallidos** durante 15 minutos.
 - Contraseñas de 25 caracteres o más, con al menos un carácter especial obligatorio: un carácter que no sea letra ni número, por ejemplo `! ? @ # $ % & * . -` (el espacio no cuenta). Se cuentan caracteres, no bytes (la ñ cuenta como uno). Se comprueba en el servidor siempre que se crea o se cambia una contraseña.
 - Sesión: cookie `HttpOnly`, `SameSite=Strict` y `Secure` en producción; el id de sesión se regenera al iniciar sesión; caduca tras 30 minutos sin actividad.
-- **Mantener la sesión iniciada:** en el login hay una casilla "Mantener la sesión iniciada 14 días", desmarcada por defecto. Si se marca, ese dispositivo sigue con la sesión iniciada hasta 14 días después del login, aunque pasen más de 30 minutos sin actividad; pasados los 14 días hay que volver a entrar. Se guarda con un token aleatorio (`random_bytes`) en una cookie `HttpOnly`, `SameSite=Strict` y `Secure` en producción; en la base de datos solo se guarda su hash, nunca el token. El token cambia cada vez que se usa para recuperar la sesión. Cerrar sesión lo anula en ese dispositivo, y cambiar o recuperar la contraseña anula los de todos los dispositivos. Para cambiar la propia contraseña siempre se pide la actual.
-- Recuperación de contraseña: enlace de un solo uso que caduca a los 30 minutos `(propuesta — confirmar)`; el mismo mensaje exista o no el email.
+- **Mantener la sesión iniciada:** en el login hay una casilla "Mantener la sesión iniciada 14 días", desmarcada por defecto. Si se marca, ese dispositivo sigue con la sesión iniciada hasta 14 días después del login, aunque pasen más de 30 minutos sin actividad; pasados los 14 días hay que volver a entrar. Se guarda con un token aleatorio (`random_bytes`) en una cookie `HttpOnly`, `SameSite=Strict` y `Secure` en producción; en la base de datos solo se guarda su hash, nunca el token. El token cambia cada vez que se usa para recuperar la sesión. Cerrar sesión lo anula en ese dispositivo, y cambiar o recuperar la contraseña anula los de todos los dispositivos. Para cambiar la propia contraseña se pide la frase de recuperación (ver abajo).
+- Recuperación de contraseña: enlace de un solo uso que caduca a los 30 minutos; el mismo mensaje exista o no el email.
+- **Frase de recuperación (25 palabras):**
+  - Cada usuario tiene una frase de 25 palabras que elige la app al azar (`random_int`) de una lista propia de palabras en español guardada en el proyecto (sin tildes ni ñ, al menos 2048 palabras distintas). Nunca la escribe el usuario.
+  - Se crea la primera vez en Mi cuenta. Para crearla, o para generar una nueva que sustituye a la anterior, se pide la contraseña actual.
+  - Las palabras se muestran una sola vez, con el aviso de apuntarlas en papel y no guardarlas en el móvil ni en el ordenador. Para terminar, el usuario escribe 3 de ellas que la app le pide por su posición. Nunca se vuelven a mostrar ni se envían por correo.
+  - Solo se guarda su hash: la frase se normaliza (minúsculas, un solo espacio entre palabras, sin espacios al principio ni al final), se resume con SHA-256 y a ese resumen se le aplica `password_hash` (bcrypt, coste 12). El resumen previo es obligatorio porque bcrypt solo usa los primeros 72 bytes y, sin él, no contarían las 25 palabras. La frase nunca aparece en logs, mensajes de error, correos, cookies ni en la URL.
+  - Para cambiar la propia contraseña en Mi cuenta se pide la frase completa, no la contraseña actual. Sin frase creada, no se puede cambiar la contraseña desde Mi cuenta.
+  - 5 frases incorrectas bloquean el cambio de contraseña de ese usuario durante 15 minutos.
+  - Recuperar la contraseña por correo no pide la frase y no la cambia. Si se pierde la frase: se recupera la contraseña por correo y luego se genera una frase nueva en Mi cuenta.
 - Invitación: enlace de un solo uso que caduca a las 24 h; la contraseña la pone el invitado.
 - Primera cuenta: solo con `scripts/instalar.php` por línea de comandos; no hace nada si ya existe algún usuario; la contraseña se pide por teclado, nunca como argumento del comando.
 - Las páginas del panel llevan `noindex` y no se enlazan desde la parte pública.
@@ -136,3 +145,5 @@
 - 2026-12-20 – Solo `public/` accesible aunque el servidor apunte a la raíz: `.htaccess` en la raíz y en `public/` (Javier)
 - 2026-12-25 – Confirmados el bloqueo de 15 minutos, las contraseñas de 25 caracteres o más con un carácter especial obligatorio y la caducidad de la sesión a los 30 minutos (Javier)
 - 2026-12-25 – Casilla "Mantener la sesión iniciada 14 días" en el login (Javier)
+- 2026-12-26 – Confirmada la caducidad de 30 minutos del enlace de recuperación (Javier)
+- 2026-12-26 – Frase de recuperación de 25 palabras para cambiar la contraseña en Mi cuenta (Javier)
