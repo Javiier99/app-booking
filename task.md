@@ -193,6 +193,7 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 - [ ] Sin frase creada, Mi cuenta muestra "Crear frase de recuperación" y no deja cambiar la contraseña.
 - [ ] Crear la frase pide la contraseña actual; con una contraseña incorrecta no se crea.
 - [ ] La frase tiene 25 palabras de `app/Datos/palabras-frase.txt` y se muestra una sola vez: para terminar hay que escribir bien las 3 palabras que pide la app por su posición, y al recargar la página ya no se ve.
+- [ ] Junto a la frase hay un botón "Copiar frase" con el aviso del historial del portapapeles. Al pegar lo copiado en un editor de texto sale una sola línea con las 25 palabras en orden, separadas por un espacio, sin números ni saltos de línea, y esa línea se acepta tal cual al cambiar la contraseña.
 - [ ] En `usuarios` la frase aparece solo como hash (`$2y$…`), nunca las palabras. Dos frases generadas seguidas son distintas.
 - [ ] La frase se acepta aunque se escriba en mayúsculas o con espacios de más. Con cualquier palabra cambiada se rechaza, también si solo se cambia la última (la 25.ª), lo que demuestra que cuentan las 25 palabras.
 - [ ] Tras 5 frases incorrectas, el cambio de contraseña queda bloqueado 15 minutos aunque luego se escriba la frase correcta.
@@ -589,3 +590,4 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 - 2026-12-25 – Fases 4 y 5: casilla "Mantener la sesión iniciada 14 días" (Javier)
 - 2026-12-26 – Fase 5: frase de recuperación de 25 palabras para cambiar la contraseña (Javier)
 - 2026-12-26 – Confirmados los criterios de la fase 5 (Javier)
+- 2026-12-27 – Fase 5: botón "Copiar frase" (Javier)
