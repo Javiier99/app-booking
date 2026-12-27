@@ -175,7 +175,7 @@ Las citas creadas o movidas desde el panel pueden ir a cualquier fecha y a cualq
 - **Reserva en ordenador:** dos columnas. A la izquierda (unos dos tercios del ancho), los tres pasos uno debajo de otro, con el calendario y las horas lado a lado. A la derecha, la tarjeta "Tu reserva", fija al bajar (sticky, con un margen arriba) durante los tres pasos, que se para antes del pie de página sin taparlo. El resto de páginas públicas van centradas, con un ancho cómodo de lectura.
 - **Reserva en móvil:** una sola columna, sin nada fijo en pantalla. La tarjeta "Tu reserva" va al final, debajo de los servicios.
 - Contraste mínimo de 4,5:1 para el texto.
-- **Correos:** fondo claro con cabecera negra y el logo, porque muchos programas de correo cambian o rompen los fondos oscuros.
+- **Correos:** el mismo estilo oscuro que la web: fondo `#0F0E0C`, textos claros, títulos y botones dorados, con el **logo arriba** y el nombre de la empresa. Los diseños de correo de `disenos/` (`30` a `34`) tienen fondo claro: de ellos se siguen los bloques, el orden y los textos, pero los colores son los de la web (no es una contradicción que haya que anotar). El logo va incrustado en el propio correo (no se carga desde otra web) y lleva texto alternativo con el nombre de la empresa, para que el correo se entienda aunque el programa de correo oculte las imágenes. Como algunos programas cambian los fondos oscuros, el texto debe seguir leyéndose bien; se comprueba en Gmail y Outlook en la fase 19.
 
 ## Diseños de referencia (HTML)
 
@@ -328,3 +328,4 @@ Las citas creadas o movidas desde el panel pueden ir a cualquier fecha y a cualq
 - 2026-12-25 – `tokens_usuario`: tipo `recordar` para "Mantener la sesión iniciada 14 días" (Javier)
 - 2026-12-26 – Confirmado el diseño de los correos: fondo claro con cabecera negra y logo (Javier)
 - 2026-12-26 – Frase de recuperación: columnas nuevas en `usuarios`, lista de palabras y pantalla Mi cuenta (Javier)
+- 2026-12-27 – Correos con el estilo oscuro de la web y el logo arriba, en lugar de fondo claro (Javier)
