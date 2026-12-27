@@ -146,7 +146,7 @@ final class RecuperacionControlador
 
         $empresa = $this->cargarEmpresa($pdo);
         $nombreEmpresa = (string) ($empresa['nombre'] ?? 'MDR Nails');
-        $logoPath = dirname(__DIR__, 2) . '/public/img/logo.png';
+        $logoPath = dirname(__DIR__, 2) . '/public/img/logo-correo.png';
         $logoExiste = is_file($logoPath);
         $asunto = 'Recuperar contraseña - ' . $nombreEmpresa;
         $html = $this->plantillaRecuperacion($nombreEmpresa, $enlace, $logoExiste);
@@ -154,7 +154,7 @@ final class RecuperacionControlador
 
         $configEnvio = $config;
         $configEnvio['mail_from_name'] = $nombreEmpresa;
-        $embebidos = $logoExiste ? [['path' => $logoPath, 'cid' => 'logo_empresa', 'name' => 'logo.png']] : [];
+        $embebidos = $logoExiste ? [['path' => $logoPath, 'cid' => 'logo_empresa', 'name' => 'logo-correo.png']] : [];
         $correo->enviar($configEnvio, (string) $usuario['email'], $asunto, $html, $texto, $embebidos);
     }
 

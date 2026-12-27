@@ -971,3 +971,16 @@ table {
 .tabla th,.tabla td{padding:0.75rem;border-bottom:1px solid var(--borde-suave);text-align:left;vertical-align:top;}
 .tabla th{color:var(--dorado-claro);font-weight:700;}
 .frase-lista li{padding:0.25rem 0;}
+
+/* Ajustes de maquetación (sin estilos inline en vistas) */
+.panel-seccion { margin-top: 1.5rem; }
+.panel-form { margin-top: 1rem; }
+.panel-form--estrecho { max-width: 32rem; }
+.panel-form--medio { max-width: 40rem; }
+.panel-alerta--separada { margin-bottom: 1rem; }
+.panel-acciones { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.login-error--separado { margin-top: 1rem; }
+.frase-lista--grid { margin-top: 1rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.5rem 1rem; padding-left: 1.25rem; }
+.frase-acciones { margin-top: 1rem; display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
+.frase-aviso { margin-top: 0.75rem; font-size: 0.95rem; }
+.frase-copiar-fuente { position: absolute; left: -9999px; }

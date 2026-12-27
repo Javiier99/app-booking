@@ -20,7 +20,7 @@ $hayHueco = count($usuarios) < 2;
       </div>
 
       <?php if (!$correoConfigurado): ?>
-        <div class="panel-alerta" role="status" style="margin-bottom:1rem;">
+        <div class="panel-alerta panel-alerta--separada" role="status">
           <p>El correo no está configurado. No se pueden enviar invitaciones ni recuperaciones por email hasta configurar MAIL_ADDRESS en el .env.</p>
         </div>
       <?php endif; ?>
@@ -60,7 +60,7 @@ $hayHueco = count($usuarios) < 2;
                   <td><?= !empty($u['frase_creada_en']) ? 'Creada' : 'Sin crear' ?></td>
                   <td>
                     <?php if (!$activo): ?>
-                      <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                      <div class="panel-acciones">
                         <form method="post" action="<?= e($rutaAdmin . '/usuarios/reenviar-invitacion') ?>">
                           <?= csrf_campo() ?>
                           <input type="hidden" name="id_usuario" value="<?= e((string) $u['id_usuario']) ?>">
@@ -83,13 +83,13 @@ $hayHueco = count($usuarios) < 2;
         </div>
       </section>
 
-      <section class="panel-tarjeta" style="margin-top:1.5rem;" aria-labelledby="invitar-usuario">
+      <section class="panel-tarjeta panel-seccion" aria-labelledby="invitar-usuario">
         <h2 class="tarjeta__titulo" id="invitar-usuario">Invitar usuario</h2>
         <?php if (!$hayHueco): ?>
           <p class="panel-texto">Ya existen 2 usuarios. No se pueden añadir más.</p>
         <?php else: ?>
           <p class="panel-texto">Envía una invitación por correo al segundo usuario. El enlace caduca en 24 horas y solo funciona una vez.</p>
-          <form method="post" action="<?= e($rutaAdmin . '/usuarios/invitar') ?>" class="login-formulario" style="margin-top:1rem;max-width:32rem;">
+          <form method="post" action="<?= e($rutaAdmin . '/usuarios/invitar') ?>" class="login-formulario panel-form panel-form--estrecho">
             <?= csrf_campo() ?>
             <div class="campo">
               <label class="campo__etiqueta" for="nombre">Nombre</label>

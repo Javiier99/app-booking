@@ -34,13 +34,13 @@ $tieneFrase = trim((string) ($usuario['frase_hash'] ?? '')) !== '';
         <p class="panel-texto"><strong>Email:</strong> <?= e((string) ($usuario['email'] ?? '')) ?></p>
       </section>
 
-      <section class="panel-tarjeta" aria-labelledby="frase-recuperacion" style="margin-top:1.5rem;">
+      <section class="panel-tarjeta panel-seccion" aria-labelledby="frase-recuperacion">
         <h2 class="tarjeta__titulo" id="frase-recuperacion">Frase de recuperación</h2>
 
         <?php if (!$tieneFrase): ?>
           <p class="panel-texto">Todavía no has creado tu frase de recuperación. Debes crearla antes de poder cambiar la contraseña desde esta pantalla.</p>
           <p class="panel-texto">La app te mostrará 25 palabras una sola vez para que las apuntes en papel. Después te pedirá confirmar 3 palabras.</p>
-          <form method="post" action="<?= e($rutaAdmin . '/mi-cuenta/frase/iniciar') ?>" class="login-formulario" style="margin-top:1rem;max-width:32rem;">
+          <form method="post" action="<?= e($rutaAdmin . '/mi-cuenta/frase/iniciar') ?>" class="login-formulario panel-form panel-form--estrecho">
             <?= csrf_campo() ?>
             <div class="campo">
               <label class="campo__etiqueta" for="password_actual_frase">Contraseña actual</label>
@@ -51,7 +51,7 @@ $tieneFrase = trim((string) ($usuario['frase_hash'] ?? '')) !== '';
         <?php else: ?>
           <p class="panel-texto">Ya tienes una frase de recuperación creada<?php if (!empty($usuario['frase_creada_en'])): ?> (<?= e((string) $usuario['frase_creada_en']) ?>)<?php endif; ?>.</p>
           <p class="panel-texto">Si generas una nueva frase, la anterior dejará de valer. La nueva frase se mostrará una sola vez.</p>
-          <form method="post" action="<?= e($rutaAdmin . '/mi-cuenta/frase/iniciar') ?>" class="login-formulario" style="margin-top:1rem;max-width:32rem;">
+          <form method="post" action="<?= e($rutaAdmin . '/mi-cuenta/frase/iniciar') ?>" class="login-formulario panel-form panel-form--estrecho">
             <?= csrf_campo() ?>
             <div class="campo">
               <label class="campo__etiqueta" for="password_actual_frase_nueva">Contraseña actual</label>
@@ -62,7 +62,7 @@ $tieneFrase = trim((string) ($usuario['frase_hash'] ?? '')) !== '';
         <?php endif; ?>
       </section>
 
-      <section class="panel-tarjeta" aria-labelledby="cambiar-contrasena" style="margin-top:1.5rem;">
+      <section class="panel-tarjeta panel-seccion" aria-labelledby="cambiar-contrasena">
         <h2 class="tarjeta__titulo" id="cambiar-contrasena">Cambiar contraseña</h2>
 
         <?php if (!$tieneFrase): ?>
@@ -71,12 +71,12 @@ $tieneFrase = trim((string) ($usuario['frase_hash'] ?? '')) !== '';
           <p class="panel-texto">Para cambiar la contraseña escribe tu frase de recuperación. La nueva contraseña debe tener 25 caracteres o más y al menos un carácter especial (no letra ni número; el espacio no cuenta).</p>
 
           <?php if ($errorPassword !== ''): ?>
-            <div class="login-error" role="alert" style="margin-top:1rem;">
+            <div class="login-error login-error--separado" role="alert">
               <p class="login-error__texto"><?= e($errorPassword) ?></p>
             </div>
           <?php endif; ?>
 
-          <form method="post" action="<?= e($rutaAdmin . '/mi-cuenta/password') ?>" class="login-formulario" style="margin-top:1rem;max-width:40rem;">
+          <form method="post" action="<?= e($rutaAdmin . '/mi-cuenta/password') ?>" class="login-formulario panel-form panel-form--medio">
             <?= csrf_campo() ?>
             <div class="campo">
               <label class="campo__etiqueta" for="frase_recuperacion">Frase de recuperación</label>

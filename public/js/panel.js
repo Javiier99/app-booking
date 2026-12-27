@@ -32,3 +32,42 @@
     }
   });
 }());
+
+(function () {
+  var btn = document.getElementById('btn-copiar-frase');
+  var fuente = document.getElementById('frase-copiar');
+  var estado = document.getElementById('estado-copia-frase');
+  if (!btn || !fuente) return;
+  function mostrar(msg) { if (estado) { estado.textContent = msg; } }
+  function copiarFallback(texto) {
+    var ta = document.createElement('textarea');
+    ta.value = texto;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    ta.style.top = '0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    ta.setSelectionRange(0, texto.length);
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+  btn.addEventListener('click', async function () {
+    var texto = fuente.value;
+    var ok = false;
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(texto);
+        ok = true;
+      } catch (e) {
+        ok = copiarFallback(texto);
+      }
+    } else {
+      ok = copiarFallback(texto);
+    }
+    mostrar(ok ? 'Frase copiada.' : 'No se pudo copiar. Cópiala manualmente.');
+  });
+}());
