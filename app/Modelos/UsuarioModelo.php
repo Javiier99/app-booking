@@ -88,6 +88,15 @@ final class UsuarioModelo
         $consulta->execute(['id' => $idUsuario]);
     }
 
+    public function actualizarNombre(PDO $pdo, int $idUsuario, string $nombre): void
+    {
+        $consulta = $pdo->prepare('UPDATE usuarios SET nombre = :nombre, actualizado_en = NOW() WHERE id_usuario = :id');
+        $consulta->execute([
+            'nombre' => $nombre,
+            'id' => $idUsuario,
+        ]);
+    }
+
     public function actualizarPassword(PDO $pdo, int $idUsuario, string $passwordHash): void
     {
         $consulta = $pdo->prepare(

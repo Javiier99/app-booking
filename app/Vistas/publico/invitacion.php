@@ -3,6 +3,7 @@
 /** @var string $token */
 /** @var bool $tokenValido */
 /** @var string $email */
+/** @var string $nombre */
 /** @var string $error */
 /** @var bool $exito */
 $tituloPagina = 'Activar cuenta | MDR Nails';
@@ -45,12 +46,16 @@ $rutaLogo = '/img/' . ltrim($logo, '/');
           </div>
         <?php endif; ?>
 
-        <p class="panel-texto">Crea la contraseña para tu cuenta<?= $email !== '' ? ' (' . e($email) . ')' : '' ?>.</p>
-        <p class="panel-texto">Debe tener 25 caracteres o más y al menos un carácter especial (no letra ni número; el espacio no cuenta).</p>
+        <p class="panel-texto">Crea tu cuenta<?= $email !== '' ? ' (' . e($email) . ')' : '' ?>.</p>
+        <p class="panel-texto">Elige tu nombre y una contraseña. La contraseña debe tener 25 caracteres o más y al menos un carácter especial (no letra ni número; el espacio no cuenta).</p>
 
         <form method="post" action="/invitacion" class="login-formulario" novalidate>
           <?= csrf_campo() ?>
           <input type="hidden" name="token" value="<?= e($token) ?>">
+          <div class="campo">
+            <label class="campo__etiqueta" for="nombre">Nombre</label>
+            <input class="campo-texto" id="nombre" name="nombre" type="text" autocomplete="name" required value="<?= e($nombre) ?>">
+          </div>
           <div class="campo">
             <label class="campo__etiqueta" for="password">Contraseña</label>
             <input class="campo-texto" id="password" name="password" type="password" autocomplete="new-password" required>

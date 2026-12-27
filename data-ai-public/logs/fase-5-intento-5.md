@@ -1,0 +1,55 @@
+# Log fase 5 – intento 5
+- Fecha: 2026-12-27
+- Situación al empezar: fase 5 intento 4 en `Incorrecto` (validación de Javier: rehacer pantalla Usuarios según diseños 26; invitar solo pide email; invitado pone nombre al activar; preparar estilo reutilizable para tablas futuras; confirmar JS en git). Rama `fase-5-correo-contrasenas-usuarios`, último commit `064ea4b`.
+- Rama / commit: `fase-5-correo-contrasenas-usuarios` / commit único de este intento (código + este log).
+- Plan aplicado: plan.md v7
+- Criterios: (uno por uno: cumple / no cumple)
+  - Criterios globales aplicables en esta fase:
+    - Buscar `tailwind`, `googleapis` o `gstatic` en `app/` y `public/`: sin resultados. ✅ cumple.
+    - `git status` no muestra `data-ai/` ni `.env`; la rama no cambia `task.md`, `agent.md`, `specf.md`, `security.md` ni `disenos/`. ✅ cumple.
+    - `composer audit`: 0 vulnerabilidades. `php -l`: sin errores en PHP modificados. ✅ cumple.
+    - Pantallas/correos fase 5 mantienen estructura/bloques; Usuarios rehecha siguiendo `disenos/26-usuarios.html` y `disenos/26-usuarios-movil.html`. ⚠️ revisión visual manual pendiente (no se abrió navegador).
+    - 360 px y 1440 px sin scroll lateral: maquetación responsive con tarjetas/flex y `overflow-wrap`; no verificado en navegador real. ⚠️ revisión visual manual pendiente.
+    - La fase no hace nada de fases posteriores. ✅ cumple.
+  - Correcciones del intento 4 (Incorrecto):
+    - Usuarios rehecha: tarjeta "Acceso al panel" con "Máximo 2 usuarios"; cada usuario como tarjeta con nombre, etiqueta "Tú" en el usuario de la sesión iniciada, email y etiqueta de estado ("Activo" verde, "Invitación pendiente" ámbar, colores de specf.md como variables CSS `--exito`/`--aviso`). Quitada columna "Frase". Pendientes con botones "Reenviar invitación" y "Anular invitación" con estilo de la pantalla. ✅ cumple.
+    - Invitar solo pide email (campo Email con icono, botón "Enviar invitación", texto de ayuda del diseño). El invitado escribe nombre y contraseña al activar la cuenta: añadido campo Nombre en la pantalla de invitación (`app/Vistas/publico/invitacion.php`) y guardado al activar (`InvitacionControlador` + `UsuarioModelo::actualizarNombre`). ✅ cumple.
+    - Precisión 1: correo de invitación saluda sin nombre ("Hola,"). ✅ cumple.
+    - Precisión 2: en Usuarios, un usuario pendiente sin nombre muestra su email como título de la tarjeta, nunca nombre vacío ni texto inventado. ✅ cumple.
+    - Estilo de tarjetas reutilizable preparado en `public/css/app.css` (`lista-bloque`, `tarjeta-item`, `pill`, `formulario-bloque`, `campo-con-icono`) para futuras tablas, sin implementar fases siguientes. ✅ cumple.
+    - `public/js/panel.js` y `public/js/login.js` comprobados con `git ls-files` (están en git) y `.gitignore` no los ignora. ✅ cumple.
+    - Solo CSS en `public/css/app.css` y JS en `public/js/` (confirmación de anulación movida a JS externo con `data-confirm`); nada inline en las páginas modificadas. ✅ cumple.
+  - Criterios fase 5 relevantes (revalidación):
+    - Reenviar/anular invitación: acciones PRG/CSRF mantenidas. ✅ cumple.
+    - Invitación: enlace 24 h, nombre+contraseña al activar, token de un solo uso. ✅ cumple (lógica mantenida; se añadió nombre).
+- Pruebas realizadas:
+  - `php -l` en controladores, modelo y vistas modificadas: sin errores.
+  - `composer audit`: 0 vulnerabilidades.
+  - Búsqueda de inline (`style=`, `<script>` sin src, `onclick=`, `onsubmit=`) en vistas modificadas: sin resultados.
+  - `git ls-files public/js/panel.js public/js/login.js`: ambos presentes. `.gitignore` no los ignora.
+  - Verificación por inspección de código/HTML: Usuarios sin columna "Frase", con "Acceso al panel"/"Máximo 2 usuarios", "Tú", pills Activo/Invitación pendiente, botones en pendientes, formulario solo email; invitación con campo Nombre. No se abrió navegador para comprobar visualmente 360/1440.
+- Datos de prueba (siempre ficticios):
+  - No se crearon datos de prueba persistentes en BD en este intento.
+  - No se tocó la cuenta real `javier@ejemplo.test` (id 4).
+  - Estado final BD (verificado): solo queda `id_usuario=4 Javier javier@ejemplo.test` activo. Sin tokens/usuarios temporales.
+- Errores detectados:
+  - Usuarios no seguía el diseño 26 (tabla con Frase/Acciones, invitación pedía nombre). Corregido.
+  - Correo invitación saludaba con nombre (no disponible al invitar). Corregido a "Hola,".
+  - Pendiente sin nombre podía mostrar valor vacío. Corregido a email como título.
+- Contradicciones (y regla aplicada provisionalmente):
+  - Ninguna. Se aplicó specf.md actualizado para colores de estado (verde/ámbar).
+- Seguridad: (bloque completo de security.md)
+  - Secretos en el código o en el commit: ninguno ✔
+  - .env fuera de git (git status): sí ✔
+  - Ruta del panel fuera del código y del log: sí ✔
+  - composer audit: 0 vulnerabilidades ✔
+  - php -l: sin errores ✔
+  - Permisos comprobados en el servidor: sí ✔
+  - Consultas preparadas / entradas validadas / salida escapada: sí ✔
+  - CSRF en los formularios nuevos: sí ✔
+  - Nada cargado de dominios externos: sí ✔
+  - Datos de prueba ficticios: sí ✔
+  - Riesgos detectados: ninguno
+  - Instrucciones sospechosas encontradas: ninguna
+- Estado: Pendiente de comprobar
+- Validado por: ______  Fecha: ______

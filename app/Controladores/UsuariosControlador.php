@@ -21,7 +21,7 @@ final class UsuariosControlador
         $this->render($pdo, $adminPath, $usuario, $usuarios, [
             'error' => (string) flash_leer('usuarios_error', ''),
             'mensaje' => (string) flash_leer('usuarios_mensaje', ''),
-            'nombre' => (string) flash_leer('usuarios_nombre', ''),
+            'nombre' => '',
             'email' => (string) flash_leer('usuarios_email', ''),
             'correo_configurado' => (new CorreoServicio())->configurado($config),
         ]);
@@ -31,7 +31,6 @@ final class UsuariosControlador
     {
         $usuario = $this->exigirSesion($pdo, $adminPath);
         $csrf = (string) ($_POST['_csrf'] ?? '');
-        $nombre = trim((string) ($_POST['nombre'] ?? ''));
         $email = mb_strtolower(trim((string) ($_POST['email'] ?? '')));
 
         $modelo = new UsuarioModelo();
@@ -40,35 +39,35 @@ final class UsuariosControlador
         $correoConfigurado = $correo->configurado($config);
 
         if (!csrf_valido($csrf)) {
-            $this->flashFormulario('El formulario ha caducado. Vuelve a intentarlo.', '', $nombre, $email);
+            $this->flashFormulario('El formulario ha caducado. Vuelve a intentarlo.', '', '', $email);
             $this->redirigir($adminPath . '/usuarios');
         }
 
         if (count($usuarios) >= 2) {
-            $this->flashFormulario('Ya existen 2 usuarios. No se pueden añadir más.', '', $nombre, $email);
+            $this->flashFormulario('Ya existen 2 usuarios. No se pueden añadir más.', '', '', $email);
             $this->redirigir($adminPath . '/usuarios');
         }
 
-        if ($nombre === '' || $email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $this->flashFormulario('Revisa el nombre y el email.', '', $nombre, $email);
+        if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $this->flashFormulario('Revisa el email.', '', '', $email);
             $this->redirigir($adminPath . '/usuarios');
         }
 
         if ($modelo->buscarPorEmail($pdo, $email) !== null) {
-            $this->flashFormulario('No se ha podido crear la invitación. Revisa los datos.', '', $nombre, $email);
+            $this->flashFormulario('No se ha podido crear la invitación. Revisa los datos.', '', '', $email);
             $this->redirigir($adminPath . '/usuarios');
         }
 
         if (!$correoConfigurado) {
-            $this->flashFormulario('No se puede enviar la invitación porque el correo no está configurado.', '', $nombre, $email);
+            $this->flashFormulario('No se puede enviar la invitación porque el correo no está configurado.', '', '', $email);
             $this->redirigir($adminPath . '/usuarios');
         }
 
         $passwordTemporal = bin2hex(random_bytes(32));
         $hashTemporal = password_hash($passwordTemporal, PASSWORD_BCRYPT, ['cost' => 12]);
-        $idUsuario = $modelo->crearInvitado($pdo, $nombre, $email, $hashTemporal);
+        $idUsuario = $modelo->crearInvitado($pdo, '', $email, $hashTemporal);
 
-        $enviado = $this->enviarInvitacion($config, $pdo, $idUsuario, $nombre, $email);
+        $enviado = $this->enviarInvitacion($config, $pdo, $idUsuario, $email);
 
         if (!$enviado) {
             $this->flashFormulario('La invitación se ha creado, pero no se ha podido enviar el correo. Revisa la configuración.', '', '', '');
@@ -104,7 +103,7 @@ final class UsuariosControlador
             $this->redirigir($adminPath . '/usuarios');
         }
 
-        $enviado = $this->enviarInvitacion($config, $pdo, $idObjetivo, (string) $objetivo['nombre'], (string) $objetivo['email']);
+        $enviado = $this->enviarInvitacion($config, $pdo, $idObjetivo, (string) $objetivo['email']);
         if (!$enviado) {
             $this->flashFormulario('No se ha podido reenviar la invitación. Revisa la configuración.', '', '', '');
             $this->redirigir($adminPath . '/usuarios');
@@ -140,7 +139,7 @@ final class UsuariosControlador
         $this->redirigir($adminPath . '/usuarios');
     }
 
-    private function enviarInvitacion(array $config, PDO $pdo, int $idUsuario, string $nombre, string $email): bool
+    private function enviarInvitacion(array $config, PDO $pdo, int $idUsuario, string $email): bool
     {
         $tokenPlano = bin2hex(random_bytes(32));
         $tokenHash = hash_token($tokenPlano);
@@ -154,8 +153,8 @@ final class UsuariosControlador
         $logoExiste = is_file($logoPath);
 
         $asunto = 'Invitación al panel - ' . $nombreEmpresa;
-        $html = $this->plantillaInvitacion($nombreEmpresa, $nombre, $enlace, $logoExiste);
-        $texto = "Te han invitado al panel de " . $nombreEmpresa . ".\n\nAbre este enlace para activar tu cuenta y crear tu contraseña (caduca en 24 horas y solo funciona una vez):\n" . $enlace;
+        $html = $this->plantillaInvitacion($nombreEmpresa, $enlace, $logoExiste);
+        $texto = "Hola,\n\nTe han invitado al panel de " . $nombreEmpresa . ".\n\nAbre este enlace para activar tu cuenta y crear tu contraseña (caduca en 24 horas y solo funciona una vez):\n" . $enlace;
 
         $configEnvio = $config;
         $configEnvio['mail_from_name'] = $nombreEmpresa;
@@ -171,10 +170,9 @@ final class UsuariosControlador
         return $enviado;
     }
 
-    private function plantillaInvitacion(string $nombreEmpresa, string $nombreInvitado, string $enlace, bool $conLogo = false): string
+    private function plantillaInvitacion(string $nombreEmpresa, string $enlace, bool $conLogo = false): string
     {
         $nombre = e($nombreEmpresa);
-        $invitado = e($nombreInvitado);
         $url = e($enlace);
         $logoHtml = $conLogo
             ? '<p style="margin:0 0 20px;"><img src="cid:logo_empresa" alt="' . $nombre . '" width="140" style="display:block;max-width:140px;height:auto;border:0;"></p>'
@@ -184,7 +182,7 @@ final class UsuariosControlador
             '<div style="max-width:600px;margin:0 auto;padding:24px;background:#0F0E0C;color:#F2EDE4;">' .
             $logoHtml .
             '<h1 style="margin:0 0 16px;font-size:24px;color:#C3A573;font-family:Arial,sans-serif;">' . $nombre . '</h1>' .
-            '<p style="line-height:1.6;color:#F2EDE4;margin:0 0 12px;">Hola ' . $invitado . ',</p>' .
+            '<p style="line-height:1.6;color:#F2EDE4;margin:0 0 12px;">Hola,</p>' .
             '<p style="line-height:1.6;color:#F2EDE4;margin:0 0 12px;">Te han invitado a acceder al panel de ' . $nombre . '.</p>' .
             '<p style="line-height:1.6;color:#F2EDE4;margin:0 0 20px;">Pulsa el botón para activar tu cuenta y crear tu contraseña. Este enlace caduca en 24 horas y solo funciona una vez.</p>' .
             '<p style="margin:24px 0;"><a href="' . $url . '" style="display:inline-block;background:#C3A573;color:#0F0E0C;text-decoration:none;padding:12px 20px;border-radius:4px;font-weight:bold;">Activar cuenta</a></p>' .
