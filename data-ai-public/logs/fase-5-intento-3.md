@@ -27,7 +27,7 @@
   - `composer audit`: 0 vulnerabilidades.
   - Búsqueda `tailwind|googleapis|gstatic` en `app/` y `public/`: sin resultados.
   - Búsqueda de inline en vistas: solo `script src` externos en `panel_pie.php` y `login.php`.
-  - Prueba HTTP real (servidor local Laragon, `http://app-booking-sister.test`): login con usuario `copia-fase5@ejemplo.test`, inicio de frase, carga de `/privado-dashboard/mi-cuenta/frase`. Verificado: 0 scripts inline, 0 atributos `style`, 0 handlers inline, `/js/panel.js` referenciado, textarea con frase en 1 línea de 25 palabras, confirmación con 3 posiciones. La consola no muestra errores de CSP.
+  - Prueba HTTP real (servidor local Laragon, `http://app-booking-sister.test`): login con usuario `copia-fase5@ejemplo.test`, inicio de frase, carga de `[ruta-panel]`. Verificado: 0 scripts inline, 0 atributos `style`, 0 handlers inline, `/js/panel.js` referenciado, textarea con frase en 1 línea de 25 palabras, confirmación con 3 posiciones. La consola no muestra errores de CSP.
 - Datos de prueba (siempre ficticios):
   - Se creó temporalmente `copia-fase5@ejemplo.test` (usuario activo de prueba) para la prueba HTTP de la pantalla de frase; se eliminó al terminar.
   - No se tocó la cuenta real `javier@ejemplo.test` (id 4).
