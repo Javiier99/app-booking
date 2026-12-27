@@ -66,6 +66,7 @@
   - Cada usuario tiene una frase de 25 palabras que elige la app al azar (`random_int`) de una lista propia de palabras en español guardada en el proyecto (sin tildes ni ñ, al menos 2048 palabras distintas). Nunca la escribe el usuario.
   - Se crea la primera vez en Mi cuenta. Para crearla, o para generar una nueva que sustituye a la anterior, se pide la contraseña actual.
   - Las palabras se muestran una sola vez, con el aviso de apuntarlas en papel y no guardarlas en el móvil ni en el ordenador. Para terminar, el usuario escribe 3 de ellas que la app le pide por su posición. Nunca se vuelven a mostrar ni se envían por correo.
+  - Junto a las palabras hay un botón "Copiar frase" que copia las 25 palabras en una sola línea, en orden, separadas por un espacio, sin números ni saltos de línea. La copia la hace el navegador: la frase no se envía a ningún sitio. Junto al botón se avisa de que el historial del portapapeles (en Windows, Win + V) puede guardar lo copiado y de que conviene borrarlo después de usarlo.
   - Solo se guarda su hash: la frase se normaliza (minúsculas, un solo espacio entre palabras, sin espacios al principio ni al final), se resume con SHA-256 y a ese resumen se le aplica `password_hash` (bcrypt, coste 12). El resumen previo es obligatorio porque bcrypt solo usa los primeros 72 bytes y, sin él, no contarían las 25 palabras. La frase nunca aparece en logs, mensajes de error, correos, cookies ni en la URL.
   - Para cambiar la propia contraseña en Mi cuenta se pide la frase completa, no la contraseña actual. Sin frase creada, no se puede cambiar la contraseña desde Mi cuenta.
   - 5 frases incorrectas bloquean el cambio de contraseña de ese usuario durante 15 minutos.
@@ -147,3 +148,4 @@
 - 2026-12-25 – Casilla "Mantener la sesión iniciada 14 días" en el login (Javier)
 - 2026-12-26 – Confirmada la caducidad de 30 minutos del enlace de recuperación (Javier)
 - 2026-12-26 – Frase de recuperación de 25 palabras para cambiar la contraseña en Mi cuenta (Javier)
+- 2026-12-27 – Botón "Copiar frase" con aviso del historial del portapapeles (Javier)
