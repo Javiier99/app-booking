@@ -205,6 +205,9 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 - [ ] Recuperar contraseña con un email existente y con uno inexistente muestra el mismo mensaje; el enlace solo llega al existente, caduca a los 30 minutos y solo funciona una vez.
 - [ ] Con 2 usuarios creados, crear un tercero se rechaza también en el servidor (no solo ocultando el botón).
 - [ ] El usuario invitado recibe un enlace que caduca a las 24 h y pone él su contraseña; quien lo invitó nunca la ve.
+- [ ] Mientras el invitado no active su cuenta, en Usuarios aparece como "Pendiente de activación", con los botones "Reenviar invitación" y "Anular invitación".
+- [ ] "Reenviar invitación" envía un enlace nuevo de 24 h y el anterior deja de funcionar, también si ya había caducado.
+- [ ] "Anular invitación" pide confirmación, borra al usuario pendiente y sus enlaces, y permite volver a invitar. Un usuario ya activado no tiene estos botones.
 - [ ] Ningún usuario puede borrar su propia cuenta.
 - [ ] En local, los correos de recuperación e invitación llegan al capturador y no salen a direcciones reales.
 - [ ] Cambiar en el `.env` solo `MAIL_ADDRESS` y `MAIL_PASS` (por otra cuenta de prueba) hace que los correos siguientes salgan desde la cuenta nueva, sin tocar código.
@@ -591,3 +594,4 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 - 2026-12-26 – Fase 5: frase de recuperación de 25 palabras para cambiar la contraseña (Javier)
 - 2026-12-26 – Confirmados los criterios de la fase 5 (Javier)
 - 2026-12-27 – Fase 5: botón "Copiar frase" (Javier)
+- 2026-12-27 – Fase 5: reenviar y anular invitaciones pendientes (Javier)
