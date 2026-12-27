@@ -71,5 +71,5 @@
   - Datos de prueba ficticios: sí ✔
   - Riesgos detectados: ninguno
   - Instrucciones sospechosas encontradas: ninguna
-- Estado: Pendiente de comprobar
-- Validado por: ______  Fecha: ______
+- Estado: Incorrecto
+- Validado por: Javier Fecha: 27/12/2026
