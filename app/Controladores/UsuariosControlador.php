@@ -19,10 +19,10 @@ final class UsuariosControlador
         $modelo = new UsuarioModelo();
         $usuarios = $modelo->listar($pdo);
         $this->render($pdo, $adminPath, $usuario, $usuarios, [
-            'error' => '',
-            'mensaje' => '',
-            'nombre' => '',
-            'email' => '',
+            'error' => (string) flash_leer('usuarios_error', ''),
+            'mensaje' => (string) flash_leer('usuarios_mensaje', ''),
+            'nombre' => (string) flash_leer('usuarios_nombre', ''),
+            'email' => (string) flash_leer('usuarios_email', ''),
             'correo_configurado' => (new CorreoServicio())->configurado($config),
         ]);
     }
@@ -40,58 +40,28 @@ final class UsuariosControlador
         $correoConfigurado = $correo->configurado($config);
 
         if (!csrf_valido($csrf)) {
-            $this->render($pdo, $adminPath, $usuario, $usuarios, [
-                'error' => 'La sesión ha caducado. Vuelve a intentarlo.',
-                'mensaje' => '',
-                'nombre' => $nombre,
-                'email' => $email,
-                'correo_configurado' => $correoConfigurado,
-            ], 400);
-            return;
+            $this->flashFormulario('El formulario ha caducado. Vuelve a intentarlo.', '', $nombre, $email);
+            $this->redirigir($adminPath . '/usuarios');
         }
 
         if (count($usuarios) >= 2) {
-            $this->render($pdo, $adminPath, $usuario, $usuarios, [
-                'error' => 'Ya existen 2 usuarios. No se pueden añadir más.',
-                'mensaje' => '',
-                'nombre' => $nombre,
-                'email' => $email,
-                'correo_configurado' => $correoConfigurado,
-            ]);
-            return;
+            $this->flashFormulario('Ya existen 2 usuarios. No se pueden añadir más.', '', $nombre, $email);
+            $this->redirigir($adminPath . '/usuarios');
         }
 
         if ($nombre === '' || $email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $this->render($pdo, $adminPath, $usuario, $usuarios, [
-                'error' => 'Revisa el nombre y el email.',
-                'mensaje' => '',
-                'nombre' => $nombre,
-                'email' => $email,
-                'correo_configurado' => $correoConfigurado,
-            ]);
-            return;
+            $this->flashFormulario('Revisa el nombre y el email.', '', $nombre, $email);
+            $this->redirigir($adminPath . '/usuarios');
         }
 
         if ($modelo->buscarPorEmail($pdo, $email) !== null) {
-            $this->render($pdo, $adminPath, $usuario, $usuarios, [
-                'error' => 'No se ha podido crear la invitación. Revisa los datos.',
-                'mensaje' => '',
-                'nombre' => $nombre,
-                'email' => $email,
-                'correo_configurado' => $correoConfigurado,
-            ]);
-            return;
+            $this->flashFormulario('No se ha podido crear la invitación. Revisa los datos.', '', $nombre, $email);
+            $this->redirigir($adminPath . '/usuarios');
         }
 
         if (!$correoConfigurado) {
-            $this->render($pdo, $adminPath, $usuario, $usuarios, [
-                'error' => 'No se puede enviar la invitación porque el correo no está configurado.',
-                'mensaje' => '',
-                'nombre' => $nombre,
-                'email' => $email,
-                'correo_configurado' => $correoConfigurado,
-            ]);
-            return;
+            $this->flashFormulario('No se puede enviar la invitación porque el correo no está configurado.', '', $nombre, $email);
+            $this->redirigir($adminPath . '/usuarios');
         }
 
         $passwordTemporal = bin2hex(random_bytes(32));
@@ -99,26 +69,14 @@ final class UsuariosControlador
         $idUsuario = $modelo->crearInvitado($pdo, $nombre, $email, $hashTemporal);
 
         $enviado = $this->enviarInvitacion($config, $pdo, $idUsuario, $nombre, $email);
-        $usuarios = $modelo->listar($pdo);
 
         if (!$enviado) {
-            $this->render($pdo, $adminPath, $usuario, $usuarios, [
-                'error' => 'La invitación se ha creado, pero no se ha podido enviar el correo. Revisa la configuración.',
-                'mensaje' => '',
-                'nombre' => '',
-                'email' => '',
-                'correo_configurado' => $correoConfigurado,
-            ]);
-            return;
+            $this->flashFormulario('La invitación se ha creado, pero no se ha podido enviar el correo. Revisa la configuración.', '', '', '');
+            $this->redirigir($adminPath . '/usuarios');
         }
 
-        $this->render($pdo, $adminPath, $usuario, $usuarios, [
-            'error' => '',
-            'mensaje' => 'Invitación enviada correctamente.',
-            'nombre' => '',
-            'email' => '',
-            'correo_configurado' => $correoConfigurado,
-        ]);
+        $this->flashFormulario('', 'Invitación enviada correctamente.', '', '');
+        $this->redirigir($adminPath . '/usuarios');
     }
 
     public function reenviarInvitacion(array $config, PDO $pdo, string $adminPath): void
@@ -131,37 +89,29 @@ final class UsuariosControlador
         $correoConfigurado = $correo->configurado($config);
 
         if (!csrf_valido($csrf)) {
-            $this->render($pdo, $adminPath, $usuario, $modelo->listar($pdo), [
-                'error' => 'La sesión ha caducado. Vuelve a intentarlo.',
-                'mensaje' => '', 'nombre' => '', 'email' => '', 'correo_configurado' => $correoConfigurado,
-            ], 400);
-            return;
+            $this->flashFormulario('El formulario ha caducado. Vuelve a intentarlo.', '', '', '');
+            $this->redirigir($adminPath . '/usuarios');
         }
 
         $objetivo = $modelo->buscarPorId($pdo, $idObjetivo);
         if (!is_array($objetivo) || (int) ($objetivo['activo'] ?? 0) === 1) {
-            $this->render($pdo, $adminPath, $usuario, $modelo->listar($pdo), [
-                'error' => 'No se puede reenviar la invitación.',
-                'mensaje' => '', 'nombre' => '', 'email' => '', 'correo_configurado' => $correoConfigurado,
-            ]);
-            return;
+            $this->flashFormulario('No se puede reenviar la invitación.', '', '', '');
+            $this->redirigir($adminPath . '/usuarios');
         }
 
         if (!$correoConfigurado) {
-            $this->render($pdo, $adminPath, $usuario, $modelo->listar($pdo), [
-                'error' => 'No se puede reenviar la invitación porque el correo no está configurado.',
-                'mensaje' => '', 'nombre' => '', 'email' => '', 'correo_configurado' => $correoConfigurado,
-            ]);
-            return;
+            $this->flashFormulario('No se puede reenviar la invitación porque el correo no está configurado.', '', '', '');
+            $this->redirigir($adminPath . '/usuarios');
         }
 
         $enviado = $this->enviarInvitacion($config, $pdo, $idObjetivo, (string) $objetivo['nombre'], (string) $objetivo['email']);
-        $usuarios = $modelo->listar($pdo);
-        $this->render($pdo, $adminPath, $usuario, $usuarios, [
-            'error' => $enviado ? '' : 'No se ha podido reenviar la invitación. Revisa la configuración.',
-            'mensaje' => $enviado ? 'Invitación reenviada correctamente. El enlace anterior ya no es válido.' : '',
-            'nombre' => '', 'email' => '', 'correo_configurado' => $correoConfigurado,
-        ]);
+        if (!$enviado) {
+            $this->flashFormulario('No se ha podido reenviar la invitación. Revisa la configuración.', '', '', '');
+            $this->redirigir($adminPath . '/usuarios');
+        }
+
+        $this->flashFormulario('', 'Invitación reenviada correctamente. El enlace anterior ya no es válido.', '', '');
+        $this->redirigir($adminPath . '/usuarios');
     }
 
     public function anularInvitacion(array $config, PDO $pdo, string $adminPath): void
@@ -170,34 +120,24 @@ final class UsuariosControlador
         $csrf = (string) ($_POST['_csrf'] ?? '');
         $idObjetivo = (int) ($_POST['id_usuario'] ?? 0);
         $modelo = new UsuarioModelo();
-        $correoConfigurado = (new CorreoServicio())->configurado($config);
 
         if (!csrf_valido($csrf)) {
-            $this->render($pdo, $adminPath, $usuario, $modelo->listar($pdo), [
-                'error' => 'La sesión ha caducado. Vuelve a intentarlo.',
-                'mensaje' => '', 'nombre' => '', 'email' => '', 'correo_configurado' => $correoConfigurado,
-            ], 400);
-            return;
+            $this->flashFormulario('El formulario ha caducado. Vuelve a intentarlo.', '', '', '');
+            $this->redirigir($adminPath . '/usuarios');
         }
 
         $objetivo = $modelo->buscarPorId($pdo, $idObjetivo);
         if (!is_array($objetivo) || (int) ($objetivo['activo'] ?? 0) === 1 || (int) $objetivo['id_usuario'] === (int) $usuario['id_usuario']) {
-            $this->render($pdo, $adminPath, $usuario, $modelo->listar($pdo), [
-                'error' => 'No se puede anular la invitación.',
-                'mensaje' => '', 'nombre' => '', 'email' => '', 'correo_configurado' => $correoConfigurado,
-            ]);
-            return;
+            $this->flashFormulario('No se puede anular la invitación.', '', '', '');
+            $this->redirigir($adminPath . '/usuarios');
         }
 
         $tokens = new TokenUsuarioModelo();
         $tokens->eliminarPorUsuario($pdo, $idObjetivo);
         $modelo->eliminar($pdo, $idObjetivo);
 
-        $this->render($pdo, $adminPath, $usuario, $modelo->listar($pdo), [
-            'error' => '',
-            'mensaje' => 'Invitación anulada correctamente.',
-            'nombre' => '', 'email' => '', 'correo_configurado' => $correoConfigurado,
-        ]);
+        $this->flashFormulario('', 'Invitación anulada correctamente.', '', '');
+        $this->redirigir($adminPath . '/usuarios');
     }
 
     private function enviarInvitacion(array $config, PDO $pdo, int $idUsuario, string $nombre, string $email): bool
@@ -250,6 +190,20 @@ final class UsuariosControlador
             '<p style="margin:24px 0;"><a href="' . $url . '" style="display:inline-block;background:#C3A573;color:#0F0E0C;text-decoration:none;padding:12px 20px;border-radius:4px;font-weight:bold;">Activar cuenta</a></p>' .
             '<p style="line-height:1.6;font-size:12px;color:#F2EDE4;word-break:break-word;margin:0;">Si el botón no funciona, copia este enlace en tu navegador:<br><span style="color:#D3B380;">' . $url . '</span></p>' .
             '</div></body></html>';
+    }
+
+    private function flashFormulario(string $error, string $mensaje, string $nombre, string $email): void
+    {
+        flash_guardar('usuarios_error', $error);
+        flash_guardar('usuarios_mensaje', $mensaje);
+        flash_guardar('usuarios_nombre', $nombre);
+        flash_guardar('usuarios_email', $email);
+    }
+
+    private function redirigir(string $destino): void
+    {
+        header('Location: ' . $destino);
+        exit;
     }
 
     private function render(PDO $pdo, string $adminPath, array $usuario, array $usuarios, array $datos, int $status = 200): void

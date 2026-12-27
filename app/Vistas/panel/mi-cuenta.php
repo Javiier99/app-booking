@@ -80,7 +80,10 @@ $tieneFrase = trim((string) ($usuario['frase_hash'] ?? '')) !== '';
             <?= csrf_campo() ?>
             <div class="campo">
               <label class="campo__etiqueta" for="frase_recuperacion">Frase de recuperación</label>
-              <textarea class="campo-texto" id="frase_recuperacion" name="frase_recuperacion" rows="4" required autocomplete="off" spellcheck="false"></textarea>
+              <div class="campo-frase">
+                <textarea class="campo-texto campo-frase__input campo-texto--oculto" id="frase_recuperacion" name="frase_recuperacion" rows="4" required autocomplete="off" spellcheck="false"></textarea>
+                <button type="button" class="boton-ojo" id="toggle-frase" aria-pressed="false" aria-label="Mostrar frase de recuperación">Mostrar</button>
+              </div>
             </div>
             <div class="campo">
               <label class="campo__etiqueta" for="password_nueva">Nueva contraseña</label>

@@ -57,3 +57,20 @@ function hash_token(string $token): string
 {
     return hash('sha256', $token);
 }
+
+function flash_guardar(string $clave, mixed $valor): void
+{
+    iniciar_sesion_segura();
+    $_SESSION['_flash'][$clave] = $valor;
+}
+
+/**
+ * @return mixed
+ */
+function flash_leer(string $clave, mixed $porDefecto = null)
+{
+    iniciar_sesion_segura();
+    $valor = $_SESSION['_flash'][$clave] ?? $porDefecto;
+    unset($_SESSION['_flash'][$clave]);
+    return $valor;
+}

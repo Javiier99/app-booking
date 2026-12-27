@@ -37,7 +37,7 @@ final class InvitacionControlador
                 'token' => $token,
                 'token_valido' => is_array($registro),
                 'email' => is_array($registro) ? (string) $registro['email'] : '',
-                'error' => 'La sesión ha caducado. Vuelve a intentarlo.',
+                'error' => 'El formulario ha caducado. Vuelve a intentarlo.',
                 'exito' => false,
             ], 400);
             return;
@@ -125,3 +125,4 @@ final class InvitacionControlador
         }
     }
 }
+

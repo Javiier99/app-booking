@@ -50,7 +50,7 @@ $fraseLinea = implode(' ', array_map(static fn($p) => (string) $p, $palabras));
           <?php foreach ($posiciones as $pos): ?>
             <div class="campo">
               <label class="campo__etiqueta" for="palabra_<?= e((string) $pos) ?>">Palabra número <?= e((string) $pos) ?></label>
-              <input class="campo__input" type="text" id="palabra_<?= e((string) $pos) ?>" name="palabra_<?= e((string) $pos) ?>" required autocomplete="off" spellcheck="false">
+              <input class="campo-texto" type="text" id="palabra_<?= e((string) $pos) ?>" name="palabra_<?= e((string) $pos) ?>" required autocomplete="off" spellcheck="false">
             </div>
           <?php endforeach; ?>
           <button type="submit" class="boton boton--primario">Guardar frase de recuperación</button>

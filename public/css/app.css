@@ -984,3 +984,7 @@ table {
 .frase-acciones { margin-top: 1rem; display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
 .frase-aviso { margin-top: 0.75rem; font-size: 0.95rem; }
 .frase-copiar-fuente { position: absolute; left: -9999px; }
+
+.campo-frase { display: flex; flex-direction: column; gap: 0.5rem; align-items: flex-start; }
+.campo-frase__input { width: 100%; }
+.campo-texto--oculto { -webkit-text-security: disc; }

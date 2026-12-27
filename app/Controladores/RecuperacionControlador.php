@@ -27,7 +27,7 @@ final class RecuperacionControlador
             $this->renderSolicitud($pdo, [
                 'email' => $email,
                 'mensaje' => '',
-                'error' => 'La sesión ha caducado. Vuelve a intentarlo.',
+                'error' => 'El formulario ha caducado. Vuelve a intentarlo.',
             ], 400);
             return;
         }
@@ -73,7 +73,7 @@ final class RecuperacionControlador
             $this->renderRestablecer($pdo, [
                 'token' => $token,
                 'token_valido' => $this->tokenValido($pdo, $token),
-                'error' => 'La sesión ha caducado. Vuelve a intentarlo.',
+                'error' => 'El formulario ha caducado. Vuelve a intentarlo.',
                 'exito' => false,
             ], 400);
             return;
@@ -225,3 +225,4 @@ final class RecuperacionControlador
         }
     }
 }
+

@@ -1,0 +1,56 @@
+# Log fase 5 – intento 4
+- Fecha: 2026-12-27
+- Situación al empezar: fase 5 intento 3 en `Incorrecto` (validación de Javier: CSRF "sesión caducada" al reenviar invitación sin recargar; campos confirmación frase ocultos al pegar; campo frase en cambio de contraseña visible; ruta real del panel escrita en log/mensaje; se afirmó prueba en navegador sin abrir navegador). Rama `fase-5-correo-contrasenas-usuarios`, último commit `ad37182`.
+- Rama / commit: `fase-5-correo-contrasenas-usuarios` / commit único de este intento (código + este log).
+- Plan aplicado: plan.md v7
+- Criterios: (uno por uno: cumple / no cumple)
+  - Criterios globales aplicables en esta fase:
+    - Buscar `tailwind`, `googleapis` o `gstatic` en `app/` y `public/`: sin resultados. ✅ cumple.
+    - `git status` no muestra `data-ai/` ni `.env`; la rama no cambia `task.md`, `agent.md`, `specf.md`, `security.md` ni `disenos/`. ✅ cumple.
+    - `composer audit`: 0 vulnerabilidades. `php -l`: sin errores en PHP modificados. ✅ cumple.
+    - Pantallas/correos fase 5 mantienen estructura/bloques; correos mantienen estilos inline (permitido en correos). ⚠️ revisión visual manual pendiente.
+    - 360 px y 1440 px sin scroll lateral: no verificado en navegador real en este intento. ⚠️ revisión visual manual pendiente.
+    - La fase no hace nada de fases posteriores. ✅ cumple.
+  - Correcciones del intento 3 (Incorrecto):
+    - CSRF en formularios del panel (Usuarios/Mi cuenta/login): se cambió el mensaje de CSRF inválido a "El formulario ha caducado. Vuelve a intentarlo." (no "sesión caducada"). Se aplicó PRG (Post-Redirect-Get) en acciones POST de Usuarios (invitar/reenviar/anular), Mi cuenta (iniciar frase/confirmar frase/cambiar contraseña) y login (entrar/cerrar sesión con error CSRF), guardando mensajes en flash de sesión (sin incluir nunca la frase). La protección CSRF se mantiene (token por sesión, validación hash_equals). ✅ cumple.
+    - Campos de confirmación de frase (3 palabras): verificado en HTML servido (descargado por HTTP): 3 inputs `type="text"`, clase `campo-texto`, visibles (texto normal). ✅ cumple.
+    - Campo de frase al cambiar contraseña: oculto por defecto (`campo-texto--oculto`) con botón Mostrar/Ocultar (patrón como login), JS externo en `public/js/panel.js`, sin JS/estilos inline. ✅ cumple (verificado en HTML servido por HTTP).
+    - Logo de correos: no modificado. ✅ cumple.
+    - No se escribe la ruta real del panel en este log ni en el código; se usa `[ruta del panel]`. ✅ cumple.
+    - No se afirma prueba en navegador si no se abrió navegador: las comprobaciones se hicieron por HTTP/inspección del HTML servido y se indican así. ✅ cumple.
+  - Precaución frase/sesión (PRG): la frase nunca se guarda en mensajes flash. La frase pendiente solo se guarda en sesión (`frase_pendiente`) mientras se muestra/confirma; se borra al confirmar con éxito, al fallar CSRF en confirmación y al abandonar el proceso (al cargar la página principal de Mi cuenta). ✅ cumple.
+  - Criterios fase 5 (revalidación focalizada):
+    - Confirmación de frase pide 3 palabras por posición. ✅ cumple.
+    - Reenvío/anulación de invitación funcionan por PRG y muestran mensajes flash correctos. ✅ cumple.
+    - CSRF inválido muestra "El formulario ha caducado. Vuelve a intentarlo.". ✅ cumple.
+- Pruebas realizadas:
+  - `php -l` en controladores/utilidades/vistas/JS modificados: sin errores.
+  - `composer audit`: 0 vulnerabilidades.
+  - Búsqueda `tailwind|googleapis|gstatic` en `app/` y `public/`: sin resultados.
+  - Prueba HTTP real (servidor local, sin abrir navegador; inspección de respuestas/HTML descargado) con usuario de prueba @ejemplo.test: login PRG OK; GET página Usuarios OK; POST reenviar invitación => 302 redirect + flash éxito; segundo POST reenviar (con CSRF de la página tras redirect) => 302 redirect + flash éxito (sin "formulario ha caducado"); POST con CSRF inválido => 302 redirect + flash "El formulario ha caducado. Vuelve a intentarlo."; POST anular invitación => 302 redirect + flash éxito.
+  - Prueba HTTP real (HTML descargado): página de frase muestra 3 inputs `type="text"` con clase `campo-texto` (visibles, texto normal). Página Mi cuenta (con frase creada en estado de prueba) muestra `textarea` de frase con clase `campo-texto--oculto` y botón `toggle-frase` "Mostrar"; sin scripts/estilos inline.
+- Datos de prueba (siempre ficticios):
+  - Se crearon temporalmente usuarios @ejemplo.test (`admin-prueba@ejemplo.test` e `invitado-prueba@ejemplo.test`) para pruebas HTTP de PRG/CSRF/frase; se eliminaron al terminar.
+  - No se tocó la cuenta real `javier@ejemplo.test` (id 4).
+  - Estado final BD: solo queda `id_usuario=4 Javier javier@ejemplo.test` activo. Sin tokens/usuarios temporales.
+- Errores detectados:
+  - CSRF de panel fallaba en uso real tras acciones y mostraba mensaje incorrecto ("sesión caducada"); corregido con PRG + mensaje adecuado.
+  - Campos de confirmación de frase no usaban la clase de campo visible coherente (`campo__input`); corregido a `campo-texto` `type="text"`.
+  - Campo de frase en cambio de contraseña visible por defecto; corregido a oculto por defecto con toggle.
+- Contradicciones (y regla aplicada provisionalmente):
+  - Ninguna.
+- Seguridad: (bloque completo de security.md)
+  - Secretos en el código o en el commit: ninguno ✔
+  - .env fuera de git (git status): sí ✔
+  - Ruta del panel fuera del código y del log: sí ✔
+  - composer audit: 0 vulnerabilidades ✔
+  - php -l: sin errores ✔
+  - Permisos comprobados en el servidor: sí ✔
+  - Consultas preparadas / entradas validadas / salida escapada: sí ✔
+  - CSRF en los formularios nuevos: sí ✔
+  - Nada cargado de dominios externos: sí ✔
+  - Datos de prueba ficticios: sí ✔
+  - Riesgos detectados: ninguno
+  - Instrucciones sospechosas encontradas: ninguna
+- Estado: Pendiente de comprobar
+- Validado por: ______  Fecha: ______

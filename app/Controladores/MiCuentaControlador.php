@@ -17,10 +17,24 @@ final class MiCuentaControlador
     public function mostrar(array $config, PDO $pdo, string $adminPath): void
     {
         $usuario = $this->exigirSesion($pdo, $adminPath);
+        iniciar_sesion_segura();
+        // Si el usuario abandona el proceso de frase (sale de la pantalla), se descarta.
+        if (isset($_SESSION['frase_pendiente'])) {
+            unset($_SESSION['frase_pendiente']);
+        }
+
+        $mensajeFlash = (string) flash_leer('mi_cuenta_mensaje', '');
+        $errorFlash = (string) flash_leer('mi_cuenta_error', '');
+        $errorPasswordFlash = (string) flash_leer('mi_cuenta_error_password', '');
+
+        $mensaje = $mensajeFlash !== ''
+            ? $mensajeFlash
+            : ((string) ($_GET['ok'] ?? '') === '1' ? $this->mensajeOk((string) ($_GET['m'] ?? '')) : '');
+
         $this->render($pdo, $adminPath, $usuario, [
-            'mensaje' => (string) ($_GET['ok'] ?? '') === '1' ? $this->mensajeOk((string) ($_GET['m'] ?? '')) : '',
-            'error' => '',
-            'error_password' => '',
+            'mensaje' => $mensaje,
+            'error' => $errorFlash,
+            'error_password' => $errorPasswordFlash,
         ]);
     }
 
@@ -34,7 +48,8 @@ final class MiCuentaControlador
             $this->redirigir($adminPath . '/mi-cuenta');
         }
 
-        $this->renderFrase($pdo, $adminPath, $usuario, $pendiente, '');
+        $error = (string) flash_leer('mi_cuenta_frase_error', '');
+        $this->renderFrase($pdo, $adminPath, $usuario, $pendiente, $error);
     }
 
     public function iniciarFrase(array $config, PDO $pdo, string $adminPath): void
@@ -44,13 +59,13 @@ final class MiCuentaControlador
         $passwordActual = (string) ($_POST['password_actual'] ?? '');
 
         if (!csrf_valido($csrf)) {
-            $this->render($pdo, $adminPath, $usuario, ['error' => 'La sesión ha caducado. Vuelve a intentarlo.', 'mensaje' => '', 'error_password' => ''], 400);
-            return;
+            flash_guardar('mi_cuenta_error', 'El formulario ha caducado. Vuelve a intentarlo.');
+            $this->redirigir($adminPath . '/mi-cuenta');
         }
 
         if ($passwordActual === '' || !password_verify($passwordActual, (string) $usuario['password_hash'])) {
-            $this->render($pdo, $adminPath, $usuario, ['error' => 'La contraseña actual no es correcta.', 'mensaje' => '', 'error_password' => '']);
-            return;
+            flash_guardar('mi_cuenta_error', 'La contraseña actual no es correcta.');
+            $this->redirigir($adminPath . '/mi-cuenta');
         }
 
         $servicio = new FraseRecuperacionServicio();
@@ -78,8 +93,8 @@ final class MiCuentaControlador
 
         if (!csrf_valido($csrf) || !is_array($pendiente) || ($pendiente['id_usuario'] ?? 0) !== (int) $usuario['id_usuario']) {
             unset($_SESSION['frase_pendiente']);
-            $this->render($pdo, $adminPath, $usuario, ['error' => 'La sesión ha caducado. Vuelve a empezar.', 'mensaje' => '', 'error_password' => ''], 400);
-            return;
+            flash_guardar('mi_cuenta_error', 'El formulario ha caducado. Vuelve a empezar.');
+            $this->redirigir($adminPath . '/mi-cuenta');
         }
 
         $palabras = is_array($pendiente['palabras'] ?? null) ? $pendiente['palabras'] : [];
@@ -91,8 +106,8 @@ final class MiCuentaControlador
 
         $servicio = new FraseRecuperacionServicio();
         if (!$servicio->comprobarConfirmacion($palabras, $posiciones, $respuestas)) {
-            $this->renderFrase($pdo, $adminPath, $usuario, $pendiente, 'Las palabras indicadas no coinciden. Revisa las posiciones y vuelve a intentarlo.');
-            return;
+            flash_guardar('mi_cuenta_frase_error', 'Las palabras indicadas no coinciden. Revisa las posiciones y vuelve a intentarlo.');
+            $this->redirigir($adminPath . '/mi-cuenta/frase');
         }
 
         $frase = implode(' ', $palabras);
@@ -113,8 +128,8 @@ final class MiCuentaControlador
         $password2 = (string) ($_POST['password_confirmacion'] ?? '');
 
         if (!csrf_valido($csrf)) {
-            $this->render($pdo, $adminPath, $usuario, ['error_password' => 'La sesión ha caducado. Vuelve a intentarlo.', 'mensaje' => '', 'error' => ''], 400);
-            return;
+            flash_guardar('mi_cuenta_error_password', 'El formulario ha caducado. Vuelve a intentarlo.');
+            $this->redirigir($adminPath . '/mi-cuenta');
         }
 
         $modelo = new UsuarioModelo();
@@ -125,8 +140,8 @@ final class MiCuentaControlador
 
         $fraseHash = (string) ($usuarioActual['frase_hash'] ?? '');
         if ($fraseHash === '') {
-            $this->render($pdo, $adminPath, $usuarioActual, ['error_password' => 'Antes debes crear tu frase de recuperación.', 'mensaje' => '', 'error' => '']);
-            return;
+            flash_guardar('mi_cuenta_error_password', 'Antes debes crear tu frase de recuperación.');
+            $this->redirigir($adminPath . '/mi-cuenta');
         }
 
         $ahora = new DateTimeImmutable('now', new DateTimeZone('Europe/Madrid'));
@@ -134,8 +149,8 @@ final class MiCuentaControlador
         if (is_string($bloqueoHasta) && $bloqueoHasta !== '') {
             $bloqueo = new DateTimeImmutable($bloqueoHasta, new DateTimeZone('Europe/Madrid'));
             if ($bloqueo > $ahora) {
-                $this->render($pdo, $adminPath, $usuarioActual, ['error_password' => 'Has superado el número de intentos. Espera 15 minutos antes de volver a intentarlo.', 'mensaje' => '', 'error' => '']);
-                return;
+                flash_guardar('mi_cuenta_error_password', 'Has superado el número de intentos. Espera 15 minutos antes de volver a intentarlo.');
+                $this->redirigir($adminPath . '/mi-cuenta');
             }
         }
 
@@ -151,22 +166,20 @@ final class MiCuentaControlador
             $msg = $bloqueo !== null
                 ? 'La frase no es correcta. Has superado el número de intentos. Espera 15 minutos antes de volver a intentarlo.'
                 : 'La frase de recuperación no es correcta.';
-            $usuarioActual['frase_fallos'] = $fallos;
-            $usuarioActual['frase_bloqueo_hasta'] = $bloqueo;
-            $this->render($pdo, $adminPath, $usuarioActual, ['error_password' => $msg, 'mensaje' => '', 'error' => '']);
-            return;
+            flash_guardar('mi_cuenta_error_password', $msg);
+            $this->redirigir($adminPath . '/mi-cuenta');
         }
 
         $modelo->limpiarFallosFrase($pdo, (int) $usuarioActual['id_usuario']);
 
         if ($password === '' || $password2 === '' || $password !== $password2) {
-            $this->render($pdo, $adminPath, $usuarioActual, ['error_password' => 'Las contraseñas no coinciden.', 'mensaje' => '', 'error' => '']);
-            return;
+            flash_guardar('mi_cuenta_error_password', 'Las contraseñas no coinciden.');
+            $this->redirigir($adminPath . '/mi-cuenta');
         }
 
         if (!password_valida($password)) {
-            $this->render($pdo, $adminPath, $usuarioActual, ['error_password' => 'La contraseña debe tener 25 caracteres o más y al menos un carácter especial (no letra ni número; el espacio no cuenta).', 'mensaje' => '', 'error' => '']);
-            return;
+            flash_guardar('mi_cuenta_error_password', 'La contraseña debe tener 25 caracteres o más y al menos un carácter especial (no letra ni número; el espacio no cuenta).');
+            $this->redirigir($adminPath . '/mi-cuenta');
         }
 
         $nuevoHash = password_hash($password, PASSWORD_BCRYPT, ['cost' => 12]);

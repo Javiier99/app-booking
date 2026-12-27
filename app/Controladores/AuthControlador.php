@@ -19,9 +19,9 @@ final class AuthControlador
         }
 
         $this->renderLogin($pdo, $adminPath, [
-            'email' => '',
-            'recordar' => false,
-            'error' => '',
+            'email' => (string) flash_leer('login_email', ''),
+            'recordar' => (bool) flash_leer('login_recordar', false),
+            'error' => (string) flash_leer('login_error', ''),
         ]);
     }
 
@@ -40,31 +40,19 @@ final class AuthControlador
         $ip = $this->ipCliente();
 
         if (!csrf_valido($csrf)) {
-            $this->renderLogin($pdo, $adminPath, [
-                'email' => $email,
-                'recordar' => false,
-                'error' => 'La sesión ha caducado. Vuelve a intentarlo.',
-            ], 400);
-            return;
+            $this->flashLogin('El formulario ha caducado. Vuelve a intentarlo.', $email, false);
+            $this->redirigir($adminPath);
         }
 
         if ($email === '' || $password === '') {
-            $this->renderLogin($pdo, $adminPath, [
-                'email' => $email,
-                'recordar' => $recordar,
-                'error' => 'Email o contraseña incorrectos.',
-            ]);
-            return;
+            $this->flashLogin('Email o contraseña incorrectos.', $email, $recordar);
+            $this->redirigir($adminPath);
         }
 
         $resultado = $auth->intentarLogin($pdo, $email, $password, $recordar, $ip);
         if (!($resultado['ok'] ?? false)) {
-            $this->renderLogin($pdo, $adminPath, [
-                'email' => $email,
-                'recordar' => $recordar,
-                'error' => (string) ($resultado['error'] ?? 'Email o contraseña incorrectos.'),
-            ]);
-            return;
+            $this->flashLogin((string) ($resultado['error'] ?? 'Email o contraseña incorrectos.'), $email, $recordar);
+            $this->redirigir($adminPath);
         }
 
         $this->redirigir($adminPath . '/inicio');
@@ -79,12 +67,18 @@ final class AuthControlador
         $usuario = $auth->usuarioActual($pdo);
 
         if (!is_array($usuario) || !csrf_valido($csrf)) {
-            http_response_code(400);
             $this->redirigir($adminPath);
         }
 
         $auth->cerrarSesion($pdo);
         $this->redirigir($adminPath);
+    }
+
+    private function flashLogin(string $error, string $email, bool $recordar): void
+    {
+        flash_guardar('login_error', $error);
+        flash_guardar('login_email', $email);
+        flash_guardar('login_recordar', $recordar);
     }
 
     private function renderLogin(PDO $pdo, string $adminPath, array $datos, int $status = 200): void
