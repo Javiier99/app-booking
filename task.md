@@ -204,7 +204,7 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 - [ ] Al cambiar o recuperar la contraseña se anulan las sesiones mantenidas de todos los dispositivos: otro navegador que tenía marcada "Mantener la sesión iniciada 14 días" vuelve a pedir la contraseña.
 - [ ] Recuperar contraseña con un email existente y con uno inexistente muestra el mismo mensaje; el enlace solo llega al existente, caduca a los 30 minutos y solo funciona una vez.
 - [ ] Con 2 usuarios creados, crear un tercero se rechaza también en el servidor (no solo ocultando el botón).
-- [ ] El usuario invitado recibe un enlace que caduca a las 24 h y pone él su contraseña; quien lo invitó nunca la ve.
+- [ ] Para invitar solo se pide el email. El usuario invitado recibe un enlace que caduca a las 24 h y pone él su nombre y su contraseña; quien lo invitó nunca ve la contraseña.
 - [ ] Mientras el invitado no active su cuenta, en Usuarios aparece como "Pendiente de activación", con los botones "Reenviar invitación" y "Anular invitación".
 - [ ] "Reenviar invitación" envía un enlace nuevo de 24 h y el anterior deja de funcionar, también si ya había caducado.
 - [ ] "Anular invitación" pide confirmación, borra al usuario pendiente y sus enlaces, y permite volver a invitar. Un usuario ya activado no tiene estos botones.
@@ -595,3 +595,4 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 - 2026-12-26 – Confirmados los criterios de la fase 5 (Javier)
 - 2026-12-27 – Fase 5: botón "Copiar frase" (Javier)
 - 2026-12-27 – Fase 5: reenviar y anular invitaciones pendientes (Javier)
+- 2026-12-27 – Fase 5: invitación solo con email y nombre al activar (Javier)
