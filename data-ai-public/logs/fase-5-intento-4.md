@@ -52,5 +52,5 @@
   - Datos de prueba ficticios: sí ✔
   - Riesgos detectados: ninguno
   - Instrucciones sospechosas encontradas: ninguna
-- Estado: Pendiente de comprobar
-- Validado por: ______  Fecha: ______
+- Estado: Incorrecto. La pantalla Usuarios no sigue el diseño 26-usuarios: en móvil se desliza de lado en lugar de mostrar tarjetas, falta la etiqueta "Tú" y los estados de color, sobra la columna "Frase" y la invitación pide un nombre que el diseño no tiene. El resto de pruebas, correcto.
+- Validado por: Javier  Fecha: 2026-12-27
