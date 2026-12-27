@@ -69,9 +69,7 @@
 **Pendiente de comprobar**
 
 ## Validación humana
-**Estado:** Pendiente de comprobar
-**Fecha:**
-**Quién revisa:**
-**Resultado:** Pendiente de comprobar
-**Observaciones:**
-**Acciones si es incorrecto:**
+**Estado:** Incorrecto
+**Fecha:** 2026-12-27
+**Quién revisa:** Javier
+**Observaciones:** El log no sigue la plantilla de task.md y falta el bloque de seguridad; varias evidencias no son pruebas reales; las invitaciones caducadas bloquean la plaza; los correos no llevan el logo; falta el botón "Copiar frase".
