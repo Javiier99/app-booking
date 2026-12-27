@@ -164,6 +164,8 @@ Las citas creadas o movidas desde el panel pueden ir a cualquier fecha y a cualq
   - Dorado claro (resaltar, hover): `#D3B380`
   - Texto: `#F2EDE4`
   - Error: `#E5484D`
+  - Correcto / activo (etiquetas de estado como "Activo"): `#4CAF7A` (verde)
+  - Aviso / pendiente (etiquetas de estado como "Invitación pendiente"): `#D9A441` (ámbar)
   - Gastos en las gráficas: `#8C8377` (gris cálido) `(propuesta — confirmar)`
 - **Tipografías** (archivos `.ttf` que aporta el humano en `public/fonts/`, con sus licencias OFL; se cargan con `@font-face` desde el propio proyecto, nunca desde Google): `Cinzel-Regular.ttf`, `Cinzel-Bold.ttf`, `Lato-Regular.ttf`, `Lato-Bold.ttf` y `GreatVibes-Regular.ttf`.
   - Títulos: Cinzel.
@@ -219,7 +221,7 @@ Las citas creadas o movidas desde el panel pueden ir a cualquier fecha y a cualq
 | **Panel (escritorio)** | | |
 | `10-login.html` | Inicio de sesión | 4 |
 | `11-recuperar-contrasena.html` | Pedir el enlace de recuperación | 5 |
-| `12-nueva-contrasena.html` | Poner contraseña nueva (recuperación e invitación) | 5 |
+| `12-nueva-contrasena.html` | Poner contraseña nueva (recuperación e invitación). En la invitación se añade antes el campo Nombre, con el estilo de esta pantalla | 5 |
 | `13-dashboard.html` | Página principal: botón "Añadir gasto", ingresos, previstos, gastos, beneficio, gráfica mensual y gastos por categoría | 17 |
 | `14-citas.html` | Listado de citas con buscador por email | 14 |
 | `15-cita-crear.html` | Crear cita | 14 |
@@ -235,14 +237,14 @@ Las citas creadas o movidas desde el panel pueden ir a cualquier fecha y a cualq
 | `23-dias-no-disponibles.html` | Crear bloqueos y listado de bloqueos | 9 |
 | `24-popup-citas-afectadas.html` | Aviso al bloquear con citas pendientes | 9 |
 | `25-empresa.html` | Datos de la empresa y logo | 6 |
-| `26-usuarios.html` | Usuarios e invitación | 5 |
+| `26-usuarios.html` | Usuarios e invitación (solo con el email). Se añaden, con el estilo de esta pantalla, los botones "Reenviar invitación" y "Anular invitación" en los usuarios pendientes | 5 |
 | `27-mi-cuenta.html` | Cambiar la propia contraseña. El diseño no tiene la frase de recuperación: se añade (crear frase, generar una nueva y pedirla al cambiar la contraseña) con el estilo de esta pantalla | 5 |
 | `28-gastos.html` | Listado de gastos con filtros por mes y categoría y total | 16 |
 | `29-gasto-formulario.html` | Apuntar o editar un gasto | 16 |
 | **Panel (móvil)** | | |
 | `10-login-movil.html` | Inicio de sesión | 4 |
 | `11-recuperar-contrasena-movil.html` | Pedir el enlace de recuperación | 5 |
-| `12-nueva-contrasena-movil.html` | Poner contraseña nueva | 5 |
+| `12-nueva-contrasena-movil.html` | Poner contraseña nueva, con el campo Nombre en la invitación igual que en ordenador | 5 |
 | `13-dashboard-movil.html` | Dashboard: tarjetas en 2 x 2, gráfica deslizable y gastos por categoría | 17 |
 | `13b-menu-movil.html` | Menú abierto con el botón ☰ | 4 |
 | `14-citas-movil.html` | Citas como tarjetas | 14 |
@@ -259,7 +261,7 @@ Las citas creadas o movidas desde el panel pueden ir a cualquier fecha y a cualq
 | `23-dias-no-disponibles-movil.html` | Bloqueos: formulario y tarjetas | 9 |
 | `24-popup-citas-afectadas-movil.html` | Aviso de citas afectadas a pantalla completa | 9 |
 | `25-empresa-movil.html` | Datos de la empresa y logo | 6 |
-| `26-usuarios-movil.html` | Usuarios e invitación | 5 |
+| `26-usuarios-movil.html` | Usuarios como tarjetas e invitación, con los botones de las invitaciones pendientes igual que en ordenador | 5 |
 | `27-mi-cuenta-movil.html` | Cambiar la propia contraseña, con la frase de recuperación añadida igual que en ordenador | 5 |
 | `28-gastos-movil.html` | Gastos como tarjetas, con filtros y total | 16 |
 | `29-gasto-formulario-movil.html` | Apuntar o editar un gasto | 16 |
@@ -329,3 +331,4 @@ Las citas creadas o movidas desde el panel pueden ir a cualquier fecha y a cualq
 - 2026-12-26 – Confirmado el diseño de los correos: fondo claro con cabecera negra y logo (Javier)
 - 2026-12-26 – Frase de recuperación: columnas nuevas en `usuarios`, lista de palabras y pantalla Mi cuenta (Javier)
 - 2026-12-27 – Correos con el estilo oscuro de la web y el logo arriba, en lugar de fondo claro (Javier)
+- 2026-12-27 – Colores de estado verde y ámbar; invitación solo con email y nombre al activar (Javier)
