@@ -104,6 +104,8 @@ try {
                 '/mi-cuenta/frase/confirmar' => [App\Controladores\MiCuentaControlador::class, 'confirmarFrase'],
                 '/mi-cuenta/password' => [App\Controladores\MiCuentaControlador::class, 'cambiarPassword'],
                 '/usuarios/invitar' => [App\Controladores\UsuariosControlador::class, 'invitar'],
+                '/usuarios/reenviar-invitacion' => [App\Controladores\UsuariosControlador::class, 'reenviarInvitacion'],
+                '/usuarios/anular-invitacion' => [App\Controladores\UsuariosControlador::class, 'anularInvitacion'],
             ],
         ];
 

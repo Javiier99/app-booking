@@ -146,26 +146,35 @@ final class RecuperacionControlador
 
         $empresa = $this->cargarEmpresa($pdo);
         $nombreEmpresa = (string) ($empresa['nombre'] ?? 'MDR Nails');
+        $logoPath = dirname(__DIR__, 2) . '/public/img/logo.png';
+        $logoExiste = is_file($logoPath);
         $asunto = 'Recuperar contraseña - ' . $nombreEmpresa;
-        $html = $this->plantillaRecuperacion($nombreEmpresa, $enlace);
+        $html = $this->plantillaRecuperacion($nombreEmpresa, $enlace, $logoExiste);
         $texto = "Has solicitado restablecer tu contraseña.\n\nAbre este enlace para crear una nueva contraseña (caduca en 30 minutos y solo funciona una vez):\n" . $enlace . "\n\nSi no has solicitado este cambio, puedes ignorar este correo.";
 
-        $correo->enviar($config, (string) $usuario['email'], $asunto, $html, $texto);
+        $configEnvio = $config;
+        $configEnvio['mail_from_name'] = $nombreEmpresa;
+        $embebidos = $logoExiste ? [['path' => $logoPath, 'cid' => 'logo_empresa', 'name' => 'logo.png']] : [];
+        $correo->enviar($configEnvio, (string) $usuario['email'], $asunto, $html, $texto, $embebidos);
     }
 
-    private function plantillaRecuperacion(string $nombreEmpresa, string $enlace): string
+    private function plantillaRecuperacion(string $nombreEmpresa, string $enlace, bool $conLogo = false): string
     {
         $nombre = e($nombreEmpresa);
         $url = e($enlace);
+        $logoHtml = $conLogo
+            ? '<p style="margin:0 0 20px;"><img src="cid:logo_empresa" alt="' . $nombre . '" width="140" style="display:block;max-width:140px;height:auto;border:0;"></p>'
+            : '';
         return '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>' .
-            '<body style="margin:0;padding:0;background:#111;color:#f2ede4;font-family:Arial,sans-serif;">' .
-            '<div style="max-width:600px;margin:0 auto;padding:24px;">' .
-            '<h1 style="margin:0 0 16px;font-size:24px;color:#d4af6a;">' . $nombre . '</h1>' .
-            '<p style="line-height:1.6;">Has solicitado restablecer tu contraseña.</p>' .
-            '<p style="line-height:1.6;">Pulsa el botón para crear una nueva contraseña. Este enlace caduca en 30 minutos y solo funciona una vez.</p>' .
-            '<p style="margin:24px 0;"><a href="' . $url . '" style="display:inline-block;background:#d4af6a;color:#111;text-decoration:none;padding:12px 20px;border-radius:4px;font-weight:bold;">Crear nueva contraseña</a></p>' .
-            '<p style="line-height:1.6;font-size:14px;color:#cfc7b8;">Si no has solicitado este cambio, puedes ignorar este correo.</p>' .
-            '<p style="line-height:1.6;font-size:12px;color:#b8ae9a;word-break:break-word;">Si el botón no funciona, copia este enlace en tu navegador:<br>' . $url . '</p>' .
+            '<body style="margin:0;padding:0;background:#0F0E0C;color:#F2EDE4;font-family:Arial,sans-serif;">' .
+            '<div style="max-width:600px;margin:0 auto;padding:24px;background:#0F0E0C;color:#F2EDE4;">' .
+            $logoHtml .
+            '<h1 style="margin:0 0 16px;font-size:24px;color:#C3A573;font-family:Arial,sans-serif;">' . $nombre . '</h1>' .
+            '<p style="line-height:1.6;color:#F2EDE4;margin:0 0 12px;">Has solicitado restablecer tu contraseña.</p>' .
+            '<p style="line-height:1.6;color:#F2EDE4;margin:0 0 20px;">Pulsa el botón para crear una nueva contraseña. Este enlace caduca en 30 minutos y solo funciona una vez.</p>' .
+            '<p style="margin:24px 0;"><a href="' . $url . '" style="display:inline-block;background:#C3A573;color:#0F0E0C;text-decoration:none;padding:12px 20px;border-radius:4px;font-weight:bold;">Crear nueva contraseña</a></p>' .
+            '<p style="line-height:1.6;font-size:14px;color:#F2EDE4;margin:0 0 12px;">Si no has solicitado este cambio, puedes ignorar este correo.</p>' .
+            '<p style="line-height:1.6;font-size:12px;color:#F2EDE4;word-break:break-word;margin:0;">Si el botón no funciona, copia este enlace en tu navegador:<br><span style="color:#D3B380;">' . $url . '</span></p>' .
             '</div></body></html>';
     }
 

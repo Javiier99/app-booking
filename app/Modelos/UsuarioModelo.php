@@ -158,4 +158,10 @@ final class UsuarioModelo
         );
         $consulta->execute(['id' => $idUsuario]);
     }
+
+    public function eliminar(PDO $pdo, int $idUsuario): void
+    {
+        $consulta = $pdo->prepare('DELETE FROM usuarios WHERE id_usuario = :id');
+        $consulta->execute(['id' => $idUsuario]);
+    }
 }

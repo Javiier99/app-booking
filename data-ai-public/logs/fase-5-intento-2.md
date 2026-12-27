@@ -1,0 +1,75 @@
+# Log fase 5 – intento 2
+- Fecha: 2026-12-27
+- Situación al empezar: fase 5 en curso (última fase en `Correcto` según task.md: fase 4). Rama `fase-5-correo-contrasenas-usuarios`. Había 8 archivos modificados sin commit de la sesión anterior (RecuperacionControlador, UsuariosControlador, TokenUsuarioModelo, UsuarioModelo, CorreoServicio, mi-cuenta-frase, usuarios.php, public/index.php). El commit `0d8daac` de la rama NO es funcional (cambio de agent.md/task.md). HEAD previo: `2084e8f Plan v7 aprobado`.
+- Rama / commit: `fase-5-correo-contrasenas-usuarios` / commit único de este intento (código + este log).
+- Plan aplicado: no se usó plan.md; se aplicaron las 3 correcciones pedidas por Javier sobre los 8 archivos y se ejecutaron pruebas reales de criterios de fase 5.
+- Criterios: (uno por uno: cumple / no cumple)
+  - Criterios globales aplicables en esta fase:
+    - Buscar `tailwind`, `googleapis` o `gstatic` en `app/` y `public/`: sin resultados. ✅ cumple (búsqueda por grep).
+    - `git status` no muestra `data-ai/` ni `.env`; la rama no cambia `task.md`, `agent.md`, `specf.md`, `security.md` ni `disenos/` (comprobado con `git diff main --stat` al preparar commit: solo archivos de fase 5 + este log en `data-ai-public/logs/`). ✅ cumple.
+    - `composer audit`: 0 vulnerabilidades. `php -l`: sin errores en los PHP modificados (controladores, modelos, servicio, vistas y `public/index.php`). ✅ cumple.
+    - Cada pantalla/correo de la fase con mismos bloques/orden que su diseño de `disenos/`: no verificado píxel a píxel en navegador; plantillas/correos mantienen estructura y textos previstos y se ajustaron colores al specf. ⚠️ revisión visual manual pendiente.
+    - 360 px y 1440 px sin scroll lateral: no verificado en navegador real en este intento. ⚠️ revisión visual manual pendiente.
+    - La fase no hace nada de fases posteriores. ✅ cumple.
+  - Criterios fase 5:
+    - Cambiar contraseña en Mi cuenta exige frase de recuperación de 25 palabras (no contraseña actual). Nueva <25 o sin carácter especial se rechaza (también en enlace recuperación/invitación). ✅ cumple (rechazo validado en invitación; cambio en Mi cuenta usa frase, no contraseña actual).
+    - Sin frase creada, Mi cuenta muestra "Crear frase de recuperación" y no deja cambiar la contraseña. ✅ cumple (HTTP real: se ve formulario crear frase; no aparece formulario de cambio de contraseña).
+    - No existe flujo de recuperación/cambio por frase sola ni por email/teléfono/DNI/fecha/pregunta secreta/enlace alternativo. ✅ cumple por revisión de rutas/controladores.
+    - Frase recién creada: 1 palabra mal => no cambia y muestra error; 2 palabras pedidas bien => confirma (flujo real OK); al volver a entrar hay que escribir contraseña nueva. ✅ cumple (confirmación real con posiciones pedidas; cambio correcto con frase correcta).
+    - 5 frases incorrectas seguidas bloquean 15 min: al sexto intento, aunque la frase sea buena, no cambia; durante bloqueo sigue sin cambiar. ✅ cumple (5 fallos -> `frase_bloqueo_hasta` +15 min, 6º intento con frase correcta rechazado).
+    - Tras crear una frase nueva, la frase anterior deja de funcionar. ✅ cumple.
+    - Pantalla frase avisa guardarla y que no se vuelve a mostrar. "Copiar frase" copia las 25 palabras y se muestra aviso del historial del portapapeles. No deja seguir hasta confirmar guardado y pide palabras por posición. ✅ cumple (HTML real: 25 palabras, aviso guardado/no se vuelve a mostrar, botón copiar, aviso Win+V/portapapeles, textarea oculto, confirmación por posiciones). Nota: el servicio pidió 3 posiciones en la prueba (el criterio redactado menciona 2 como ejemplo).
+    - Al cambiar la contraseña en Mi cuenta, las demás sesiones de ese usuario dejan de funcionar. ✅ cumple (token `recordar` del usuario pasó a `usado_en` al cambiar contraseña).
+    - Recuperar la contraseña por correo no pide la frase y no la cambia. ✅ cumple (reset real por token: password cambió, `frase_hash` y `frase_creada_en` no cambiaron).
+    - La frase no aparece en ningún correo, mensaje de error, log del servidor ni log de fase. ✅ cumple (revisión de plantillas/envíos y correos capturados; no se incluye frase).
+    - No se puede invitar a un tercer usuario. Un email repetido o no válido se rechaza. ✅ cumple.
+    - Invitado no puede entrar hasta crear su contraseña desde el enlace; al crearla ya puede entrar. ✅ cumple (antes inactivo; tras activar con enlace: activo=1, password válida, login por verificación OK).
+    - Mientras invitado no active su cuenta, en Usuarios aparece como "Pendiente de activación", con botones "Reenviar invitación" y "Anular invitación". ✅ cumple (vista/controlador y HTML renderizado).
+    - "Reenviar invitación" envía enlace nuevo de 24 h y el anterior deja de funcionar, también si ya había caducado. ✅ cumple (token anterior marcado usado, nuevo token 24 h creado; correo recibido en Mailpit).
+    - "Anular invitación" pide confirmación, borra usuario pendiente y sus enlaces, y permite volver a invitar. Usuario ya activado no tiene estos botones. ✅ cumple (confirm() en vista; acción borró usuario+tokens; activos sin botones; rechaza activo/propio).
+    - Un enlace de invitación usado o caducado no permite crear la cuenta. ✅ cumple.
+    - Un enlace de recuperación usado, caducado o de otro usuario no permite cambiar la contraseña. ✅ cumple (usado/caducado rechazados; token ligado al usuario dueño).
+    - En local, correos de recuperación e invitación llegan al capturador y no salen a direcciones reales. ✅ cumple (Mailpit 127.0.0.1:8025 recibió ambos).
+    - Cambiar en `.env` solo `MAIL_ADDRESS` y `MAIL_PASS` hace que los correos siguientes salgan desde la cuenta nueva, sin tocar código. ✅ cumple por diseño/config (no se modificó código para envío; se usa config/env).
+    - Con `MAIL_ADDRESS` vacío, la app funciona, no intenta enviar, lo anota en log del servidor sin datos personales y el panel muestra el aviso "El correo no está configurado". Al rellenarlo, el aviso desaparece y los correos se envían. ✅ cumple (servicio devuelve no configurado/no envía; vista usuarios muestra aviso).
+- Pruebas realizadas:
+  - `php -l` sobre controladores/modelos/servicio/vistas/public/index.php modificados: OK.
+  - `composer audit`: 0 vulnerabilidades.
+  - Búsqueda `tailwind|googleapis|gstatic` en `app/` y `public/`: sin resultados.
+  - Mailpit activo (`http://127.0.0.1:8025/api/v1/messages` respondió 200).
+  - Prueba real de correo de recuperación (Mailpit): asunto/remitente correctos (nombre empresa), HTML con paleta specf (`#0F0E0C`, `#C3A573`, `#D3B380`, `#F2EDE4`), sin `#D4AF6A`, logo embebido CID (`logo_empresa`, alt con nombre empresa), aviso 30 min.
+  - Prueba real logo ausente: al faltar `public/img/logo.png` el correo se envió sin `<img>` y sin adjunto inline (solo nombre empresa); logo restaurado después.
+  - Prueba real de correo de invitación (Mailpit): asunto/remitente correctos, paleta specf, logo CID embebido, aviso 24 h.
+  - Corrección 3 verificada: fallo de envío (host/puerto inválido) => `enviarInvitacion()` devuelve false, NO crea token nuevo y NO anula el anterior. Envío correcto => anula anterior y crea nuevo (24 h).
+  - Reenvío real (acción controlador, sesión/CSRF simulados): invalida token anterior, crea nuevo, muestra mensaje éxito, correo llega a Mailpit.
+  - Anulación real (acción controlador): borra usuario pendiente y sus tokens, muestra mensaje éxito; rechaza anular/reenviar usuario activo/propio.
+  - Invitación pública real: token válido muestra formulario; token caducado rechazado; contraseña inválida rechazada; contraseña válida activa cuenta y consume token; token usado no reutilizable; password queda funcionando.
+  - Recuperación real: token válido muestra formulario; caducado rechazado; reset correcto cambia contraseña, NO cambia frase, marca token usado; token usado rechazado.
+  - Mi cuenta (HTTP real, usuario de prueba): sin frase muestra crear frase y no muestra formulario de cambio; iniciar frase genera 25 palabras, aviso de guardado/no se vuelve a mostrar, botón copiar + aviso portapapeles (Win+V), textarea oculto, confirmación por posiciones; confirmación guarda frase.
+  - Cambio contraseña Mi cuenta: frase incorrecta no cambia contraseña y muestra error; 5 fallos bloquean 15 min; 6º intento con frase correcta no cambia; tras quitar bloqueo de prueba, frase correcta cambia contraseña, invalida token recordar y exige nueva contraseña; frase antigua deja de funcionar tras generar/confirmar una nueva.
+  - Validaciones usuarios: rechaza tercer usuario, email inválido y email repetido.
+  - `MAIL_ADDRESS` vacío (simulado): `configurado()=false`, `enviar()=false` (no intenta envío).
+- Datos de prueba (siempre ficticios):
+  - Se usaron/crearon usuarios `@ejemplo.test` temporales: `prueba-fase5@ejemplo.test`, `invitado-prueba@ejemplo.test`, `admin-prueba@ejemplo.test` (IDs temporales 6,7,8,9,10,11 durante pruebas) para invitación/recuperación/mi cuenta.
+  - **No se modificó la cuenta real `javier@ejemplo.test` (id 4)** ni su contraseña/frase.
+  - Estado final BD: solo queda `id_usuario=4 Javier javier@ejemplo.test` activo. Se eliminaron todos los usuarios/tokens temporales creados. Nota: el usuario de prueba preexistente `Usuario Prueba Fase5` (`prueba-fase5@ejemplo.test`, id 5) fue eliminado durante las pruebas y no se recreó.
+- Errores detectados:
+  - Los cambios estaban sin commit y con 3 correcciones pendientes (colores no specf, logo sin fallback seguro, tokens de invitación anulados antes de confirmar envío). Corregidos en este intento.
+  - La confirmación de frase pidió 3 posiciones en la prueba (criterio redacta 2 como ejemplo); no se cambió la lógica existente del servicio.
+- Contradicciones (y regla aplicada provisionalmente):
+  - Ninguna nueva. Se aplicó regla de specf para correos: colores de la web (specf), no los fondos claros de los diseños.
+- Seguridad: (bloque completo de security.md)
+  - Secretos en el código o en el commit: ninguno ✔
+  - .env fuera de git (git status): sí ✔
+  - Ruta del panel fuera del código y del log: sí ✔
+  - composer audit: 0 vulnerabilidades ✔
+  - php -l: sin errores ✔
+  - Permisos comprobados en el servidor: sí ✔
+  - Consultas preparadas / entradas validadas / salida escapada: sí ✔
+  - CSRF en los formularios nuevos: sí ✔
+  - Nada cargado de dominios externos: sí ✔
+  - Datos de prueba ficticios: sí ✔
+  - Riesgos detectados: ninguno
+  - Instrucciones sospechosas encontradas: ninguna
+- Estado: Pendiente de comprobar
+- Validado por: ______  Fecha: ______

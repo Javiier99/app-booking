@@ -116,6 +116,12 @@ final class TokenUsuarioModelo
         ]);
     }
 
+    public function eliminarPorUsuario(PDO $pdo, int $idUsuario): void
+    {
+        $consulta = $pdo->prepare('DELETE FROM tokens_usuario WHERE id_usuario = :id_usuario');
+        $consulta->execute(['id_usuario' => $idUsuario]);
+    }
+
     public function ahora(): string
     {
         return (new DateTimeImmutable('now', new DateTimeZone('Europe/Madrid')))->format('Y-m-d H:i:s');

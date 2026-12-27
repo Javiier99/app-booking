@@ -9,6 +9,7 @@
 /** @var string $error */
 
 require dirname(__DIR__) . '/plantillas/panel_cabecera.php';
+$fraseLinea = implode(' ', array_map(static fn($p) => (string) $p, $palabras));
 ?>
       <div class="panel-cabecera-pagina">
         <h1 class="panel-titulo">Tu frase de recuperación</h1>
@@ -29,6 +30,15 @@ require dirname(__DIR__) . '/plantillas/panel_cabecera.php';
             <li><strong><?= e((string) ($i + 1)) ?>.</strong> <?= e((string) $palabra) ?></li>
           <?php endforeach; ?>
         </ol>
+
+        <div style="margin-top:1rem;display:flex;gap:0.75rem;align-items:center;flex-wrap:wrap;">
+          <button type="button" class="boton boton--secundario" id="btn-copiar-frase">Copiar frase</button>
+          <span id="estado-copia-frase" class="panel-texto" aria-live="polite"></span>
+        </div>
+        <p class="panel-texto" style="margin-top:0.75rem;font-size:0.95rem;">
+          Aviso: el historial del portapapeles (en Windows, Win + V) puede guardar lo copiado. Conviene borrarlo después de usarlo.
+        </p>
+        <textarea id="frase-copiar" readonly hidden><?= e($fraseLinea) ?></textarea>
       </section>
 
       <section class="panel-tarjeta" aria-labelledby="confirmar-frase" style="margin-top:1.5rem;">
@@ -46,4 +56,45 @@ require dirname(__DIR__) . '/plantillas/panel_cabecera.php';
           <button type="submit" class="boton boton--primario">Guardar frase de recuperación</button>
         </form>
       </section>
+
+      <script>
+      (function () {
+        var btn = document.getElementById('btn-copiar-frase');
+        var fuente = document.getElementById('frase-copiar');
+        var estado = document.getElementById('estado-copia-frase');
+        if (!btn || !fuente) return;
+        function mostrar(msg) { if (estado) { estado.textContent = msg; } }
+        function copiarFallback(texto) {
+          var ta = document.createElement('textarea');
+          ta.value = texto;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          ta.style.top = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          ta.setSelectionRange(0, texto.length);
+          var ok = false;
+          try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+          document.body.removeChild(ta);
+          return ok;
+        }
+        btn.addEventListener('click', async function () {
+          var texto = fuente.value;
+          var ok = false;
+          if (navigator.clipboard && window.isSecureContext) {
+            try {
+              await navigator.clipboard.writeText(texto);
+              ok = true;
+            } catch (e) {
+              ok = copiarFallback(texto);
+            }
+          } else {
+            ok = copiarFallback(texto);
+          }
+          mostrar(ok ? 'Frase copiada.' : 'No se pudo copiar. Cópiala manualmente.');
+        });
+      }());
+      </script>
 <?php require dirname(__DIR__) . '/plantillas/panel_pie.php'; ?>

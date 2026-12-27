@@ -47,15 +47,35 @@ $hayHueco = count($usuarios) < 2;
                 <th>Email</th>
                 <th>Estado</th>
                 <th>Frase</th>
+                <th>Acciones</th>
               </tr>
             </thead>
             <tbody>
               <?php foreach ($usuarios as $u): ?>
+                <?php $activo = (int) ($u['activo'] ?? 0) === 1; ?>
                 <tr>
                   <td><?= e((string) $u['nombre']) ?></td>
                   <td><?= e((string) $u['email']) ?></td>
-                  <td><?= ((int) ($u['activo'] ?? 0) === 1) ? 'Activo' : 'Pendiente de activación' ?></td>
+                  <td><?= $activo ? 'Activo' : 'Pendiente de activación' ?></td>
                   <td><?= !empty($u['frase_creada_en']) ? 'Creada' : 'Sin crear' ?></td>
+                  <td>
+                    <?php if (!$activo): ?>
+                      <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                        <form method="post" action="<?= e($rutaAdmin . '/usuarios/reenviar-invitacion') ?>">
+                          <?= csrf_campo() ?>
+                          <input type="hidden" name="id_usuario" value="<?= e((string) $u['id_usuario']) ?>">
+                          <button type="submit" class="boton boton--secundario">Reenviar invitación</button>
+                        </form>
+                        <form method="post" action="<?= e($rutaAdmin . '/usuarios/anular-invitacion') ?>" onsubmit="return confirm('¿Anular esta invitación? Se borrará el usuario pendiente y sus enlaces.');">
+                          <?= csrf_campo() ?>
+                          <input type="hidden" name="id_usuario" value="<?= e((string) $u['id_usuario']) ?>">
+                          <button type="submit" class="boton boton--secundario">Anular invitación</button>
+                        </form>
+                      </div>
+                    <?php else: ?>
+                      <span class="panel-texto">—</span>
+                    <?php endif; ?>
+                  </td>
                 </tr>
               <?php endforeach; ?>
             </tbody>

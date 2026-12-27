@@ -14,7 +14,10 @@ final class CorreoServicio
         return trim((string) ($config['mail_address'] ?? '')) !== '';
     }
 
-    public function enviar(array $config, string $destinatario, string $asunto, string $html, string $textoPlano = ''): bool
+    /**
+     * @param array<int, array{path:string,cid:string,name?:string}> $embebidos
+     */
+    public function enviar(array $config, string $destinatario, string $asunto, string $html, string $textoPlano = '', array $embebidos = []): bool
     {
         if (!$this->configurado($config)) {
             $this->logInterno('envio_omitido_sin_configuracion');
@@ -50,6 +53,15 @@ final class CorreoServicio
             $mail->Subject = $asunto;
             $mail->Body = $html;
             $mail->AltBody = $textoPlano !== '' ? $textoPlano : strip_tags($html);
+
+            foreach ($embebidos as $embebido) {
+                $ruta = (string) ($embebido['path'] ?? '');
+                $cid = (string) ($embebido['cid'] ?? '');
+                $nombre = (string) ($embebido['name'] ?? basename($ruta));
+                if ($ruta !== '' && $cid !== '' && is_file($ruta)) {
+                    $mail->addEmbeddedImage($ruta, $cid, $nombre);
+                }
+            }
 
             $mail->send();
             return true;
