@@ -50,5 +50,5 @@
   - Datos de prueba ficticios: sí ✔
   - Riesgos detectados: ninguno
   - Instrucciones sospechosas encontradas: ninguna
-- Estado: Pendiente de comprobar
-- Validado por: ______  Fecha: ______
+- Estado: Incorrecto. Al pulsar "Reenviar invitación" sale "La sesión ha caducado" y solo funciona tras recargar (token CSRF). Cambios pedidos: campos de confirmación de la frase visibles y botón "Mostrar" en el campo de la frase al cambiar la contraseña. La ruta real del panel aparecía en la línea 30 de este log; la quité y cambié ADMIN_PATH. El botón "Copiar frase" funciona (era la caché del navegador).
+- Validado por: Javier  Fecha: 2026-12-27
