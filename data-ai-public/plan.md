@@ -1,6 +1,6 @@
 # plan.md
-Versión: 7 · Estado: Aprobado
-Aprobado por: Javier  Fecha: 27/12/2026
+Versión: 8 · Estado: Pendiente de aprobación
+Aprobado por: ______  Fecha: ______
 
 ## Resumen
 Voy a construir la app de reservas de MDR Nails (PHP 8.2+ sin framework, MySQL 8.4 en local (compatible con MariaDB 10.11+), HTML/CSS/JS propios, Composer solo con `phpmailer/phpmailer` y `vlucas/phpdotenv`) siguiendo estrictamente `task.md`, `specf.md`, `security.md` y `agent.md`, y usando los diseños de `disenos/` como referencia visual. El trabajo se hará por fases (1 a 19), una rama por fase (`fase-N-nombre`), con validación humana al cierre de cada fase. En esta sesión no se ha programado nada: este documento es solo la planificación.
@@ -100,17 +100,17 @@ Voy a construir la app de reservas de MDR Nails (PHP 8.2+ sin framework, MySQL 8
 
 ### Fase 6 – Apartado Empresa
 - **Qué voy a hacer (en orden):**
-  1. Crear rama `fase-6-empresa`.
-  2. Apartado Empresa en panel (protegido, CSRF): editar nombre, NIF, email, teléfono, WhatsApp, dirección y logo.
-  3. Leer/guardar en tabla `empresa` (fila única). Validar campos en servidor.
-  4. Subida de logo: solo PNG/JPG/WebP hasta 2 MB; tipo real con `finfo` (no extensión); renombrar aleatorio; guardar en `public/uploads/` (no ejecutable para PHP); actualizar BD. Rechazar SVG y disfrazados.
-  5. Asegurar cabecera/pie/públicas leen logo y datos desde BD.
-  6. Mantener `public/img/logo.png` como logo por defecto si no hay subido.
-- **Archivos/carpetas que voy a crear o cambiar:** `app/` (controlador/modelo/vista Empresa), `public/uploads/` (runtime, no se sube), `public/css/js` si hace falta.
+  1. Crear rama `fase-6-empresa` desde `main`.
+  2. Apartado Empresa en panel (protegido, sesión/rol, CSRF, PRG): editar nombre, NIF, email, teléfono, WhatsApp, dirección y logo. Leer/guardar en tabla `empresa` (fila única).
+  3. Validar en servidor (sin perder lo escrito): nombre obligatorio; email con `@` y un punto después de la `@`; teléfono y WhatsApp españoles de 9 dígitos (+34 opcional); NIF válido (DNI, NIE o CIF con letra/dígito de control correcto: aceptar `B00000000` y `12345678Z`; rechazar `B00000001` y `12345678A`).
+  4. Subida de logo: aceptar solo PNG/JPG/WebP de hasta 2 MB; comprobar tipo real con `finfo` (no por extensión); renombrar con nombre aleatorio; guardar en `public/uploads/` (carpeta no ejecutable para PHP, con protección). Rechazar SVG, archivos disfrazados (`.php` renombrado) y >2 MB. Mantener `public/img/logo.png` como logo por defecto si no hay subido.
+  5. Al subir un logo nuevo válido: guardar el archivo original subido; crear una sola vez la copia reducida para correos (unos 280 px de ancho) con GD y guardarla como `public/img/logo-correo.png`. Los correos nunca redimensionan al enviarse. Si no se puede crear la copia reducida, guardar igualmente el logo nuevo, mantener la copia reducida anterior para correos y mostrar aviso en el panel.
+  6. Asegurar que cabecera, pie, páginas públicas y página de error leen logo y datos desde BD (sin datos a mano).
+- **Archivos/carpetas que voy a crear o cambiar:** `app/Controladores/EmpresaControlador.php` (o equivalente), `app/Modelos/EmpresaModelo.php`, `app/Vistas/panel/empresa.php`, `app/rutas.php`/`public/index.php` (ruta panel), `public/css/app.css`, `public/js/` (si hace falta, externo), `public/uploads/` (runtime, no se sube), `config/`/helpers si hace falta para validación/subida.
 - **Diseños de `disenos/` que voy a seguir:** `25-empresa.html`, `25-empresa-movil.html`. Presentes en `disenos/`.
-- **Reglas de `specf.md` y `security.md` que aplico:** `specf.md` "Base de datos" (`empresa` una fila); `specf.md` "Guardarraíles" (datos empresa nunca a mano); `specf.md` "Diseño" (logo por defecto/subido); `security.md` "Validación y protección de entradas" (logo PNG/JPG/WebP hasta 2MB, `finfo`, nombre aleatorio, carpeta no ejecutable, SVG prohibido); `security.md` "Roles y permisos"; `security.md` "Validación y protección de entradas" (CSRF, validación, escape); `task.md` fase 6.
-- **Cómo voy a comprobar los criterios de aceptación:** cambios persisten y se ven al recargar; PNG 1MB aceptado; SVG/`.php` renombrado/3MB rechazados; cambio dirección/teléfono/logo se refleja en cabecera/pie públicas y error. Criterios globales.
-- **Qué dejo para fases posteriores:** email empresa en correos (fase 13), textos legales (fase 12).
+- **Reglas de `specf.md` y `security.md` que aplico:** `specf.md` "Base de datos" (`empresa` fila única); "Guardarraíles" (datos empresa nunca a mano); "Diseño" (logo por defecto/subido y logo de correos reducido con GD al subir, una sola vez); `security.md` "Validación y protección de entradas" (CSRF, validación servidor, escape, subida logo PNG/JPG/WebP <=2MB, `finfo`, nombre aleatorio, carpeta no ejecutable, SVG prohibido, CSP); "Roles y permisos" (solo panel autenticado); "Secretos y repositorio público"; `task.md` fase 6.
+- **Cómo voy a comprobar los criterios de aceptación:** cambios persisten y se ven al recargar; validaciones (nombre obligatorio, email, teléfono/WhatsApp ES, NIF DNI/NIE/CIF con control) rechazan inválidos sin perder lo escrito; PNG 1MB aceptado; SVG/`.php` renombrado/3MB rechazados; cambio dirección/teléfono/logo reflejado en cabecera/pie públicas y error; al subir logo nuevo los correos siguientes usan `public/img/logo-correo.png` reducido (verificado en Mailpit) y no el original; si falla la copia reducida se guarda logo nuevo, se mantiene copia anterior y se muestra aviso. Criterios globales.
+- **Qué dejo para fases posteriores:** textos legales (fase 12), uso del email de empresa en correos de reserva/aviso (fase 13).
 
 ### Fase 7 – Servicios
 - **Qué voy a hacer (en orden):**
@@ -391,6 +391,7 @@ Hay criterios marcados `(propuesta — confirmar)` en `task.md` (fases 1-19), `s
 **Compromiso:** antes de empezar cada fase, revisaré sus criterios y los globales aplicables y te avisaré si siguen marcados como `(propuesta — confirmar)`, para que decidas si se confirman o se ajustan. No los trataré como definitivos hasta que lo indiques.
 
 ## Historial de versiones
+- v8 - 2026-12-30 - Fase 6 actualizada a criterios confirmados: validaciones de campos empresa (NIF DNI/NIE/CIF con control, teléfono/WhatsApp ES, email), subida logo con finfo y copia reducida de correo generada con GD al subir (fallback con aviso si falla). Aprobación pendiente.
 - v7 - 2026-12-27 - Nota de corrección fase 5 intento 2: logo incrustado en correos (sin carga remota, con texto alternativo); botón "Copiar frase" con aviso de portapapeles y alternativa http local; reenviar/anular invitaciones pendientes. Aprobación pendiente.
 - v6 - 2026-12-26 - Fase 5: frase de recuperación 25 palabras (crear/generar pide contraseña actual y confirma 3 palabras por posición; sin frase creada no permite cambiar contraseña; cambio contraseña exige frase; normalización/verificación según security.md; bloqueo 5/15 min; recuperación por correo no pide ni cambia la frase; invalidación tokens recordar; ALTER TABLE usuarios). Aprobación pendiente.
 - v5 · 2026-12-25 · Fase 4: contraseña 25+ con carácter especial (mb_strlen), "Mantener la sesión iniciada 14 días" (token recordar), hardening sesión/CSRF; Fase 5: anular sesiones mantenidas al cambiar/recuperar contraseña y alineación regla contraseña.
