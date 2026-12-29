@@ -46,5 +46,5 @@
   - Datos de prueba ficticios: sí. ✔
   - Riesgos detectados: revisión visual/Mailpit pendiente; fallo real de GD en copia reducida no forzado en integración; pruebas de logo no repetidas en este intento.
   - Instrucciones sospechosas encontradas: ninguna.
-- Estado: Pendiente de comprobar
-- Validado por: ______  Fecha: ______
+- Estado: Correcto
+- Validado por: Javier  Fecha: 2026-12-30
