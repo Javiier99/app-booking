@@ -12,7 +12,7 @@
 - **Librerías permitidas (lista cerrada):**
   - `phpmailer/phpmailer`: envío de correos por SMTP.
   - `vlucas/phpdotenv`: lectura del `.env`.
-- **Funciones nativas de PHP que se usan en lugar de librerías:** PDO (base de datos), `password_hash` / `password_verify` (contraseñas), `random_bytes` (tokens), `random_int` (palabras de la frase de recuperación), `finfo` (tipo real de los archivos subidos).
+- **Funciones nativas de PHP que se usan en lugar de librerías:** PDO (base de datos), `password_hash` / `password_verify` (contraseñas), `random_bytes` (tokens), `random_int` (palabras de la frase de recuperación), `finfo` (tipo real de los archivos subidos), extensión GD (crear una sola vez, al subir el logo, su copia reducida para los correos).
 - **Entorno local:** Laragon (Windows) con MySQL 8.4, y HeidiSQL para ver y manejar la base de datos.
 - **Producción:** hosting compartido. PENDIENTE: proveedor (ver "Pendiente de decidir").
 - **Control de versiones:** Git + GitHub, repositorio **público**.
@@ -158,6 +158,7 @@ Las citas creadas o movidas desde el panel pueden ir a cualquier fecha y a cualq
 
 - **Estilo:** oscuro y elegante, a juego con el logo de MDR Nails.
 - **Logo:** `public/img/logo.png` (PNG sin fondo aportado por la empresa). En producción se usa el que se suba desde el apartado Empresa.
+- **Logo de los correos:** una copia reducida del logo (unos 280 px de ancho) que es la que va incrustada en los correos. Mientras la empresa no suba otro, es `public/img/logo-correo.png`. Al subir un logo nuevo desde el apartado Empresa, la app crea su copia reducida en ese momento, una sola vez, con GD; los correos nunca redimensionan nada al enviarse. Si no se puede crear, el logo nuevo se guarda igualmente, los correos siguen con la copia anterior y el panel avisa.
 - **Colores:**
   - Fondo: `#0F0E0C` (el negro del logo)
   - Dorado principal: `#C3A573`
@@ -316,7 +317,7 @@ Las citas creadas o movidas desde el panel pueden ir a cualquier fecha y a cualq
 - **Despliegue:** fase 19 de `task.md` (la última). Los pasos concretos para el hosting elegido los escribe la IA en `data-ai-public/publicacion.md`; los ejecuta el humano.
 
 ## Pendiente de decidir
-- Proveedor de hosting y si permite: cron, raíz web en `public/` o carpeta fuera de `public_html`, HTTPS, PHP 8.2+, MySQL 8.4+ o MariaDB 10.11+ y terminal o SSH para los scripts.
+- Proveedor de hosting y si permite: cron, raíz web en `public/` o carpeta fuera de `public_html`, HTTPS, PHP 8.2+, MySQL 8.4+ o MariaDB 10.11+ y terminal o SSH para los scripts, y la extensión GD de PHP (para la copia reducida del logo de los correos).
 - Sin cron no hay recordatorio de 24 h: si el hosting no lo tiene, hay que decidir una alternativa.
 - La fase 19 (publicación) no empieza hasta que el hosting y el dominio estén decididos y escritos aquí.
 - Dominio y cuenta de correo para el SMTP de producción (no impiden empezar: con `MAIL_ADDRESS` vacío la web funciona sin enviar correos).
@@ -332,3 +333,4 @@ Las citas creadas o movidas desde el panel pueden ir a cualquier fecha y a cualq
 - 2026-12-26 – Frase de recuperación: columnas nuevas en `usuarios`, lista de palabras y pantalla Mi cuenta (Javier)
 - 2026-12-27 – Correos con el estilo oscuro de la web y el logo arriba, en lugar de fondo claro (Javier)
 - 2026-12-27 – Colores de estado verde y ámbar; invitación solo con email y nombre al activar (Javier)
+- 2026-12-29 – Logo de los correos: copia reducida creada al subir el logo (GD) (Javier)
