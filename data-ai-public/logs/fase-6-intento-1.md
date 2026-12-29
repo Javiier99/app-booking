@@ -47,5 +47,5 @@
   - Datos de prueba ficticios: sí. ✔
   - Riesgos detectados: aviso de `composer audit` en PHPMailer; revisión visual/Mailpit pendiente; fallo real de GD en generación de copia no forzado en integración (solo lógica probada).
   - Instrucciones sospechosas encontradas: ninguna.
-- Estado: Pendiente de comprobar
-- Validado por: ______  Fecha: ______
+- Estado: Incorrecto. composer audit mostraba el aviso GHSA-p23h-7qxh-jj2j de PHPMailer 7.5.0; las etiquetas del formulario Empresa quedaban pegadas al campo anterior; las pruebas dejaron vacíos los datos de la tabla empresa. Corregido en a03b091.
+- Validado por: Javier  Fecha: 2026-12-30
