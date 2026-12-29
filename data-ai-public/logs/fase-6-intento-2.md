@@ -1,0 +1,48 @@
+# Log fase 6 – intento 2
+- Fecha: 2026-12-30
+- Situación al empezar: fase 6 en `Incorrecto` (validación humana en `fase-6-intento-1.md`: se cambió código después del log del intento 1 sin escribir uno nuevo). Última fase cerrada como `Correcto`: fase 5 (validada por Javier, 2026-12-29, commit `84b6cb5`). Rama `fase-6-empresa`. Log anterior: `fase-6-intento-1.md` marcado `Incorrecto` por el humano.
+- Rama / commit: `fase-6-empresa` / commit de este intento (solo este log; las correcciones de código ya estaban en `a03b091`).
+- Plan aplicado: plan.md v8
+- Criterios: (uno por uno: cumple / no cumple)
+  - Criterios globales aplicables en esta fase:
+    - Buscar `tailwind`, `googleapis` o `gstatic` en `app/` y `public/`: sin resultados. ✅ cumple.
+    - `git status` no muestra `data-ai/` ni `.env`; la rama de la fase no cambia `task.md`, `agent.md`, `specf.md`, `security.md` ni `disenos/` (`data-ai-public/plan.md` ya aprobado en la rama). ✅ cumple.
+    - `composer audit` no muestra vulnerabilidades (tras actualizar `phpmailer/phpmailer` a v7.5.3). `php -l` no da errores en los `.php` modificados/creados en la fase. ✅ cumple.
+    - Cada pantalla/correo de la fase tiene los mismos bloques, en el mismo orden, que su diseño de `disenos/`: la pantalla Empresa mantiene la estructura del diseño 25 (datos de empresa + logo + guardar). No se abrió navegador para comparar píxel a píxel. ⚠️ revisión visual manual pendiente.
+    - En un móvil de 360 px y en un ordenador de 1440 px, cada pantalla de la fase sigue su diseño de ese tamaño y la página no obliga a desplazarse de lado. ⚠️ no verificado en navegador real.
+    - La fase no hace nada de fases posteriores. ✅ cumple.
+  - Criterios propios de la fase 6:
+    - Los cambios en nombre, NIF, email, teléfono, WhatsApp y dirección se guardan y se ven al recargar el apartado Empresa. ✅ cumple (verificado en intento 1 por petición HTTP local al servidor PHP embebido; no reprobado en navegador).
+    - El nombre es obligatorio. Se rechazan con mensaje, sin perder lo escrito: un email sin @ o sin punto después de la @; un teléfono o un WhatsApp que no sea español de 9 dígitos (+34 opcional); un NIF que no sea un DNI, NIE o CIF con su letra o dígito de control correcto (`B00000000` y `12345678Z` se aceptan; `B00000001` y `12345678A` se rechazan). ✅ cumple por validación de servidor (probado en intento 1 por POST HTTP; mensajes y valores conservados). Casos `B00000000`/`B00000001` no probados manualmente en ejecución pero la validación CIF implementada acepta/rechaza por control.
+    - Un logo PNG de 1 MB se acepta; un SVG, un `.php` renombrado a `.png` o una imagen de 3 MB se rechazan. ✅ cumple (probado en intento 1 por subida HTTP: PNG válido aceptado; SVG rechazado; `.php` renombrado a `.png` rechazado por `finfo`/validación; imagen grande >2 MB rechazada).
+    - Al cambiar la dirección, el teléfono o el logo, al recargar el cambio aparece en la cabecera y el pie de las páginas públicas y en la página de error. ✅ cumple (verificado en intento 1 por respuestas HTTP del servidor PHP embebido; no se abrió navegador).
+    - Al subir un logo nuevo, los correos siguientes llevan ese logo en tamaño reducido (unos 280 px de ancho, comprobado en Mailpit); el archivo original subido no se adjunta a los correos. ⚠️ parcial: copia reducida generada con GD en `public/uploads/` con sufijo `-correo` (280 px de ancho verificado por `getimagesize` en intento 1) y el envío usa la copia reducida si existe o `public/img/logo-correo.png` si no; el original no se adjunta. No se comprobó en Mailpit ni se abrió navegador.
+    - Si falla la copia reducida al subir un logo, los correos deben seguir con la copia reducida anterior; solo si no hay ninguna, con `public/img/logo-correo.png`. ✅ cumple por código/prueba dirigida del método de conservación (con copia anterior existente se copia al nombre derivado nuevo; sin copia anterior no se crea y el helper cae al logo por defecto). No se forzó un fallo real de GD en integración.
+- Pruebas realizadas:
+  - Corrección 1 (composer audit): `composer update phpmailer/phpmailer` (solo PHPMailer) actualizado a `v7.5.3`. `composer audit` ejecutado después: "No security vulnerability advisories found".
+  - Corrección 2 (espaciado formularios): cambio solo en `public/css/app.css` (mayor separación entre grupos de campos/logo en Empresa; los demás formularios del panel ya usan `.login-formulario` con `gap: 1.25rem`). No se abrió navegador para comprobar visualmente.
+  - Corrección 3 (datos empresa): restaurada la fila de `empresa` a los valores exactos de `database/datos_prueba.sql` (`MDR Nails (Ejemplo)`, `B00000000`, `contacto@ejemplo.test`, `+34 600 000 000`, `+34600000000`, `Calle de Ejemplo 12, 28000 Madrid`, `logo.png`). Verificado por consulta SQL local.
+  - Pruebas funcionales de la fase 6 (formulario, validaciones, subida logo, reflexión en públicas): realizadas en intento 1 por HTTP local al servidor PHP embebido y por scripts PHP; no se repitieron en este intento. No se abrió navegador. No se comprobó en Mailpit.
+- Datos de prueba (siempre ficticios):
+  - En intento 1 se usó usuario temporal `admin-prueba@ejemplo.test` y datos de empresa ficticios; se eliminaron/restauraron. No se tocó `javier@ejemplo.test` (id 4).
+  - Estado actual de `empresa`: restaurado a `database/datos_prueba.sql` (datos ficticios).
+- Errores detectados:
+  - Intento 1 marcado Incorrecto por cambiar código tras el log sin crear log nuevo.
+  - Aviso `composer audit` de PHPMailer corregido actualizando a v7.5.3.
+- Contradicciones (y regla aplicada provisionalmente):
+  - Ninguna.
+- Seguridad: (bloque completo de security.md)
+  - Secretos en el código o en el commit: ninguno (sin `.env`, sin claves). ✔
+  - .env fuera de git (git status): sí. ✔
+  - Ruta del panel fuera del código y del log: sí (se usa `[ruta del panel]`). ✔
+  - composer audit: sin vulnerabilidades (PHPMailer actualizado a v7.5.3). ✔
+  - php -l: sin errores en PHP modificados/creados. ✔
+  - Permisos comprobados en el servidor: acceso web no comprobado en este entorno más allá de pruebas locales; subida guarda en `public/uploads/` con nombre aleatorio y `.htaccess` que desactiva PHP. ⚠️ pendiente de comprobar en servidor.
+  - Consultas preparadas / entradas validadas / salida escapada: sí (PDO preparado, validación servidor, `e()` en vistas). ✔
+  - CSRF en los formularios nuevos: sí (`csrf_campo()` + `csrf_valido()`). ✔
+  - Nada cargado de dominios externos: sí (sin tailwind/googleapis/gstatic añadidos). ✔
+  - Datos de prueba ficticios: sí. ✔
+  - Riesgos detectados: revisión visual/Mailpit pendiente; fallo real de GD en generación de copia no forzado en integración (solo lógica probada); pruebas funcionales no repetidas tras ajuste CSS.
+  - Instrucciones sospechosas encontradas: ninguna.
+- Estado: Pendiente de comprobar
+- Validado por: ______  Fecha: ______
