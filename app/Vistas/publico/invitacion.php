@@ -6,6 +6,7 @@
 /** @var string $nombre */
 /** @var string $error */
 /** @var bool $exito */
+/** @var bool $sesionPanelActiva */
 $tituloPagina = 'Activar cuenta | MDR Nails';
 $nombreEmpresa = (string) ($empresa['nombre'] ?? 'MDR Nails');
 $logo = (string) ($empresa['logo'] ?? 'logo.png');
@@ -31,6 +32,13 @@ $rutaLogo = '/img/' . ltrim($logo, '/');
       <?php if ($exito): ?>
         <div class="panel-alerta panel-alerta--exito" role="status">
           <p>Tu cuenta ya está activa. Ya puedes entrar al panel.</p>
+        </div>
+        <div class="login-pie">
+          <a class="enlace" href="/">Ir a la página principal</a>
+        </div>
+      <?php elseif (!empty($sesionPanelActiva)): ?>
+        <div class="panel-alerta" role="status">
+          <p>Hay una sesión del panel iniciada en este navegador. Cierra la sesión del panel antes de activar esta cuenta.</p>
         </div>
         <div class="login-pie">
           <a class="enlace" href="/">Ir a la página principal</a>

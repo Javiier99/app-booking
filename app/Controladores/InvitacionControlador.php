@@ -7,6 +7,7 @@ namespace App\Controladores;
 use App\Modelos\EmpresaModelo;
 use App\Modelos\TokenUsuarioModelo;
 use App\Modelos\UsuarioModelo;
+use App\Servicios\AuthServicio;
 use PDO;
 
 final class InvitacionControlador
@@ -14,6 +15,8 @@ final class InvitacionControlador
     public function mostrar(array $config, PDO $pdo): void
     {
         $token = (string) ($_GET['token'] ?? '');
+        $auth = new AuthServicio();
+        $sesionPanelActiva = is_array($auth->usuarioActual($pdo));
         $registro = $this->obtenerTokenValido($pdo, $token);
         $this->render($pdo, [
             'token' => $token,
@@ -22,7 +25,8 @@ final class InvitacionControlador
             'nombre' => '',
             'error' => '',
             'exito' => false,
-        ], is_array($registro) ? 200 : 400);
+            'sesion_panel_activa' => $sesionPanelActiva,
+        ], is_array($registro) || $sesionPanelActiva ? 200 : 400);
     }
 
     public function procesar(array $config, PDO $pdo): void
@@ -32,6 +36,20 @@ final class InvitacionControlador
         $password = (string) ($_POST['password'] ?? '');
         $password2 = (string) ($_POST['password_confirmacion'] ?? '');
         $csrf = (string) ($_POST['_csrf'] ?? '');
+
+        $auth = new AuthServicio();
+        if (is_array($auth->usuarioActual($pdo))) {
+            $this->render($pdo, [
+                'token' => $token,
+                'token_valido' => false,
+                'email' => '',
+                'nombre' => $nombre,
+                'error' => '',
+                'exito' => false,
+                'sesion_panel_activa' => true,
+            ], 403);
+            return;
+        }
 
         if (!csrf_valido($csrf)) {
             $registro = $this->obtenerTokenValido($pdo, $token);
@@ -131,6 +149,7 @@ final class InvitacionControlador
         $nombre = (string) ($datos['nombre'] ?? '');
         $error = (string) ($datos['error'] ?? '');
         $exito = (bool) ($datos['exito'] ?? false);
+        $sesionPanelActiva = (bool) ($datos['sesion_panel_activa'] ?? false);
         http_response_code($status);
         header('Content-Type: text/html; charset=UTF-8');
         require dirname(__DIR__) . '/Vistas/publico/invitacion.php';

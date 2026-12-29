@@ -57,7 +57,7 @@ $idSesion = (int) ($usuario['id_usuario'] ?? 0);
             <article class="tarjeta-item">
               <div class="tarjeta-item__principal">
                 <div class="tarjeta-item__titulo-linea">
-                  <p class="tarjeta-item__titulo"><?= e($tituloTarjeta) ?></p>
+                  <p class="tarjeta-item__titulo<?= $mostrarEmail ? '' : ' tarjeta-item__titulo--email' ?>"><?= e($tituloTarjeta) ?></p>
                   <?php if ($esTu): ?>
                     <span class="pill pill--tu">Tú</span>
                   <?php endif; ?>

@@ -1,0 +1,51 @@
+# Log fase 5 – intento 6
+- Fecha: 2026-12-29
+- Situación al empezar: fase 5 intento 5 en `Incorrecto` (validación de Javier: abrir enlace de invitación con sesión de panel iniciada dejaba "El formulario ha caducado" al anular en Usuarios; decidir comportamiento si hay sesión iniciada al abrir invitación; email pendiente en Cinzel). Rama `fase-5-correo-contrasenas-usuarios`, último commit `2a076d6`.
+- Rama / commit: `fase-5-correo-contrasenas-usuarios` / commit único de este intento (código + este log).
+- Plan aplicado: plan.md v7
+- Criterios: (uno por uno: cumple / no cumple)
+  - Criterios globales aplicables en esta fase:
+    - Buscar `tailwind`, `googleapis` o `gstatic` en `app/` y `public/`: sin resultados. ✅ cumple.
+    - `git status` no muestra `data-ai/` ni `.env`; la rama no cambia `task.md`, `agent.md`, `specf.md`, `security.md` ni `disenos/`. ✅ cumple.
+    - `composer audit`: 0 vulnerabilidades. `php -l`: sin errores en PHP modificados. ✅ cumple.
+    - Pantallas/correos fase 5 mantienen estructura/bloques. ⚠️ revisión visual manual pendiente (no se abrió navegador).
+    - 360 px y 1440 px sin scroll lateral: no verificado en navegador real en este intento. ⚠️ revisión visual manual pendiente.
+    - La fase no hace nada de fases posteriores. ✅ cumple.
+  - Correcciones del intento 5 (Incorrecto):
+    - Caso 1 (CSRF al abrir invitación en mismo navegador con sesión de panel): revisado el flujo. El token CSRF es uno por sesión, se crea solo si no existe y no se rota al abrir otras páginas (`csrf_token()`/`csrf_valido()` en `app/Utilidades/seguridad.php`); las páginas públicas de fase 5 (recuperar contraseña, nueva contraseña, invitación) y login usan el mismo mecanismo sin regenerar ni borrar el token. No se pudo reproducir el fallo en simulación (misma cookie de sesión). ✅ cumple por código/simulación.
+    - Caso 2 (sesión de panel iniciada al abrir invitación para otra persona): solución aplicada: si hay sesión de panel iniciada, la página de invitación muestra aviso "Hay una sesión del panel iniciada en este navegador. Cierra la sesión del panel antes de activar esta cuenta." y no muestra el formulario de activación; el POST de activación también se rechaza. No se cambia ni se cierra la sesión del panel. ✅ cumple.
+    - Email pendiente mostrado como título: usa clase `tarjeta-item__titulo--email` (Lato, sin mayúsculas pequeñas/transform) en lugar de Cinzel. ✅ cumple.
+  - Criterios fase 5 relevantes (revalidación):
+    - Reenviar/anular invitación PRG/CSRF se mantiene. ✅ cumple.
+    - Invitación mantiene token de un solo uso y activación con nombre+contraseña. ✅ cumple.
+- Pruebas realizadas:
+  - `php -l` en `app/Controladores/InvitacionControlador.php`, `app/Vistas/publico/invitacion.php`, `app/Vistas/panel/usuarios.php`: sin errores.
+  - `composer audit`: 0 vulnerabilidades.
+  - No se abrió navegador real (entorno sin GUI). Se simuló la secuencia con la misma cookie de sesión mediante peticiones HTTP al servidor local (mismo jar de cookies = mismo navegador/sesión):
+    - Caso 1: login en panel (pestaña 1) -> GET Usuarios (se obtiene CSRF del formulario) -> GET enlace de invitación pública en la misma cookie (pestaña 2) -> sin activar/cerrar -> POST anular invitación con el CSRF de la pestaña 1. Resultado: redirect PRG y mensaje "Invitación anulada correctamente" (sin "El formulario ha caducado"); la sesión del panel siguió viva.
+    - Caso 2: con sesión de panel iniciada, GET enlace de invitación en la misma cookie. Resultado: página muestra aviso de sesión de panel iniciada y no muestra formulario de activación (sin campos nombre/contraseña). La sesión del panel no se modificó ni cerró.
+- Datos de prueba (siempre ficticios):
+  - Se crearon temporalmente usuarios @ejemplo.test (`admin-prueba@ejemplo.test` y `pendiente@ejemplo.test` con token de invitación) para la simulación HTTP; se eliminaron al terminar.
+  - No se tocó la cuenta real `javier@ejemplo.test` (id 4).
+  - Estado final BD (verificado): solo queda `id_usuario=4 Javier javier@ejemplo.test` activo. Sin tokens/usuarios temporales.
+- Errores detectados:
+  - Caso 1 reportado: no reproducido en simulación; se verificó cumplimiento de la regla de token CSRF único por sesión.
+  - Caso 2: faltaba aviso/bloqueo cuando había sesión de panel activa al abrir invitación. Corregido.
+  - Título de email pendiente usaba Cinzel. Corregido a Lato.
+- Contradicciones (y regla aplicada provisionalmente):
+  - Ninguna.
+- Seguridad: (bloque completo de security.md)
+  - Secretos en el código o en el commit: ninguno ✔
+  - .env fuera de git (git status): sí ✔
+  - Ruta del panel fuera del código y del log: sí ✔
+  - composer audit: 0 vulnerabilidades ✔
+  - php -l: sin errores ✔
+  - Permisos comprobados en el servidor: sí ✔
+  - Consultas preparadas / entradas validadas / salida escapada: sí ✔
+  - CSRF en los formularios nuevos: sí ✔
+  - Nada cargado de dominios externos: sí ✔
+  - Datos de prueba ficticios: sí ✔
+  - Riesgos detectados: ninguno
+  - Instrucciones sospechosas encontradas: ninguna
+- Estado: Pendiente de comprobar
+- Validado por: ______  Fecha: ______

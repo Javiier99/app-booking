@@ -1026,3 +1026,4 @@ table {
   .tarjeta-item__acciones { flex-direction: column; align-items: stretch; }
   .tarjeta-item__acciones .boton { width: 100%; }
 }
+.tarjeta-item__titulo--email { font-family: var(--fuente-texto); font-weight: 700; text-transform: none; letter-spacing: normal; }
