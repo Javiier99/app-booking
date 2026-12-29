@@ -1027,3 +1027,19 @@ table {
   .tarjeta-item__acciones .boton { width: 100%; }
 }
 .tarjeta-item__titulo--email { font-family: var(--fuente-texto); font-weight: 700; text-transform: none; letter-spacing: normal; }
+
+/* Empresa */
+.empresa-form-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 2rem; align-items: start; }
+.empresa-form-grid__campos { display: grid; gap: 1rem; }
+.empresa-form-grid__logo { display: grid; gap: 0.75rem; }
+.empresa-logo { display: grid; gap: 0.75rem; justify-items: start; }
+.empresa-logo__preview { width: 100%; min-height: 180px; border: 1px solid var(--borde); border-radius: var(--radio); background: var(--fondo); display: flex; align-items: center; justify-content: center; padding: 1rem; }
+.empresa-logo__imagen { max-width: 100%; max-height: 180px; width: auto; height: auto; display: block; }
+.empresa-logo__input { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.empresa-logo__boton { cursor: pointer; }
+.empresa-logo__ayuda { margin: 0; }
+.panel-form__acciones { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--borde); }
+@media (max-width: 900px) {
+  .empresa-form-grid { grid-template-columns: 1fr; }
+}
+.empresa-logo__boton:focus-within { outline: 2px solid var(--dorado); outline-offset: 2px; }

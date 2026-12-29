@@ -6,8 +6,7 @@
 /** @var string $rutaAdmin */
 
 $nombreEmpresa = (string) ($empresa['nombre'] ?? 'MDR Nails');
-$logo = (string) ($empresa['logo'] ?? 'logo.png');
-$rutaLogo = '/img/' . ltrim($logo, '/');
+$rutaLogo = logo_publico_url($empresa);
 $seccionActiva = $seccionActiva ?? '';
 
 $itemsMenu = [

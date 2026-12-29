@@ -95,6 +95,7 @@ try {
                 '/mi-cuenta' => [App\Controladores\MiCuentaControlador::class, 'mostrar'],
                 '/mi-cuenta/frase' => [App\Controladores\MiCuentaControlador::class, 'mostrarFrase'],
                 '/usuarios' => [App\Controladores\UsuariosControlador::class, 'mostrar'],
+                '/empresa' => [App\Controladores\EmpresaControlador::class, 'mostrar'],
             ],
             'POST' => [
                 '/' => [App\Controladores\AuthControlador::class, 'procesarLogin'],
@@ -106,6 +107,7 @@ try {
                 '/usuarios/invitar' => [App\Controladores\UsuariosControlador::class, 'invitar'],
                 '/usuarios/reenviar-invitacion' => [App\Controladores\UsuariosControlador::class, 'reenviarInvitacion'],
                 '/usuarios/anular-invitacion' => [App\Controladores\UsuariosControlador::class, 'anularInvitacion'],
+                '/empresa/guardar' => [App\Controladores\EmpresaControlador::class, 'guardar'],
             ],
         ];
 

@@ -9,8 +9,7 @@ $claseContenedor = $claseContenedor ?? '';
 $etiquetaDecorativa = $etiquetaDecorativa ?? '';
 $tituloPrincipal = $tituloPrincipal ?? '';
 $nombreEmpresa = (string) ($empresa['nombre'] ?? 'MDR Nails');
-$logo = (string) ($empresa['logo'] ?? 'logo.png');
-$rutaLogo = '/img/' . ltrim($logo, '/');
+$rutaLogo = logo_publico_url($empresa);
 ?>
 <!doctype html>
 <html lang="es">

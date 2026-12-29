@@ -149,7 +149,7 @@ final class UsuariosControlador
         $enlace = $baseUrl . '/invitacion?token=' . urlencode($tokenPlano);
         $empresa = $this->cargarEmpresa($pdo);
         $nombreEmpresa = (string) ($empresa['nombre'] ?? 'MDR Nails');
-        $logoPath = dirname(__DIR__, 2) . '/public/img/logo-correo.png';
+        $logoPath = logo_correo_archivo($empresa);
         $logoExiste = is_file($logoPath);
 
         $asunto = 'Invitación al panel - ' . $nombreEmpresa;
@@ -159,7 +159,7 @@ final class UsuariosControlador
         $configEnvio = $config;
         $configEnvio['mail_from_name'] = $nombreEmpresa;
         $correo = new CorreoServicio();
-        $embebidos = $logoExiste ? [['path' => $logoPath, 'cid' => 'logo_empresa', 'name' => 'logo-correo.png']] : [];
+        $embebidos = $logoExiste ? [['path' => $logoPath, 'cid' => 'logo_empresa', 'name' => basename($logoPath)]] : [];
         $enviado = $correo->enviar($configEnvio, $email, $asunto, $html, $texto, $embebidos);
 
         if ($enviado) {
