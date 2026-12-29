@@ -1,0 +1,50 @@
+# Log fase 6 – intento 3
+- Fecha: 2026-12-30
+- Situación al empezar: fase 6 en `Incorrecto` (validación humana en `fase-6-intento-2.md`). Última fase cerrada como `Correcto`: fase 5 (validada por Javier, 2026-12-29, commit `84b6cb5`). Rama `fase-6-empresa`. Se releen `task.md`, `agent.md`, `specf.md` y `security.md` (actualizados en `main` y fusionados en la rama: NIF / DNI opcional).
+- Rama / commit: `fase-6-empresa` / commit único de este intento (código + este log).
+- Plan aplicado: plan.md v8
+- Criterios: (uno por uno: cumple / no cumple)
+  - Criterios globales aplicables en esta fase:
+    - Buscar `tailwind`, `googleapis` o `gstatic` en `app/` y `public/`: sin resultados. ✅ cumple.
+    - `git status` no muestra `data-ai/` ni `.env`; la rama de la fase no cambia `task.md`, `agent.md`, `specf.md`, `security.md` ni `disenos/` (`data-ai-public/plan.md` ya aprobado en la rama). ✅ cumple.
+    - `composer audit` no muestra vulnerabilidades. `php -l` no da errores en los `.php` modificados. ✅ cumple.
+    - Cada pantalla/correo de la fase tiene los mismos bloques, en el mismo orden, que su diseño de `disenos/`: pantalla Empresa mantiene estructura del diseño 25 (datos + logo + guardar). No se abrió navegador para comparar píxel a píxel. ⚠️ revisión visual manual pendiente.
+    - En un móvil de 360 px y en un ordenador de 1440 px, cada pantalla de la fase sigue su diseño de ese tamaño y la página no obliga a desplazarse de lado. ⚠️ no verificado en navegador real.
+    - La fase no hace nada de fases posteriores. ✅ cumple.
+  - Criterios propios de la fase 6:
+    - Los cambios en nombre, NIF, email, teléfono, WhatsApp y dirección se guardan y se ven al recargar el apartado Empresa. ✅ cumple (verificado en intentos anteriores por HTTP local; no reprobado en navegador).
+    - El nombre es obligatorio. Se rechazan con mensaje, sin perder lo escrito: un email sin @ o sin punto después de la @; un teléfono o un WhatsApp que no sea español de 9 dígitos (+34 opcional); un NIF/DNI que no sea un DNI, NIE o CIF con su letra o dígito de control correcto (`B00000000` y `12345678Z` se aceptan; `B00000001` y `12345678A` se rechazan). ✅ cumple por validación de servidor (probado en intentos anteriores; validación sigue activa cuando el campo se rellena).
+    - El campo se llama "NIF / DNI" y es opcional: se puede guardar vacío. Si se rellena, debe ser válido. Con el campo vacío, el apartado Empresa muestra un aviso de que el aviso legal lo necesita. ✅ cumple (etiqueta cambiada a "NIF / DNI"; validación solo si no está vacío; guardado con NIF vacío verificado por HTTP local con mensaje de éxito; aviso visible cuando el valor está vacío).
+    - Un logo PNG de 1 MB se acepta; un SVG, un `.php` renombrado a `.png` o una imagen de 3 MB se rechazan. ✅ cumple (probado en intento 1 por subida HTTP).
+    - Al cambiar la dirección, el teléfono o el logo, al recargar el cambio aparece en la cabecera y el pie de las páginas públicas y en la página de error. ✅ cumple (verificado en intento 1 por respuestas HTTP; no se abrió navegador).
+    - Al subir un logo nuevo, los correos siguientes llevan ese logo en tamaño reducido (unos 280 px de ancho, comprobado en Mailpit); el archivo original subido no se adjunta a los correos. ⚠️ parcial: copia reducida generada en `public/uploads/` con sufijo `-correo` (280 px ancho verificado por `getimagesize` en intento 1) y envío usa copia reducida si existe o `public/img/logo-correo.png` si no; original no se adjunta. No se comprobó en Mailpit ni se abrió navegador.
+    - Si falla la copia reducida al subir un logo, los correos deben seguir con la copia reducida anterior; solo si no hay ninguna, con `public/img/logo-correo.png`. ✅ cumple por código/prueba dirigida del método de conservación (intento 1); no se forzó fallo real de GD en integración.
+- Pruebas realizadas:
+  - Comprobación de BD (corrección 1): `empresa.nif` es `varchar(20) NOT NULL` (sin DEFAULT). Acepta cadena vacía `''` (NOT NULL solo impide NULL). No hace falta cambiar `schema.sql` ni hacer ALTER TABLE.
+  - Prueba PHP de validación: guardar con datos de `datos_prueba.sql` (`+34 600 000 000` con espacios, `+34600000000`, NIF `B00000000`) devuelve sin errores; guardar con NIF vacío devuelve sin errores.
+  - Prueba HTTP local (servidor PHP embebido, no navegador): login de prueba en `[ruta del panel]`, carga de Empresa, guardado sin cambios con valores de `datos_prueba.sql` (teléfono con espacios `+34 600 000 000`) -> redirect 302 + mensaje de éxito. Guardado con NIF vacío -> redirect 302 + mensaje de éxito y aviso visible de que el aviso legal necesita el NIF o DNI. Sin NIF vacío no se muestra el aviso.
+  - `php -l` en `app/Controladores/EmpresaControlador.php` y `app/Vistas/panel/empresa.php`: sin errores.
+  - No se abrió navegador. No se comprobó en Mailpit. No se repitieron las pruebas de subida/rechazo de logo ya realizadas en intento 1.
+- Datos de prueba (siempre ficticios):
+  - Usuario temporal `admin-prueba@ejemplo.test` creado y eliminado durante la prueba HTTP.
+  - La fila `empresa` se dejó restaurada exactamente como en `database/datos_prueba.sql` tras la prueba.
+  - No se tocó `javier@ejemplo.test` (id 4).
+- Errores detectados:
+  - La etiqueta mostraba "NIF" y no indicaba que es opcional ni avisaba de la necesidad para el aviso legal. Corregido.
+- Contradicciones (y regla aplicada provisionalmente):
+  - Ninguna. `empresa.nif` en BD es NOT NULL pero acepta cadena vacía; no se requiere cambio de esquema.
+- Seguridad: (bloque completo de security.md)
+  - Secretos en el código o en el commit: ninguno (sin `.env`, sin claves). ✔
+  - .env fuera de git (git status): sí. ✔
+  - Ruta del panel fuera del código y del log: sí (se usa `[ruta del panel]`). ✔
+  - composer audit: sin vulnerabilidades. ✔
+  - php -l: sin errores en PHP modificados. ✔
+  - Permisos comprobados en el servidor: acceso web no comprobado en este entorno más allá de pruebas locales; `public/uploads/` mantiene `.htaccess` que desactiva PHP. ⚠️ pendiente de comprobar en servidor.
+  - Consultas preparadas / entradas validadas / salida escapada: sí (PDO preparado, validación servidor, `e()` en vistas). ✔
+  - CSRF en los formularios nuevos: sí (`csrf_campo()` + `csrf_valido()`). ✔
+  - Nada cargado de dominios externos: sí. ✔
+  - Datos de prueba ficticios: sí. ✔
+  - Riesgos detectados: revisión visual/Mailpit pendiente; fallo real de GD en copia reducida no forzado en integración; pruebas de logo no repetidas en este intento.
+  - Instrucciones sospechosas encontradas: ninguna.
+- Estado: Pendiente de comprobar
+- Validado por: ______  Fecha: ______

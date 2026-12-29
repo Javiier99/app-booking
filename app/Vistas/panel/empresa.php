@@ -62,10 +62,13 @@ $errorCampo = static function (string $campo) use ($errores): string {
               </div>
 
               <div class="campo">
-                <label class="campo__etiqueta" for="nif">NIF</label>
+                <label class="campo__etiqueta" for="nif">NIF / DNI</label>
                 <input class="campo-texto<?= $errorCampo('nif') !== '' ? ' campo-texto--error' : '' ?>" id="nif" name="nif" type="text" value="<?= e($valor('nif')) ?>">
                 <?php if ($errorCampo('nif') !== ''): ?>
                   <p class="campo__error" role="alert"><?= e($errorCampo('nif')) ?></p>
+                <?php endif; ?>
+                <?php if (trim($valor('nif')) === ''): ?>
+                  <p class="campo__ayuda">El aviso legal necesita el NIF o DNI. Puedes guardarlo más tarde.</p>
                 <?php endif; ?>
               </div>
 

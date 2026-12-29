@@ -127,7 +127,7 @@ final class EmpresaControlador
         }
 
         if ($nif !== '' && !$this->nifValido($nif)) {
-            $errores['nif'] = 'Introduce un NIF válido (DNI, NIE o CIF con letra o dígito de control correcto).';
+            $errores['nif'] = 'Introduce un NIF / DNI válido (DNI, NIE o CIF con letra o dígito de control correcto).';
         }
 
         return $errores;
