@@ -51,5 +51,5 @@
   - Datos de prueba ficticios: sí ✔
   - Riesgos detectados: ninguno
   - Instrucciones sospechosas encontradas: ninguna
-- Estado: Pendiente de comprobar
-- Validado por: ______  Fecha: ______
+- Estado: Incorrecto. Si con la sesión del panel iniciada se abre el enlace de la invitación en el mismo navegador, al volver a Usuarios y pulsar "Anular invitación" sale "El formulario ha caducado" (la página pública cambia el token CSRF de la sesión). El email del usuario pendiente se muestra con la letra de los títulos, en mayúsculas pequeñas.
+- Validado por: Javier  Fecha: 2026-12-29
