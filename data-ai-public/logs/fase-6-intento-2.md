@@ -44,5 +44,5 @@
   - Datos de prueba ficticios: sí. ✔
   - Riesgos detectados: revisión visual/Mailpit pendiente; fallo real de GD en generación de copia no forzado en integración (solo lógica probada); pruebas funcionales no repetidas tras ajuste CSS.
   - Instrucciones sospechosas encontradas: ninguna.
-- Estado: Pendiente de comprobar
-- Validado por: ______  Fecha: ______
+- Estado: Incorrecto. El campo NIF debe llamarse "NIF / DNI" y ser opcional (cambio en los intocables).
+- Validado por: Javier  Fecha: 2026-12-30
