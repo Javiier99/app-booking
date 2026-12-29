@@ -229,7 +229,8 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 
 **Criterios de aceptación**
 - [ ] Los cambios en nombre, NIF, email, teléfono, WhatsApp y dirección se guardan y se ven al recargar el apartado Empresa.
-- [ ] El nombre es obligatorio. Se rechazan con mensaje, sin perder lo escrito: un email sin @ o sin punto después de la @; un teléfono o un WhatsApp que no sea español de 9 dígitos (+34 opcional); un NIF que no sea un DNI, NIE o CIF con su letra o dígito de control correcto (`B00000000` y `12345678Z` se aceptan; `B00000001` y `12345678A` se rechazan).
+- [ ] El nombre es obligatorio. Se rechazan con mensaje, sin perder lo escrito: un email sin @ o sin punto después de la @; un teléfono o un WhatsApp que no sea español de 9 dígitos (+34 opcional); un NIF/DNI que no sea un DNI, NIE o CIF con su letra o dígito de control correcto (`B00000000` y `12345678Z` se aceptan; `B00000001` y `12345678A` se rechazan).
+- [ ] El campo se llama "NIF / DNI" y es opcional: se puede guardar vacío. Si se rellena, debe ser válido. Con el campo vacío, el apartado Empresa muestra un aviso de que el aviso legal lo necesita.
 - [ ] Un logo PNG de 1 MB se acepta; un SVG, un `.php` renombrado a `.png` o una imagen de 3 MB se rechazan.
 - [ ] Al cambiar la dirección, el teléfono o el logo, al recargar el cambio aparece en la cabecera y el pie de las páginas públicas y en la página de error.
 - [ ] Al subir un logo nuevo, los correos siguientes llevan ese logo en tamaño reducido (unos 280 px de ancho, comprobado en Mailpit); el archivo original subido no se adjunta a los correos.
@@ -600,3 +601,4 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 - 2026-12-27 – Fase 5: reenviar y anular invitaciones pendientes (Javier)
 - 2026-12-27 – Fase 5: invitación solo con email y nombre al activar (Javier)
 - 2026-12-29 – Confirmados los criterios de la fase 6, con validaciones de los datos y logo reducido para los correos (Javier)
+- 2026-12-30 – Fase 6: campo "NIF / DNI" opcional (Javier)

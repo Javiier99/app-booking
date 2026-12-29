@@ -81,7 +81,7 @@ Solo los nombres; los valores reales nunca salen del `.env`.
 **Convención de nombres:** español, minúsculas y guiones bajos. Clave primaria `id_<tabla en singular>` (p. ej. `id_cita`), como en la tabla de horas de ejemplo. Claves foráneas con `ON DELETE RESTRICT` (en esta app no se borran citas, clientes ni servicios).
 
 ### `empresa` (una sola fila)
-`id_empresa`, `nombre`, `nif`, `email`, `telefono`, `whatsapp`, `direccion`, `logo` (nombre del archivo), `actualizado_en`.
+`id_empresa`, `nombre`, `nif` (NIF, NIE o DNI; opcional, vacío si no se rellena), `email`, `telefono`, `whatsapp`, `direccion`, `logo` (nombre del archivo), `actualizado_en`.
 
 ### `usuarios` (máximo 2)
 `id_usuario`, `nombre`, `email` (único), `password_hash`, `frase_hash` (vacío hasta que se crea la frase), `frase_creada_en`, `frase_fallos`, `frase_bloqueo_hasta`, `activo`, `creado_en`, `actualizado_en`.
@@ -334,3 +334,4 @@ Las citas creadas o movidas desde el panel pueden ir a cualquier fecha y a cualq
 - 2026-12-27 – Correos con el estilo oscuro de la web y el logo arriba, en lugar de fondo claro (Javier)
 - 2026-12-27 – Colores de estado verde y ámbar; invitación solo con email y nombre al activar (Javier)
 - 2026-12-29 – Logo de los correos: copia reducida creada al subir el logo (GD) (Javier)
+- 2026-12-30 – `empresa.nif` opcional: NIF, NIE o DNI (Javier)
