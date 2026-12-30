@@ -52,5 +52,5 @@
   - Datos de prueba ficticios: sí. ✔
   - Riesgos detectados: no se verificó visualmente en navegador (360/768/1440) el popup ni la UX de validación JS; validación JS es complementaria y el servidor sigue validando.
   - Instrucciones sospechosas encontradas: ninguna.
-- Estado: Pendiente de comprobar
-- Validado por: ______  Fecha: ______
+- Estado: Correcto, con un pendiente aceptado por el humano: en ordenador (1440 px), el popup "+ Nuevo servicio" sale a la izquierda en vez de centrado. Lo corregirá el humano al final del proyecto, antes de publicar.
+- Validado por: Javier  Fecha: 2026-12-30
