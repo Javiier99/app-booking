@@ -274,7 +274,7 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 **Diseños de referencia:** `22-horario` y `22-horario-movil`, adaptados a franjas según `specf.md`. Para el campo Duración, `20-servicios` y `21-popup-nuevo-servicio` (y sus `-movil`).
 
 **Tareas**
-- Base de datos según `specf.md`: `duracion_minutos` en `servicios`, `citas` y `cita_servicios`; tablas `franjas` y `ajustes_horario`; eliminar la tabla `horas`. Actualizar `schema.sql` y `datos_prueba.sql` (servicios con duraciones de ejemplo, franjas de 10:00 a 13:00 y de 18:00 a 21:00, intervalo de 30 minutos y citas con su duración). La IA da las sentencias para la base de datos local y el humano las ejecuta.
+- Base de datos según `specf.md`: `duracion_minutos` en `servicios`, `citas` y `cita_servicios`; tablas `franjas` y `ajustes_horario`; eliminar la tabla `horas`. Actualizar `schema.sql` y `datos_prueba.sql` (servicios con duraciones de ejemplo, franjas de 10:00 a 14:00 y de 18:00 a 21:00, para que sigan cabiendo las citas de prueba que empezaban a las 13:00 y a las 20:00, intervalo de 30 minutos y citas con su duración). La IA da las sentencias para la base de datos local y el humano las ejecuta.
 - Campo Duración en el formulario y el popup de Servicios, y la duración en la lista.
 - Página de Horario: franjas de apertura (añadir, cambiar y quitar), intervalo de las horas de inicio (15 o 30 minutos) y días de la semana (activar y desactivar).
 
@@ -566,6 +566,7 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 - Escribir `data-ai-public/publicacion.md`: guía paso a paso para publicar en el hosting elegido, sin contraseñas, sin la ruta del panel y sin datos del hosting (usuario, IP o rutas del servidor).
 - Dejar lista la configuración de producción: `APP_ENV=production`, `APP_DEBUG=false`, cookies de sesión `Secure`, `HttpOnly` y `SameSite`, redirección de HTTP a HTTPS y acceso desde la web solo a `public/`.
 - Comprobar en local, con la configuración de producción, que los errores muestran la página genérica.
+- `scripts/copia_seguridad.php` según `specf.md` y `security.md` (copia diaria de la base de datos en `storage/copias/`, borrando las de más de 14 días), con `storage/copias/` en `.gitignore`.
 
 **Tareas del humano (en el hosting, siguiendo la guía)**
 - Crear la base de datos y un usuario con permisos solo sobre ella, y cargar `database/schema.sql` (sin `datos_prueba.sql`).
@@ -575,7 +576,7 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 - Poner en las páginas legales los textos definitivos que aporte la empresa o su asesor.
 - Programar el cron de `scripts/recordatorios.php` y de `scripts/anonimizar.php` con la frecuencia de `specf.md`.
 - Configurar SPF y DKIM del dominio para el correo de envío.
-- Activar las copias de seguridad de la base de datos del hosting.
+- Activar las copias de seguridad de la base de datos del hosting y programar el cron diario de `scripts/copia_seguridad.php`.
 
 **Criterios de aceptación** `(propuesta — confirmar)`
 - [ ] La web solo se abre por HTTPS: entrar por `http://` lleva a `https://`.
@@ -590,6 +591,7 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 - [ ] El dominio tiene SPF y DKIM configurados para `MAIL_ADDRESS`.
 - [ ] Las páginas legales muestran los textos definitivos y los datos reales del apartado Empresa.
 - [ ] El hosting hace copias de seguridad de la base de datos, y ninguna copia está en el repositorio.
+- [ ] `scripts/copia_seguridad.php` solo funciona desde la línea de comandos. Al ejecutarlo, deja en `storage/copias/` una copia comprimida que se puede cargar sin errores en una base vacía en local, y borra las de más de 14 días. Pedir `/storage/copias/` desde el navegador no devuelve nada.
 - [ ] `data-ai-public/publicacion.md` no contiene contraseñas, la ruta del panel ni datos del hosting.
 
 **Logs:** en `data-ai-public/logs/` (`fase-19-intento-1.md`, `fase-19-intento-2.md`…).
@@ -617,3 +619,5 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 - 2026-12-30 – Confirmados los criterios de la fase 7, con nombre único de 80 caracteres y precio de 0 € permitido (Javier)
 - 2026-12-30 – Criterio común: validación en el navegador antes de enviar y, si el servidor rechaza, misma pantalla con lo escrito (Javier)
 - 2026-12-30 – Fase 8 rehecha y confirmada: duración por servicio, franjas de apertura e intervalo; fases 9, 10, 11 y 14 adaptadas a citas sin solapes y al orden datos, servicios, fecha y hora (Javier)
+- 2026-12-31 – Fase 19: Hostinger y copia de seguridad diaria propia (Javier)
+- 2026-12-31 – Fase 8: franjas de prueba de 10:00 a 14:00 y de 18:00 a 21:00 (Javier)

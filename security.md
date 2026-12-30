@@ -25,7 +25,7 @@
 - El repositorio de GitHub es **público**: todo lo que se sube lo puede leer cualquiera.
 - Todos los secretos van en `.env`, y `.env` está en `.gitignore`. Solo se sube `.env.example`, con valores inventados.
 - La cuenta de envío de correo (`MAIL_ADDRESS` y `MAIL_PASS`) solo se cambia editando el `.env` en el servidor. La web nunca escribe en el `.env`, y el panel no muestra ni permite cambiar esa cuenta ni su contraseña.
-- **Nunca se suben:** `.env`, `vendor/`, volcados de base de datos con datos, logs del servidor (`storage/logs/`), archivos subidos (`public/uploads/`) ni la configuración del editor con accesos (por ejemplo, `.vscode/sftp.json`).
+- **Nunca se suben:** `.env`, `vendor/`, volcados de base de datos con datos (incluida la carpeta `storage/copias/`), logs del servidor (`storage/logs/`), archivos subidos (`public/uploads/`) ni la configuración del editor con accesos (por ejemplo, `.vscode/sftp.json`).
 - **Sí se suben:** los intocables, `disenos/`, `data-ai-public/` (plan y logs de fase), `LICENSE` y `README.md`. Por eso los logs de fase, además de no llevar secretos ni datos reales, no incluyen rutas del ordenador con el nombre de usuario ni datos del hosting. Con la web ya publicada, un fallo de seguridad sin arreglar se anota sin los pasos para reproducirlo.
 - Solo se suben `database/schema.sql` (sin datos) y `database/datos_prueba.sql` (datos ficticios).
 - Los diseños de `disenos/` (HTML exportados de Stitch) también se suben: solo con datos inventados, nunca con datos de clientas reales.
@@ -90,6 +90,12 @@
 - HTTPS obligatorio en producción.
 - Revisar los riesgos del OWASP Top 10 en cada fase.
 
+## Copias de seguridad
+
+- Las copias de `scripts/copia_seguridad.php` contienen datos personales de clientas: se guardan en `storage/copias/`, fuera de la carpeta web, nunca se suben al repositorio (`.gitignore`) y se borran a los 14 días.
+- Ningún mensaje ni log muestra el contenido de una copia. Las copias que descarga el humano se guardan en su ordenador, fuera del proyecto, y se borran cuando ya no hacen falta.
+- Las copias no se pueden descargar desde la web ni desde el panel.
+
 ## Scripts
 
 - Todo lo de `scripts/` está fuera de la raíz web y solo se ejecuta por línea de comandos (comprobar `php_sapi_name() === 'cli'`).
@@ -149,3 +155,4 @@
 - 2026-12-26 – Confirmada la caducidad de 30 minutos del enlace de recuperación (Javier)
 - 2026-12-26 – Frase de recuperación de 25 palabras para cambiar la contraseña en Mi cuenta (Javier)
 - 2026-12-27 – Botón "Copiar frase" con aviso del historial del portapapeles (Javier)
+- 2026-12-31 – Copias de seguridad diarias de la base de datos (Javier)
