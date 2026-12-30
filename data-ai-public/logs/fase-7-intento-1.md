@@ -49,5 +49,5 @@
   - Datos de prueba ficticios: sí. ✔
   - Riesgos detectados: revisión visual móvil/desktop y comportamiento JS del popup no verificados en navegador real; carrera de unicidad cubierta por captura de restricción UNIQUE (misma respuesta de nombre repetido).
   - Instrucciones sospechosas encontradas: ninguna.
-- Estado: Pendiente de comprobar
-- Validado por: ______  Fecha: ______
+- Estado: Incorrecto. database/schema.sql no se carga en una base vacía: SQL Error 1064 en la columna nombre de servicios (NOT NULL va antes de CHARACTER SET). Comprobado en MySQL 8.4 con una base nueva.
+- Validado por: Javier  Fecha: 2026-12-30
