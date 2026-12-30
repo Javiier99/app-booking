@@ -20,17 +20,17 @@ Tanto la página de reserva como el panel se pueden usar en el móvil y en el or
 #### Página pública de reserva
 - Es la única página pública de la app (más las páginas legales). Contiene un formulario de reserva por pasos, en este orden:
   1. **Tus datos:** nombre, apellido, email y teléfono.
-  2. **Fecha y hora:** calendario y horas disponibles.
-  3. **Servicios:** uno o varios.
-  La reserva se cierra en la tarjeta **"Tu reserva"**, con el día y la hora, los servicios elegidos, el total, una casilla obligatoria para aceptar la política de privacidad y el botón "Reservar cita".
+  2. **Servicios:** uno o varios.
+  3. **Fecha y hora:** calendario y horas disponibles para la duración de los servicios elegidos.
+  La reserva se cierra en la tarjeta **"Tu reserva"**, con el día y la hora, los servicios elegidos, la duración total, el total, una casilla obligatoria para aceptar la política de privacidad y el botón "Reservar cita".
 - **Servicios visibles:** se muestran los 8 primeros servicios activos en el orden que decide la empresa. Si hay más de 8, debajo aparece el botón "Ver todos los servicios (N)", que despliega el resto. Con 8 o menos, el botón no aparece.
 - **En ordenador:** los pasos van a la izquierda, y a la derecha la tarjeta "Tu reserva" acompaña a la clienta mientras baja por los tres pasos.
 - **En móvil:** la tarjeta "Tu reserva" no se queda fija; va al final, debajo de los servicios.
-- **Calendario dinámico:** al pinchar un día aparecen solo las horas disponibles. No se pueden elegir días u horas que ya tienen cita, que están bloqueados o que la empresa no tiene abiertos.
+- **Calendario dinámico:** al pinchar un día aparecen solo las horas en las que cabe la cita entera (la suma de la duración de los servicios elegidos) dentro del horario de apertura, sin pisar otra cita ni un bloqueo. Si se cambian los servicios después de elegir hora y la cita ya no cabe, la hora se quita y se avisa.
 - **Antelación:** no se puede reservar ni para hoy ni para mañana. Se puede reservar desde pasado mañana hasta 60 días vista.
   Ejemplo: si hoy es día 19, la primera fecha posible es el 21.
-- Una cita ocupa **una hora** del horario aunque lleve varios servicios. Nunca puede haber dos citas en la misma fecha y hora.
-- Si dos personas intentan reservar la misma fecha y hora a la vez, solo una lo consigue. A la otra se le avisa de que esa hora acaba de ocuparse y puede elegir otra sin volver a escribir sus datos.
+- Cada servicio tiene su **duración**, que decide la empresa. Una cita dura la suma de sus servicios. Dos citas nunca se solapan.
+- Si dos personas intentan reservar a la vez citas que se solapan, solo una lo consigue. A la otra se le avisa de que esa hora acaba de ocuparse y puede elegir otra sin volver a escribir sus datos.
 - El formulario muestra el total en € de los servicios elegidos antes de enviar.
 - Si alguien reserva con un email que ya existe, la cita se asocia a ese cliente y su ficha no cambia aunque el nombre o el teléfono escritos sean distintos (pueden ser erratas).
 - **Página de gracias:** confirma que la cita está reservada, avisa de que llegará un correo con los datos y de que revise la carpeta de spam (este aviso no sale si la cuenta de envío no está configurada), y ofrece un botón de WhatsApp para hablar con la empresa (por ejemplo, para cancelar).
@@ -53,10 +53,10 @@ Tanto la página de reserva como el panel se pueden usar en el móvil y en el or
   - Botón "Añadir gasto" que abre el formulario de gasto; al guardar, se vuelve al dashboard con las cifras ya actualizadas.
 - **Citas:**
   - Listado con fecha, hora, cliente, servicios, total y estado, con un buscador por email para ver todas las citas de ese email.
-  - Crear citas desde el panel para cualquier día (también hoy, mañana o un día bloqueado), nunca en una hora que ya tiene cita.
+  - Crear citas desde el panel para cualquier día (también hoy, mañana o un día bloqueado), nunca solapándose con otra cita.
   - Editar fecha, hora, servicios y estado.
   - Las citas no se borran: se cancelan. Una cita cancelada deja su hora libre.
-  - Al añadir un servicio a una cita, entra con el precio actual y el total sube; al quitarlo, el total baja. Una cita tiene siempre al menos un servicio.
+  - Al añadir un servicio a una cita, entra con el precio y la duración actuales y el total y la duración suben; al quitarlo, bajan. Si al añadirlo la cita pisaría otra, no se permite. Una cita tiene siempre al menos un servicio.
   - Estados: **pendiente**, **realizada** (significa que ya está pagada), **cancelada** y **no presentado**. Solo los cambia la empresa.
   - Las citas pasadas que siguen pendientes aparecen resaltadas para que la empresa las marque.
 - **Clientes:** listado de clientes diferentes (un cliente por email). Cada cliente tiene dos botones que abren un popup en la misma página, sin cambiar de página:
@@ -65,12 +65,13 @@ Tanto la página de reserva como el panel se pueden usar en el móvil y en el or
   Desde una cita, el enlace "Editar ficha de la clienta" abre ese mismo popup de edición. Un botón "Filtros" abre un popup para buscar por nombre o apellido, por teléfono y por email, por ejemplo para saber quién está llamando o para encontrar el teléfono de una clienta a partir de su nombre.
 - **Mejores clientes:** los 10 que más han gastado, sumando solo citas realizadas y agrupando por email.
 - **Gastos:** la empresa apunta a mano cada gasto con fecha, concepto, categoría (Material, Alquiler, Suministros, Cuotas e impuestos u Otros), importe con IVA incluido y, si quiere, un enlace a la factura guardada en otro sitio (por ejemplo, Google Drive). Los gastos que se repiten cada mes se apuntan a mano cada vez. Un gasto se puede editar y borrar (borrar pide confirmación). El listado se filtra por mes y por categoría y muestra el total.
-- **Servicios:** una página con el formulario del servicio elegido y la lista de servicios para elegir cuál modificar. El botón "+ Nuevo servicio" abre un popup con los mismos datos (nombre, descripción, precio y activo) y el botón "Guardar servicio"; al guardar, el popup se cierra y el servicio aparece en la lista. El popup se puede cerrar sin guardar. De cada servicio se editan nombre, descripción (máximo 300 caracteres), precio y si está activo. En la lista, cada servicio tiene flechas ↑ ↓ para cambiar su posición: la reserva muestra los servicios en ese orden, y una línea en la lista marca hasta dónde llegan los 8 que se ven sin pulsar "Ver todos". Un servicio nuevo se añade al final. No se borran: se desactivan y dejan de salir en la reserva. El precio queda guardado en cada cita al reservar, así que cambiar un precio no cambia las citas ya hechas ni los ingresos pasados.
+- **Servicios:** una página con el formulario del servicio elegido y la lista de servicios para elegir cuál modificar. El botón "+ Nuevo servicio" abre un popup con los mismos datos (nombre, descripción, precio y activo) y el botón "Guardar servicio"; al guardar, el popup se cierra y el servicio aparece en la lista. El popup se puede cerrar sin guardar. De cada servicio se editan nombre, descripción (máximo 300 caracteres), precio, duración (en tramos de 15 minutos) y si está activo. En la lista, cada servicio tiene flechas ↑ ↓ para cambiar su posición: la reserva muestra los servicios en ese orden, y una línea en la lista marca hasta dónde llegan los 8 que se ven sin pulsar "Ver todos". Un servicio nuevo se añade al final. No se borran: se desactivan y dejan de salir en la reserva. El precio y la duración quedan guardados en cada cita al reservar, así que cambiarlos no cambia las citas ya hechas ni los ingresos pasados.
 - **Horario:**
-  - Una lista de horas (por ejemplo 10:00, 11:00, 12:00, 13:00, 18:00, 19:00, 20:00), iguales para todos los días, que la empresa activa o desactiva.
+  - Las **franjas de apertura** (por ejemplo, de 10:00 a 14:00 y de 16:00 a 20:00), iguales para todos los días abiertos. Las citas tienen que empezar y terminar dentro de una franja.
+  - Cada cuánto se ofrecen las horas de inicio en la reserva: cada 15 o cada 30 minutos.
   - Cada día de la semana se puede activar o desactivar (los fines de semana son opcionales).
 - **Días no disponibles:** bloquear días sueltos, rangos (vacaciones) y franjas horarias (medios días). Si se deja vacía la fecha de fin, se bloquea solo el día de inicio.
-- **Avisos al bloquear:** si un bloqueo, o una hora que se desactiva, afecta a citas pendientes, un popup avisa y recomienda hablar con las clientas, pero deja hacerlo. Esas citas siguen en pie hasta que la empresa las mueva o las cancele.
+- **Avisos al bloquear:** si un bloqueo, o un cambio en las franjas de apertura, afecta a citas pendientes, un popup avisa y recomienda hablar con las clientas, pero deja hacerlo. Esas citas siguen en pie hasta que la empresa las mueva o las cancele.
 
 #### Correos
 - **A la clienta, al reservar:** confirmación con los datos de la cita.
@@ -89,7 +90,6 @@ Tanto la página de reserva como el panel se pueden usar en el móvil y en el or
 - La clienta no cancela desde la web: lo hace por WhatsApp hablando con la empresa.
 - No se envían correos por cambio de fecha u hora ni por cancelación.
 - Las clientas no tienen cuenta ni registro.
-- Los servicios no tienen duración propia: cada cita ocupa una hora del horario.
 - No se usa ningún servicio de terceros (analítica, mapas, redes sociales, CDN, captcha).
 - No se guardan archivos de facturas: solo un enlace a donde estén.
 - No se crean gastos repetidos automáticamente ni se lleva la contabilidad o los impuestos.
@@ -102,3 +102,4 @@ Tanto la página de reserva como el panel se pueden usar en el móvil y en el or
 - 2026-12-27 – Reenviar o anular una invitación pendiente (Javier)
 - 2026-12-27 – La invitación solo pide el email; el invitado pone su nombre al activar la cuenta (Javier)
 - 2026-12-30 – NIF o DNI opcional en el apartado Empresa (Javier)
+- 2026-12-30 – Duración por servicio, franjas de apertura y reserva en el orden datos, servicios, fecha y hora (Javier)

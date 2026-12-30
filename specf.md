@@ -95,12 +95,18 @@ Solo los nombres; los valores reales nunca salen del `.env`.
 `id_intento_login`, `email`, `ip`, `exito`, `creado_en`.
 
 ### `servicios`
-`id_servicio`, `nombre` VARCHAR(80) (único, sin distinguir mayúsculas ni tildes), `descripcion` VARCHAR(300), `precio` DECIMAL(8,2) (0 o más), `activo`, `orden` (posición en la lista: 1 es el primero), `creado_en`, `actualizado_en`.
+`id_servicio`, `nombre` VARCHAR(80) (único, sin distinguir mayúsculas ni tildes), `descripcion` VARCHAR(300), `precio` DECIMAL(8,2) (0 o más), `duracion_minutos` (de 15 a 240, en tramos de 15), `activo`, `orden` (posición en la lista: 1 es el primero), `creado_en`, `actualizado_en`.
 - La reserva muestra los servicios activos ordenados por `orden`. Un servicio nuevo recibe el siguiente número tras el último. Las flechas del panel intercambian la posición con el de al lado.
 
-### `horas`
-`id_hora`, `hora` TIME (única), `activo` (1 = activa, 0 = desactivada), `creado_en`.
-Son las mismas horas para todos los días abiertos.
+### `franjas` (franjas de apertura)
+`id_franja`, `hora_inicio` TIME, `hora_fin` TIME, `creado_en`.
+- Son las mismas para todos los días abiertos (por ejemplo, de 10:00 a 14:00 y de 16:00 a 20:00).
+- Horas en tramos de 15 minutos; `hora_fin` posterior a `hora_inicio`; dos franjas no se solapan entre sí.
+- Sustituyen a la antigua tabla `horas` (lista de horas sueltas), que se elimina en la fase 8.
+
+### `ajustes_horario` (una sola fila)
+`id_ajuste_horario`, `intervalo_minutos` (15 | 30; por defecto 30), `actualizado_en`.
+- Cada cuánto se ofrecen las horas de inicio en la reserva pública.
 
 ### `dias_semana`
 `id_dia_semana` (1 = lunes … 7 = domingo), `nombre`, `activo`.
@@ -109,19 +115,22 @@ Son las mismas horas para todos los días abiertos.
 `id_bloqueo`, `fecha_inicio`, `fecha_fin`, `hora_desde`, `hora_hasta`, `motivo` (opcional), `creado_en`.
 - Si en el formulario la fecha de fin se deja vacía, el bloqueo es **solo del día de inicio**: se guarda `fecha_fin` igual a `fecha_inicio`. Nunca existe un bloqueo sin final.
 - Sin `hora_desde` ni `hora_hasta` → bloquea el día entero (o el rango de días entero).
-- Con horas → bloquea, en cada día del rango, las horas de inicio entre `hora_desde` y `hora_hasta`, **ambas incluidas** (18:00–20:00 bloquea 18:00, 19:00 y 20:00).
+- Con horas → en cada día del rango, no se puede reservar ninguna cita que se solape, aunque sea en parte, con el tramo de `hora_desde` a `hora_hasta`. Ejemplo con un bloqueo de 18:00 a 20:00: una cita de 17:00 a 18:00 o una que empiece a las 20:00 se permiten; una de 17:30 a 18:30 o una de 19:00 a 20:30, no.
 
 ### `clientes`
 `id_cliente`, `nombre`, `apellido`, `email` (único), `telefono`, `creado_en`, `actualizado_en`, `anonimizado_en`.
 
 ### `citas`
-`id_cita`, `id_cliente` (FK), `fecha`, `hora`, `estado` (`pendiente` | `realizada` | `cancelada` | `no_presentado`), `origen` (`web` | `panel`), `recordatorio_enviado_en`, `creado_en`, `actualizado_en`.
-- **Restricción única en la base de datos:** no puede haber dos citas no canceladas con la misma fecha y hora (por ejemplo, una columna generada `STORED`, que entienden MySQL y MariaDB, con fecha y hora cuando el estado no es `cancelada`, con índice `UNIQUE`). Es la garantía final contra la doble cita aunque lleguen dos reservas a la vez.
+`id_cita`, `id_cliente` (FK), `fecha`, `hora` (hora de inicio), `duracion_minutos` (suma de la duración de sus servicios), `estado` (`pendiente` | `realizada` | `cancelada` | `no_presentado`), `origen` (`web` | `panel`), `recordatorio_enviado_en`, `creado_en`, `actualizado_en`.
+- **Dos citas no canceladas nunca se solapan:** se solapan si una empieza antes de que termine la otra (inicio de A < fin de B y inicio de B < fin de A). Una cita termina el mismo día en que empieza.
+- Se mantiene la restricción única de fecha y hora de inicio para citas no canceladas (columna generada `STORED` con índice `UNIQUE`), como protección extra. La protección contra solapes está en "Reglas de disponibilidad".
+- Si cambian los servicios de la cita (panel), `duracion_minutos` se recalcula en la misma transacción.
 - Al cambiar la fecha o la hora, `recordatorio_enviado_en` vuelve a `NULL`.
 
 ### `cita_servicios`
-`id_cita_servicio`, `id_cita` (FK), `id_servicio` (FK), `precio` DECIMAL(8,2) (el precio del servicio en el momento de añadirlo a la cita).
+`id_cita_servicio`, `id_cita` (FK), `id_servicio` (FK), `precio` DECIMAL(8,2) (el precio del servicio en el momento de añadirlo a la cita), `duracion_minutos` (su duración en ese momento).
 - El total de una cita es la suma de `precio` de sus filas. No se guarda en ningún otro sitio.
+- `citas.duracion_minutos` es siempre la suma de `duracion_minutos` de sus filas. Cambiar la duración de un servicio no cambia las citas ya guardadas.
 
 ### `intentos_reserva`
 `id_intento_reserva`, `ip`, `creado_en`.
@@ -132,20 +141,22 @@ Son las mismas horas para todos los días abiertos.
 
 ## Reglas de disponibilidad (cómo decide el calendario)
 
-Una hora de un día está libre para la reserva pública **solo si se cumplen todas**:
+La duración de la cita es la suma de la duración de los servicios elegidos. Las horas de inicio que se ofrecen son, en cada franja, la hora de inicio de la franja y las siguientes cada `intervalo_minutos`. Una hora de inicio está libre para la reserva pública **solo si se cumplen todas**:
 
 1. La fecha está entre hoy + 2 días y hoy + 60 días (zona `Europe/Madrid`).
 2. Ese día de la semana está activo en `dias_semana`.
-3. La hora está activa en `horas`.
-4. Ningún bloqueo cubre ese día entero ni esa hora.
-5. No hay ninguna cita no cancelada en esa fecha y hora.
+3. La cita entera (de la hora de inicio a la de fin) cabe dentro de una misma franja.
+4. Ningún bloqueo cubre ese día entero ni se solapa con la cita.
+5. La cita no se solapa con ninguna cita no cancelada.
 
-El servidor aplica estas reglas al devolver las horas libres **y otra vez** al guardar la cita.
-Las citas creadas o movidas desde el panel pueden ir a cualquier fecha y a cualquier hora de la tabla `horas`; solo tienen que cumplir la regla 5.
+Sin servicios elegidos no se calculan horas. El servidor aplica estas reglas al devolver las horas libres **y otra vez** al guardar la cita, con la duración calculada en el servidor (nunca la que envíe el navegador).
+Las citas creadas o movidas desde el panel pueden ir a cualquier fecha y a cualquier hora de inicio en tramos de 15 minutos, también fuera de las franjas o en días bloqueados; solo tienen que cumplir la regla 5 y terminar el mismo día. Al añadir o quitar servicios en el panel también se comprueba la regla 5 con la duración nueva.
 
-**Dos reservas a la vez para la misma fecha y hora:**
+**Protección contra solapes al guardar:** cada vez que se crea una cita, se mueve o cambian sus servicios (web o panel), dentro de una transacción se bloquea primero la fila de `ajustes_horario` (`SELECT … FOR UPDATE`, que entienden MySQL 8.4 y MariaDB 10.11+); después se comprueba que no hay solape y se guarda. Así, dos guardados a la vez se hacen uno detrás de otro y nunca quedan dos citas solapadas.
+
+**Dos reservas a la vez que se solapan:**
 - La cita, la clienta (si es nueva) y sus servicios se guardan en **una sola transacción**: o se guarda todo o no se guarda nada.
-- La garantía final es la restricción única de `citas`: aunque dos peticiones pasen a la vez la comprobación previa, la base de datos solo acepta una. La app captura ese error y lo trata como "hora ocupada", nunca como un error genérico.
+- La garantía final es la protección contra solapes de arriba (y la restricción única para la misma hora de inicio): aunque dos peticiones lleguen a la vez, solo se guarda una. La app trata el rechazo como "hora ocupada", nunca como un error genérico.
 - A la persona que llega tarde no se le guarda nada de ese intento (ni cita, ni clienta nueva, ni servicios) y no se le envía ningún correo. Vuelve al formulario con el mensaje "Esa hora acaba de ocuparse, elige otra", conserva sus datos, el día y los servicios elegidos, la hora queda sin elegir y la lista de horas de ese día se recarga ya sin la hora ocupada.
 - El mensaje no da ningún dato de la otra cita.
 - En el panel pasa lo mismo al crear o mover una cita: si la hora se acaba de ocupar, no se guarda nada y se muestra "Esa hora ya tiene una cita, elige otra", conservando lo que se había rellenado.
@@ -174,9 +185,9 @@ Las citas creadas o movidas desde el panel pueden ir a cualquier fecha y a cualq
   - Texto y formularios: Lato, 16 px.
 - **Responsive:** toda la web, parte pública y panel, funciona en móvil y en ordenador. Por debajo de 1024 px de ancho se usa la versión móvil y desde 1024 px la de ordenador. Se comprueba siempre en 360 px y en 1440 px, y la página nunca obliga a desplazarse de lado.
 - **Panel en móvil:** el menú lateral se oculta; arriba queda una barra con el logo y un botón ☰ que abre y cierra el menú completo. Las tablas se muestran como tarjetas apiladas, una por fila, con sus datos y botones. Los popups ocupan toda la pantalla y se cierran igual que en ordenador. En servicios, la lista va arriba y el formulario del servicio elegido debajo.
-- **Reserva (móvil y ordenador):** los pasos van en este orden: 1. Tus datos (nombre, apellido, email y teléfono), 2. Fecha y hora (calendario y horas), 3. Servicios (uno por fila: casilla, nombre, descripción corta y precio). La tarjeta "Tu reserva" muestra el día y la hora ("Por elegir" si faltan), los servicios elegidos ("Aún no has elegido servicios" si no hay), el total, la casilla de privacidad y el botón "Reservar cita".
+- **Reserva (móvil y ordenador):** los pasos van en este orden: 1. Tus datos (nombre, apellido, email y teléfono), 2. Servicios (uno por fila: casilla, nombre, descripción corta, duración y precio), 3. Fecha y hora (calendario y horas). Los diseños `01` tienen los servicios al final: se siguen sus bloques y su estilo con este orden (no es una contradicción que haya que anotar). Hasta elegir algún servicio, el paso de fecha y hora pide elegir primero los servicios. La tarjeta "Tu reserva" muestra el día y la hora ("Por elegir" si faltan), los servicios elegidos ("Aún no has elegido servicios" si no hay), la duración total, el total, la casilla de privacidad y el botón "Reservar cita".
 - **Reserva en ordenador:** dos columnas. A la izquierda (unos dos tercios del ancho), los tres pasos uno debajo de otro, con el calendario y las horas lado a lado. A la derecha, la tarjeta "Tu reserva", fija al bajar (sticky, con un margen arriba) durante los tres pasos, que se para antes del pie de página sin taparlo. El resto de páginas públicas van centradas, con un ancho cómodo de lectura.
-- **Reserva en móvil:** una sola columna, sin nada fijo en pantalla. La tarjeta "Tu reserva" va al final, debajo de los servicios.
+- **Reserva en móvil:** una sola columna, sin nada fijo en pantalla. La tarjeta "Tu reserva" va al final, debajo de la fecha y la hora.
 - Contraste mínimo de 4,5:1 para el texto.
 - **Correos:** el mismo estilo oscuro que la web: fondo `#0F0E0C`, textos claros, títulos y botones dorados, con el **logo arriba** y el nombre de la empresa. Los diseños de correo de `disenos/` (`30` a `34`) tienen fondo claro: de ellos se siguen los bloques, el orden y los textos, pero los colores son los de la web (no es una contradicción que haya que anotar). El logo va incrustado en el propio correo (no se carga desde otra web) y lleva texto alternativo con el nombre de la empresa, para que el correo se entienda aunque el programa de correo oculte las imágenes. Como algunos programas cambian los fondos oscuros, el texto debe seguir leyéndose bien; se comprueba en Gmail y Outlook en la fase 19.
 
@@ -232,9 +243,9 @@ Las citas creadas o movidas desde el panel pueden ir a cualquier fecha y a cualq
 | `18-popup-ingresos-cliente.html` | Popup "Ver ingresos" sobre 17-clientes: total gastado, citas realizadas y lista de sus citas | 15 |
 | `18b-popup-editar-cliente.html` | Popup "Editar" sobre 17-clientes: ficha del cliente y "Guardar cambios" | 15 |
 | `19-mejores-clientes.html` | Los 10 clientes que más han gastado | 15 |
-| `20-servicios.html` | Servicios: formulario del servicio elegido a la izquierda (40 %) y lista a la derecha (60 %) con el botón "+ Nuevo servicio", flechas ↑ ↓ para ordenar y la línea de los 8 visibles | 7 |
+| `20-servicios.html` | Servicios: formulario del servicio elegido a la izquierda (40 %) y lista a la derecha (60 %) con el botón "+ Nuevo servicio", flechas ↑ ↓ para ordenar y la línea de los 8 visibles. El campo Duración no está en el diseño: se añade con su estilo (fase 8) | 7 |
 | `21-popup-nuevo-servicio.html` | Popup que abre "+ Nuevo servicio": mismos datos del servicio y botón "Guardar servicio" | 7 |
-| `22-horario.html` | Horas de cita y días de la semana | 8 |
+| `22-horario.html` | Horario. El diseño muestra una lista de horas: se adapta, con su estilo, a franjas de apertura (añadir, cambiar y quitar) e intervalo de las horas de inicio (15 o 30 minutos), más los días de la semana | 8 |
 | `23-dias-no-disponibles.html` | Crear bloqueos y listado de bloqueos | 9 |
 | `24-popup-citas-afectadas.html` | Aviso al bloquear con citas pendientes | 9 |
 | `25-empresa.html` | Datos de la empresa y logo | 6 |
@@ -258,7 +269,7 @@ Las citas creadas o movidas desde el panel pueden ir a cualquier fecha y a cualq
 | `19-mejores-clientes-movil.html` | Mejores clientes como tarjetas | 15 |
 | `20-servicios-movil.html` | Lista de servicios con flechas ↑ ↓ y la línea de los 8 visibles, y formulario debajo | 7 |
 | `21-popup-nuevo-servicio-movil.html` | Nuevo servicio a pantalla completa | 7 |
-| `22-horario-movil.html` | Horas y días de la semana, uno debajo del otro | 8 |
+| `22-horario-movil.html` | Horario adaptado igual que en ordenador: franjas, intervalo y días de la semana, uno debajo del otro | 8 |
 | `23-dias-no-disponibles-movil.html` | Bloqueos: formulario y tarjetas | 9 |
 | `24-popup-citas-afectadas-movil.html` | Aviso de citas afectadas a pantalla completa | 9 |
 | `25-empresa-movil.html` | Datos de la empresa y logo | 6 |
@@ -283,8 +294,9 @@ Las citas creadas o movidas desde el panel pueden ir a cualquier fecha y a cualq
 - (Las reglas de seguridad están en `security.md`.)
 
 ### De la app
-- Una sola cita por fecha y hora.
-- Una cita ocupa una hora aunque tenga varios servicios, y tiene siempre al menos un servicio.
+- Dos citas no canceladas nunca se solapan.
+- Una cita dura la suma de la duración de sus servicios y tiene siempre al menos un servicio.
+- Duración de cada servicio: de 15 minutos a 4 horas, en tramos de 15 minutos.
 - Reserva pública: desde hoy + 2 días hasta hoy + 60 días.
 - Máximo 2 usuarios del panel.
 - Los servicios no se borran (se desactivan) y las citas no se borran (se cancelan).
@@ -338,3 +350,4 @@ Las citas creadas o movidas desde el panel pueden ir a cualquier fecha y a cualq
 - 2026-12-30 – `empresa.nif` opcional: NIF, NIE o DNI (Javier)
 - 2026-12-30 – `servicios`: nombre único de 80 caracteres y precio de 0 € o más (Javier)
 - 2026-12-30 – Formularios: validación en el navegador y, si el servidor rechaza, misma pantalla con lo escrito (Javier)
+- 2026-12-30 – Duración por servicio, franjas de apertura con intervalo, citas sin solapes y reserva en el orden datos, servicios, fecha y hora (Javier)

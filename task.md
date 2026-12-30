@@ -267,19 +267,27 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 
 ---
 
-## Fase 8 – Horario
+## Fase 8 – Horario y duración de los servicios
 
-**Objetivo:** la empresa decide a qué horas trabaja y qué días de la semana abre.
+**Objetivo:** la empresa define cuánto dura cada servicio, sus franjas de apertura, cada cuánto se ofrecen las horas de inicio y qué días de la semana abre.
 
-**Diseños de referencia:** `22-horario` y `22-horario-movil`.
+**Diseños de referencia:** `22-horario` y `22-horario-movil`, adaptados a franjas según `specf.md`. Para el campo Duración, `20-servicios` y `21-popup-nuevo-servicio` (y sus `-movil`).
 
 **Tareas**
-- Página de horario: lista de horas (activar, desactivar, añadir) y días de la semana (activar, desactivar).
+- Base de datos según `specf.md`: `duracion_minutos` en `servicios`, `citas` y `cita_servicios`; tablas `franjas` y `ajustes_horario`; eliminar la tabla `horas`. Actualizar `schema.sql` y `datos_prueba.sql` (servicios con duraciones de ejemplo, franjas de 10:00 a 13:00 y de 18:00 a 21:00, intervalo de 30 minutos y citas con su duración). La IA da las sentencias para la base de datos local y el humano las ejecuta.
+- Campo Duración en el formulario y el popup de Servicios, y la duración en la lista.
+- Página de Horario: franjas de apertura (añadir, cambiar y quitar), intervalo de las horas de inicio (15 o 30 minutos) y días de la semana (activar y desactivar).
 
-**Criterios de aceptación** `(propuesta — confirmar)`
-- [ ] Se puede añadir una hora nueva (p. ej. 17:00), activarla y desactivarla; no se puede añadir una hora que ya existe.
+**Criterios de aceptación**
+- [ ] Un servicio se guarda con duraciones de 15 minutos y de 4 horas; se rechazan 0 minutos, 10 minutos, 1 hora y 10 minutos y 4 horas y 15 minutos. La duración se ve en la lista de servicios.
+- [ ] Tras aplicar el cambio de base de datos, los servicios que ya existían tienen una duración de 60 minutos, y cada cita existente tiene como duración la suma de sus servicios.
+- [ ] Cambiar la duración de un servicio no cambia la duración de las citas ya guardadas.
+- [ ] Se pueden añadir las franjas de 10:00 a 14:00 y de 16:00 a 20:00. Se rechazan con mensaje: una franja con el fin igual o anterior al inicio, una hora que no sea en tramos de 15 minutos (10:10) y una franja que se solape con otra (de 13:00 a 17:00).
+- [ ] Una franja se puede cambiar y quitar.
+- [ ] El intervalo de las horas de inicio se puede poner en 15 o 30 minutos; por defecto es 30.
 - [ ] Cada día de la semana, sábado y domingo incluidos, se puede activar y desactivar.
-- [ ] Al desactivar una hora que tiene citas pendientes, aparece el aviso de la fase 9 si ya existe; si no, se anota en el log para la fase 9.
+- [ ] Al cambiar o quitar una franja que deja fuera citas pendientes, aparece el aviso de la fase 9 si ya existe; si no, se anota en el log para la fase 9.
+- [ ] `schema.sql` y después `datos_prueba.sql` se cargan sin errores en una base vacía de MySQL 8.4; la tabla `horas` ya no existe y ningún código la usa.
 
 **Logs:** en `data-ai-public/logs/` (`fase-8-intento-1.md`, `fase-8-intento-2.md`…).
 
@@ -293,13 +301,13 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 
 **Tareas**
 - Página de días no disponibles: bloqueos de día suelto, rango y franja horaria.
-- Popup de aviso cuando un bloqueo o una hora desactivada afecta a citas pendientes.
+- Popup de aviso cuando un bloqueo o un cambio en las franjas de apertura afecta a citas pendientes.
 
 **Criterios de aceptación** `(propuesta — confirmar)`
-- [ ] Se puede crear un bloqueo de día suelto, uno de rango (p. ej. del 1 al 15 de agosto) y uno de franja (p. ej. 24/12 de 18:00 a 20:00, que bloquea las 18:00, 19:00 y 20:00).
-- [ ] Un bloqueo con fecha de fin anterior a la de inicio, o con hora "hasta" anterior a "desde", se rechaza.
+- [ ] Se puede crear un bloqueo de día suelto, uno de rango (p. ej. del 1 al 15 de agosto) y uno de franja (p. ej. 24/12 de 18:00 a 20:00): ese día no se puede reservar ninguna cita que se solape con ese tramo, pero sí una que termine a las 18:00 o empiece a las 20:00.
+- [ ] Un bloqueo con fecha de fin anterior a la de inicio, o con hora "hasta" igual o anterior a "desde", se rechaza.
 - [ ] Un bloqueo con inicio 25/12 y la fecha de fin vacía bloquea solo el 25/12: el 26/12 sigue disponible, y en el listado aparece como día suelto.
-- [ ] Al bloquear un día o franja, o desactivar una hora, que tiene citas pendientes, aparece un popup con el número de citas afectadas que recomienda hablar con las clientas; si se confirma, se guarda y las citas siguen en pie.
+- [ ] Al bloquear un día o franja, o al cambiar las franjas de apertura, de forma que queden afectadas citas pendientes, aparece un popup con el número de citas afectadas que recomienda hablar con las clientas; si se confirma, se guarda y las citas siguen en pie.
 - [ ] Al borrar un bloqueo, esas fechas y horas vuelven a estar disponibles.
 - [ ] En un móvil de 360 px, los bloqueos se ven como tarjetas y el popup ocupa toda la pantalla.
 
@@ -315,24 +323,26 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 
 **Tareas**
 - Página pública con el formulario por pasos, el calendario dinámico y la tarjeta "Tu reserva".
-- Consulta de horas disponibles por día (devuelve solo horas).
+- Consulta de horas disponibles por día y por servicios elegidos (devuelve solo horas de inicio; la duración la calcula el servidor).
 - Lista de servicios con los 8 primeros visibles y el botón "Ver todos".
 
 **Criterios de aceptación** `(propuesta — confirmar)`
 - [ ] La página pública solo tiene el formulario de reserva y los enlaces a las páginas legales; no hay enlace al panel.
-- [ ] En móvil y en ordenador, la reserva sigue este orden: 1. Tus datos, 2. Fecha y hora, 3. Servicios.
+- [ ] En móvil y en ordenador, la reserva sigue este orden: 1. Tus datos, 2. Servicios, 3. Fecha y hora.
+- [ ] Sin servicios elegidos, el paso Fecha y hora pide elegir primero los servicios y no muestra horas.
 - [ ] La reserva no tiene campo de observaciones ni ningún otro campo de texto libre.
 - [ ] Si hoy es día 19, en el calendario el 19 y el 20 están deshabilitados y el 21 se puede elegir; los días a más de 60 días vista tampoco se pueden elegir.
 - [ ] Los días de la semana desactivados y los días bloqueados enteros aparecen deshabilitados.
-- [ ] Al pinchar un día, solo aparecen las horas activas sin cita no cancelada y sin bloqueo de franja.
+- [ ] Al pinchar un día, solo aparecen las horas de inicio en las que la cita entera cabe dentro de una franja sin solaparse con ninguna cita no cancelada ni con un bloqueo de franja. Ejemplo con la franja de 10:00 a 14:00, intervalo de 30 minutos, servicios que suman 1 hora y 30 minutos y una cita de 11:00 a 12:00: solo aparecen las 12:00 y las 12:30.
+- [ ] Si tras elegir hora se cambian los servicios y la cita ya no cabe, la hora se quita y se avisa; si sigue cabiendo, se mantiene.
 - [ ] Al cancelar una cita (desde la base de datos de pruebas en esta fase), su hora vuelve a aparecer.
 - [ ] La respuesta de horas disponibles no contiene ningún dato de clientes ni de citas.
 - [ ] Con 20 servicios activos de prueba, se ven los 8 primeros en el orden del panel y el botón "Ver todos los servicios (20)", que despliega los otros 12. Con 8 o menos servicios activos, el botón no aparece.
 - [ ] Un servicio marcado entre los desplegados con "Ver todos" se suma al total y aparece en "Tu reserva" igual que los demás.
 - [ ] Cambiar el orden de los servicios en el panel cambia el orden en la reserva al recargar.
-- [ ] Sin día elegido, la tarjeta "Tu reserva" muestra "Por elegir" en día y hora; sin servicios, "Aún no has elegido servicios" y el total en 0,00 €.
-- [ ] En un ordenador de 1440 px, los pasos van a la izquierda y la tarjeta "Tu reserva" a la derecha, como en `01-reserva-escritorio`. Desde el paso 1 hasta el final del paso 3, al bajar por la página la tarjeta se ve en todo momento y no tapa el pie de página. Muestra el día, la hora, los servicios elegidos y el total actualizados, la casilla de privacidad y el botón "Reservar cita".
-- [ ] En un móvil de 360 px, ninguna tarjeta queda fija en pantalla: la tarjeta "Tu reserva" (día y hora, servicios elegidos, total, casilla de privacidad y botón "Reservar cita") aparece al final, debajo de los servicios.
+- [ ] Sin día elegido, la tarjeta "Tu reserva" muestra "Por elegir" en día y hora; sin servicios, "Aún no has elegido servicios" y el total en 0,00 €. Con servicios, muestra también la duración total.
+- [ ] En un ordenador de 1440 px, los pasos van a la izquierda y la tarjeta "Tu reserva" a la derecha, como en `01-reserva-escritorio`. Desde el paso 1 hasta el final del paso 3, al bajar por la página la tarjeta se ve en todo momento y no tapa el pie de página. Muestra el día, la hora, los servicios elegidos, la duración y el total actualizados, la casilla de privacidad y el botón "Reservar cita".
+- [ ] En un móvil de 360 px, ninguna tarjeta queda fija en pantalla: la tarjeta "Tu reserva" (día y hora, servicios elegidos, duración, total, casilla de privacidad y botón "Reservar cita") aparece al final, debajo de la fecha y la hora.
 - [ ] Al estrechar o ensanchar la ventana, la página pasa de una versión a otra sin perder lo que ya se había escrito ni el día y la hora elegidos.
 
 **Logs:** en `data-ai-public/logs/` (`fase-10-intento-1.md`, `fase-10-intento-2.md`…).
@@ -352,10 +362,10 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 
 **Criterios de aceptación** `(propuesta — confirmar)`
 - [ ] Se rechaza con mensaje en español: nombre o apellido de menos de 3 caracteres; email sin @ o sin punto después de la @; teléfono que no sea español de 9 dígitos (+34 opcional); ningún servicio elegido; casilla de privacidad sin marcar.
-- [ ] Con la reserva abierta en dos pestañas y la misma fecha y hora elegidas en las dos: al enviar la primera se guarda la cita; al enviar la segunda no se guarda nada y vuelve al formulario con "Esa hora acaba de ocuparse, elige otra", con sus datos, el día y los servicios conservados, la hora sin elegir y esa hora ya fuera de la lista.
+- [ ] Con la reserva abierta en dos pestañas y elegidas en ellas dos citas que se solapan (p. ej. a las 10:00 con servicios de 1 hora y 30 minutos, y a las 11:00): al enviar la primera se guarda la cita; al enviar la segunda no se guarda nada y vuelve al formulario con "Esa hora acaba de ocuparse, elige otra", con sus datos, el día y los servicios conservados, la hora sin elegir y esa hora ya fuera de la lista.
 - [ ] Si en esa segunda pestaña se usó un email nuevo, después del rechazo no existe esa clienta en `clientes` ni hay filas nuevas en `cita_servicios` (comprobado en HeidiSQL).
-- [ ] Al enviar dos reservas para la misma fecha y hora exactamente a la vez (prueba con dos peticiones simultáneas, en local y con datos ficticios), en la base de datos queda una sola cita para esa fecha y hora y la otra petición recibe "Esa hora acaba de ocuparse, elige otra", no la página de error.
-- [ ] Enviar a mano (sin usar el calendario) un día no permitido, una hora ocupada o una hora desactivada se rechaza en el servidor.
+- [ ] Al enviar exactamente a la vez dos reservas que se solapan (prueba con dos peticiones simultáneas, en local y con datos ficticios), en la base de datos queda una sola de las dos citas y la otra petición recibe "Esa hora acaba de ocuparse, elige otra", no la página de error.
+- [ ] Enviar a mano (sin usar el calendario) un día no permitido, una hora que se solapa con otra cita, una hora que no está en las horas de inicio ofrecidas o una cita que no cabe en su franja se rechaza en el servidor. La duración de la cita la calcula siempre el servidor a partir de los servicios: un valor de duración enviado por el navegador se ignora.
 - [ ] Se pueden elegir varios servicios; el total en € que se ve antes de enviar coincide con el guardado.
 - [ ] Cambiar después el precio de un servicio no cambia el total de las citas ya guardadas.
 - [ ] Un email con 3 citas pendientes futuras no puede reservar una cuarta desde la web.
@@ -432,15 +442,15 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 **Criterios de aceptación** `(propuesta — confirmar)`
 - [ ] El listado muestra fecha, hora, nombre del cliente, servicios, total y estado, ordenado por fecha.
 - [ ] Escribir un email en el buscador muestra todas las citas de ese email.
-- [ ] Se puede crear una cita para cualquier fecha (también hoy, mañana o un día bloqueado), pero nunca en una fecha y hora que ya tiene otra cita no cancelada.
+- [ ] Se puede crear una cita para cualquier fecha (también hoy, mañana o un día bloqueado), con la hora de inicio en tramos de 15 minutos (también fuera de las franjas), pero nunca solapándose con otra cita no cancelada.
 - [ ] Se pueden cambiar fecha, hora, servicios y estado; no existe ninguna opción para borrar una cita.
-- [ ] Mover una cita a una fecha y hora ocupadas se rechaza.
-- [ ] Si mientras se crea o se edita una cita en el panel esa fecha y hora se reservan desde la web (prueba con dos pestañas), al guardar no se guarda nada y se muestra "Esa hora ya tiene una cita, elige otra", sin perder lo rellenado.
+- [ ] Mover una cita a una fecha y hora en la que se solaparía con otra se rechaza.
+- [ ] Si mientras se crea o se edita una cita en el panel se reserva desde la web una cita que se solapa con ella (prueba con dos pestañas), al guardar no se guarda nada y se muestra "Esa hora ya tiene una cita, elige otra", sin perder lo rellenado.
 - [ ] Crear una cita desde el panel no envía ningún correo: ni confirmación a la clienta ni aviso a la empresa.
 - [ ] Una cita creada desde el panel recibe el recordatorio igual que las de la web. Si se crea para hoy o mañana, con menos de 24 h de antelación, el recordatorio sale en la siguiente ejecución de `scripts/recordatorios.php`, siempre que siga pendiente y no haya pasado.
 - [ ] Al cambiar la fecha u hora de una cita no se envía ningún correo de cambio, y el recordatorio se envía según la fecha nueva aunque ya se hubiera enviado el de la fecha anterior.
-- [ ] Añadir un servicio lo añade con el precio actual y sube el total; quitarlo baja el total; no se puede dejar una cita sin servicios.
-- [ ] Marcar una cita como cancelada deja su hora libre en el calendario público.
+- [ ] Añadir un servicio lo añade con el precio y la duración actuales y suben el total y la duración; quitarlo los baja; no se puede dejar una cita sin servicios. Si con la duración nueva la cita se solaparía con otra, se rechaza con mensaje y no cambia nada.
+- [ ] Marcar una cita como cancelada deja libre su tramo en el calendario público.
 - [ ] Los estados posibles son pendiente, realizada (= pagada), cancelada y no presentado, y solo se cambian desde el panel.
 - [ ] Las citas con fecha pasada que siguen en pendiente aparecen resaltadas.
 - [ ] En un móvil de 360 px, las citas se ven como tarjetas, y crear y editar una cita se puede hacer entero desde el móvil.
@@ -606,3 +616,4 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 - 2026-12-30 – Fase 6: campo "NIF / DNI" opcional (Javier)
 - 2026-12-30 – Confirmados los criterios de la fase 7, con nombre único de 80 caracteres y precio de 0 € permitido (Javier)
 - 2026-12-30 – Criterio común: validación en el navegador antes de enviar y, si el servidor rechaza, misma pantalla con lo escrito (Javier)
+- 2026-12-30 – Fase 8 rehecha y confirmada: duración por servicio, franjas de apertura e intervalo; fases 9, 10, 11 y 14 adaptadas a citas sin solapes y al orden datos, servicios, fecha y hora (Javier)
