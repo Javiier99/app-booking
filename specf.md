@@ -95,7 +95,7 @@ Solo los nombres; los valores reales nunca salen del `.env`.
 `id_intento_login`, `email`, `ip`, `exito`, `creado_en`.
 
 ### `servicios`
-`id_servicio`, `nombre`, `descripcion` VARCHAR(300), `precio` DECIMAL(8,2), `activo`, `orden` (posición en la lista: 1 es el primero), `creado_en`, `actualizado_en`.
+`id_servicio`, `nombre` VARCHAR(80) (único, sin distinguir mayúsculas ni tildes), `descripcion` VARCHAR(300), `precio` DECIMAL(8,2) (0 o más), `activo`, `orden` (posición en la lista: 1 es el primero), `creado_en`, `actualizado_en`.
 - La reserva muestra los servicios activos ordenados por `orden`. Un servicio nuevo recibe el siguiente número tras el último. Las flechas del panel intercambian la posición con el de al lado.
 
 ### `horas`
@@ -335,3 +335,4 @@ Las citas creadas o movidas desde el panel pueden ir a cualquier fecha y a cualq
 - 2026-12-27 – Colores de estado verde y ámbar; invitación solo con email y nombre al activar (Javier)
 - 2026-12-29 – Logo de los correos: copia reducida creada al subir el logo (GD) (Javier)
 - 2026-12-30 – `empresa.nif` opcional: NIF, NIE o DNI (Javier)
+- 2026-12-30 – `servicios`: nombre único de 80 caracteres y precio de 0 € o más (Javier)

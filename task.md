@@ -249,9 +249,10 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 **Tareas**
 - Página de servicios: crear, editar, activar, desactivar y ordenar con flechas.
 
-**Criterios de aceptación** `(propuesta — confirmar)`
+**Criterios de aceptación**
 - [ ] Se crea un servicio con nombre, descripción y precio; una descripción de más de 300 caracteres se rechaza con mensaje.
-- [ ] Un precio negativo o no numérico se rechaza.
+- [ ] El nombre es obligatorio, de 80 caracteres como máximo, y no puede repetirse: crear o renombrar un servicio con el nombre de otro (sin distinguir mayúsculas ni tildes, p. ej. "Manicura" y "manicura") se rechaza con mensaje, sin perder lo escrito.
+- [ ] Un precio negativo o no numérico se rechaza; un precio de 0 € se acepta. Se acepta la coma como separador decimal (`25,50`).
 - [ ] En la página de servicios se puede elegir cualquier servicio de la lista (activo o desactivado) para modificarlo en el formulario de la izquierda.
 - [ ] Cada servicio de la lista tiene flechas ↑ ↓ que lo suben o bajan una posición; el primero no puede subir y el último no puede bajar. El nuevo orden se guarda en el campo `orden` y se mantiene al recargar.
 - [ ] En la lista aparece una línea tras el 8.º servicio activo, con el texto "Hasta aquí se ve sin pulsar 'Ver todos'". Los desactivados no cuentan para esos 8.
@@ -602,3 +603,4 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 - 2026-12-27 – Fase 5: invitación solo con email y nombre al activar (Javier)
 - 2026-12-29 – Confirmados los criterios de la fase 6, con validaciones de los datos y logo reducido para los correos (Javier)
 - 2026-12-30 – Fase 6: campo "NIF / DNI" opcional (Javier)
+- 2026-12-30 – Confirmados los criterios de la fase 7, con nombre único de 80 caracteres y precio de 0 € permitido (Javier)
