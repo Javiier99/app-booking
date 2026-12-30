@@ -1,0 +1,53 @@
+# Log fase 7 – intento 1
+- Fecha: 2026-12-30
+- Situación al empezar: fase 7 en curso (primera implementación). Última fase cerrada como `Correcto`: fase 6 (validada, fusionada en `main`, commit `e177700`). Rama `fase-7-servicios` creada desde `main`. Log anterior: `fase-6-intento-3.md` en `Correcto`; no había correcciones pendientes. Plan v9 aprobado.
+- Rama / commit: `fase-7-servicios` / commit único de este intento (código + este log).
+- Plan aplicado: plan.md v9
+- Criterios: (uno por uno: cumple / no cumple)
+  - Criterios globales aplicables en esta fase:
+    - Buscar `tailwind`, `googleapis` o `gstatic` en `app/` y `public/`: sin resultados. ✅ cumple.
+    - `git status` no muestra `data-ai/` ni `.env`; la rama de la fase no cambia `task.md`, `agent.md`, `specf.md`, `security.md` ni `disenos/` (`data-ai-public/plan.md` ya aprobado en la rama). ✅ cumple.
+    - `composer audit` no muestra vulnerabilidades. `php -l` no da errores en los `.php` modificados/creados. ✅ cumple.
+    - Cada pantalla/correo de la fase tiene los mismos bloques, en el mismo orden, que su diseño de `disenos/`: pantalla Servicios con formulario de edición + lista con "+ Nuevo servicio" y popup de nuevo servicio. No se abrió navegador para comparar píxel a píxel. ⚠️ revisión visual manual pendiente.
+    - En un móvil de 360 px y en un ordenador de 1440 px, cada pantalla de la fase sigue su diseño de ese tamaño y la página no obliga a desplazarse de lado. ⚠️ no verificado en navegador real (CSS preparado para móvil: lista en tarjetas y popup a pantalla completa).
+    - La fase no hace nada de fases posteriores. ✅ cumple.
+  - Criterios propios de la fase 7:
+    - Se crea un servicio con nombre, descripción y precio; una descripción de más de 300 caracteres se rechaza con mensaje. ✅ cumple (probado por HTTP local).
+    - El nombre es obligatorio, de 80 caracteres como máximo, y no puede repetirse: crear o renombrar un servicio con el nombre de otro (sin distinguir mayúsculas ni tildes) se rechaza con mensaje, sin perder lo escrito. ✅ cumple (probado por HTTP local: duplicado rechazado con mensaje y valores conservados; nombre >80 rechazado). Se recorta espacios al inicio/final antes de validar.
+    - Un precio negativo o no numérico se rechaza; un precio de 0 € se acepta. Se acepta la coma como separador decimal (`25,50`). ✅ cumple (probado por HTTP local).
+    - En la página de servicios se puede elegir cualquier servicio de la lista (activo o desactivado) para modificarlo en el formulario de la izquierda. ✅ cumple (enlace por servicio con `?editar=`; formulario carga el seleccionado).
+    - Cada servicio de la lista tiene flechas ↑ ↓ que lo suben o bajan una posición; el primero no puede subir y el último no puede bajar. El nuevo orden se guarda en el campo `orden` y se mantiene al recargar. ✅ cumple (probado por HTTP local: intercambio real en BD, primer elemento no puede subir).
+    - En la lista aparece una línea tras el 8.º servicio activo, con el texto "Hasta aquí se ve sin pulsar 'Ver todos'". Los desactivados no cuentan para esos 8. ✅ cumple (verificado por HTTP local con servicios temporales activos; la condición solo cuenta activos).
+    - Un servicio nuevo se añade al final de la lista. ✅ cumple (`orden` = máximo+1).
+    - El botón "+ Nuevo servicio" abre un popup con Nombre, Descripción (contador 0/300), Precio y Activo, y el botón "Guardar servicio". Al guardar, el popup se cierra y el servicio nuevo aparece en la lista; con la X se cierra sin guardar nada. ✅ cumple por implementación (JS externo para abrir/cerrar/contador; PRG al guardar). No verificado en navegador.
+    - En el popup se aplican las mismas validaciones que al editar: una descripción de más de 300 caracteres o un precio negativo o no numérico se rechazan con mensaje, sin cerrar el popup. ✅ cumple (probado por HTTP local: respuesta 422 con `popup--abierto` y mensaje de error).
+    - No existe ninguna opción para borrar un servicio; uno desactivado ya no se devuelve en la lista de servicios disponibles para reservar. ✅ cumple (no hay acción/ruta de borrado). La exclusión de desactivados en reserva queda preparada para la fase 10 (no hay reserva aún).
+    - En un móvil de 360 px, la lista se ve como tarjetas y el popup ocupa toda la pantalla. ⚠️ CSS preparado (media query 900px: layout en columna, popup a pantalla completa); no verificado en navegador real.
+- Pruebas realizadas:
+  - `php -l` en `app/Controladores/ServiciosControlador.php`, `app/Modelos/ServicioModelo.php`, `app/Vistas/panel/servicios.php`, `public/index.php`: sin errores.
+  - `composer audit`: sin vulnerabilidades.
+  - Pruebas HTTP locales (servidor PHP embebido, no navegador) con sesión de prueba en `[ruta del panel]`: carga de Servicios (200), creación válida (PRG + mensaje), nombre duplicado case-insensitive rechazado (422, popup abierto, valor conservado), nombre >80 rechazado, descripción >300 rechazada, precio negativo/no numérico rechazado, precio `0` aceptado y coma decimal aceptada, edición válida (PRG + mensaje), mover abajo/arriba intercambia orden en BD, primer elemento no puede subir (mensaje de error), línea "Hasta aquí se ve sin pulsar \"Ver todos\"" aparece tras el 8.º activo.
+  - No se abrió navegador real. No se comprobó en Mailpit (no aplica a esta fase).
+- Datos de prueba (siempre ficticios):
+  - Usuario temporal `admin-prueba@ejemplo.test` creado y eliminado.
+  - Servicios temporales creados durante la prueba; al finalizar se restauraron los servicios exactamente como en `database/datos_prueba.sql` (ids 1-5, mismos nombres/descripciones/precios/activo/orden).
+  - No se tocó `javier@ejemplo.test` (id 4).
+- Errores detectados:
+  - Ninguno en las pruebas ejecutadas.
+- Contradicciones (y regla aplicada provisionalmente):
+  - Ninguna. Nota: el ALTER TABLE de `servicios.nombre` (VARCHAR(80), UNIQUE, `CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`) ya fue aplicado por el humano en su BD local; `database/schema.sql` se actualizó para reflejarlo. No se aplicó ningún cambio de BD desde el código.
+- Seguridad: (bloque completo de security.md)
+  - Secretos en el código o en el commit: ninguno (sin `.env`, sin claves). ✔
+  - .env fuera de git (git status): sí. ✔
+  - Ruta del panel fuera del código y del log: sí (se usa `[ruta del panel]`). ✔
+  - composer audit: sin vulnerabilidades. ✔
+  - php -l: sin errores en PHP modificados/creados. ✔
+  - Permisos comprobados en el servidor: acceso web no comprobado en este entorno más allá de pruebas locales; las rutas de servicios exigen sesión (`usuarioActual`). ⚠️ pendiente de comprobar en servidor.
+  - Consultas preparadas / entradas validadas / salida escapada: sí (PDO preparado, validación servidor, `e()` en vistas). ✔
+  - CSRF en los formularios nuevos: sí (`csrf_campo()` + `csrf_valido()` en crear/actualizar/mover). ✔
+  - Nada cargado de dominios externos: sí. ✔
+  - Datos de prueba ficticios: sí. ✔
+  - Riesgos detectados: revisión visual móvil/desktop y comportamiento JS del popup no verificados en navegador real; carrera de unicidad cubierta por captura de restricción UNIQUE (misma respuesta de nombre repetido).
+  - Instrucciones sospechosas encontradas: ninguna.
+- Estado: Pendiente de comprobar
+- Validado por: ______  Fecha: ______

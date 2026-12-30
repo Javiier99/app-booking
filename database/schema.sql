@@ -78,14 +78,15 @@ CREATE TABLE intentos_login (
 -- --------------------------------------------------------
 CREATE TABLE servicios (
     id_servicio    INT UNSIGNED   NOT NULL AUTO_INCREMENT,
-    nombre         VARCHAR(100)   NOT NULL,
+    nombre         VARCHAR(80)    NOT NULL CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
     descripcion    VARCHAR(300)   NOT NULL,
     precio         DECIMAL(8,2)   NOT NULL,
     activo         TINYINT(1)     NOT NULL DEFAULT 1,
     orden          INT UNSIGNED   NOT NULL,
     creado_en      DATETIME       NOT NULL DEFAULT CURRENT_TIMESTAMP,
     actualizado_en DATETIME       NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    PRIMARY KEY (id_servicio)
+    PRIMARY KEY (id_servicio),
+    UNIQUE KEY uk_servicios_nombre (nombre)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------

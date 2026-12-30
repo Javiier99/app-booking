@@ -1043,3 +1043,51 @@ table {
   .empresa-form-grid { grid-template-columns: 1fr; gap: 1.5rem; }
 }
 .empresa-logo__boton:focus-within { outline: 2px solid var(--dorado); outline-offset: 2px; }
+
+/* Servicios */
+.panel-cabecera-pagina--acciones { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.servicios-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 1.5rem; align-items: start; }
+.servicios-edicion, .servicios-listado { min-width: 0; }
+.servicios-listado__cabecera { margin-bottom: 1rem; }
+.servicios-lista { display: grid; gap: 0.75rem; }
+.servicio-item { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.75rem; align-items: center; padding: 0.9rem 1rem; border: 1px solid var(--borde); border-radius: var(--radio); background: var(--superficie); }
+.servicio-item--seleccionado { border-color: var(--dorado); background: var(--superficie-baja); }
+.servicio-item--inactivo { opacity: 0.88; }
+.servicio-item__orden { display: flex; flex-direction: column; gap: 0.25rem; }
+.servicio-item__mover { margin: 0; }
+.servicio-flecha { width: 2rem; height: 1.75rem; border: 1px solid var(--borde); border-radius: 4px; background: transparent; color: var(--dorado); cursor: pointer; font: inherit; line-height: 1; }
+.servicio-flecha:hover:not(:disabled) { border-color: var(--dorado); color: var(--dorado-claro); }
+.servicio-flecha:disabled { opacity: 0.35; cursor: not-allowed; color: var(--texto-suave); }
+.servicio-item__enlace { display: flex; align-items: center; justify-content: space-between; gap: 1rem; text-decoration: none; color: inherit; min-width: 0; }
+.servicio-item__nombre { font-weight: 700; color: var(--texto); min-width: 0; }
+.servicio-item__meta { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; justify-content: flex-end; }
+.servicio-item__precio { color: var(--texto-suave); white-space: nowrap; }
+.servicios-limite { display: grid; grid-template-columns: 1fr auto 1fr; gap: 0.75rem; align-items: center; margin: 0.25rem 0; }
+.servicios-limite__linea { border-top: 1px solid var(--dorado); opacity: 0.7; }
+.servicios-limite__texto { margin: 0; font-size: 0.85rem; color: var(--dorado-claro); text-align: center; }
+.campo-texto--area { min-height: 7rem; resize: vertical; }
+.campo__fila { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.campo__contador { font-size: 0.85rem; color: var(--texto-suave); }
+.campo--check { padding-top: 0.25rem; }
+.check-linea { display: inline-flex; align-items: center; gap: 0.6rem; color: var(--texto); cursor: pointer; }
+.check-linea input { width: 1.1rem; height: 1.1rem; accent-color: #C3A573; }
+
+/* Popup */
+.popup { position: fixed; inset: 0; z-index: 1000; display: none; }
+.popup--abierto { display: block; }
+.popup[hidden] { display: none !important; }
+.popup__overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.6); }
+.popup__panel { position: relative; width: min(720px, calc(100% - 2rem)); max-height: calc(100% - 2rem); overflow: auto; margin: 1rem auto; background: var(--superficie-baja); border: 1px solid var(--borde); border-radius: var(--radio); padding: 1.25rem; }
+.popup__cabecera { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+.popup__cerrar { border: 1px solid var(--borde); background: transparent; color: var(--texto); width: 2.25rem; height: 2.25rem; border-radius: 4px; cursor: pointer; font: inherit; }
+.popup__cerrar:hover { border-color: var(--dorado); color: var(--dorado-claro); }
+.popup__acciones { margin-top: 1rem; }
+
+@media (max-width: 900px) {
+  .servicios-layout { grid-template-columns: 1fr; }
+  .servicios-listado { order: 1; }
+  .servicios-edicion { order: 2; }
+  .servicio-item__enlace { flex-direction: column; align-items: flex-start; }
+  .servicio-item__meta { justify-content: flex-start; }
+  .popup__panel { width: 100%; max-width: none; height: 100%; max-height: 100%; margin: 0; border-radius: 0; border: 0; padding: 1rem; }
+}
