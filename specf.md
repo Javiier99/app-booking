@@ -14,7 +14,7 @@
   - `vlucas/phpdotenv`: lectura del `.env`.
 - **Funciones nativas de PHP que se usan en lugar de librerías:** PDO (base de datos), `password_hash` / `password_verify` (contraseñas), `random_bytes` (tokens), `random_int` (palabras de la frase de recuperación), `finfo` (tipo real de los archivos subidos), extensión GD (crear una sola vez, al subir el logo, su copia reducida para los correos).
 - **Entorno local:** Laragon (Windows) con MySQL 8.4, y HeidiSQL para ver y manejar la base de datos.
-- **Producción:** hosting compartido. PENDIENTE: proveedor (ver "Pendiente de decidir").
+- **Producción:** Hostinger, plan Premium de hosting web (hosting compartido con SSH, cron, Git y copias de seguridad semanales). Lo que queda por confirmar con Hostinger está en "Pendiente de decidir".
 - **Control de versiones:** Git + GitHub, repositorio **público**.
 - **Idioma:** español. **Moneda:** euro, con formato `25,00 €`. **Fechas:** `dd/mm/aaaa`.
 - **Zona horaria:** `Europe/Madrid` en todos los cálculos de fechas y horas.
@@ -47,8 +47,10 @@ app-booking-sister/
 ├── scripts/              ← solo por línea de comandos
 │   ├── instalar.php      ← crea la primera cuenta del panel
 │   ├── recordatorios.php ← recordatorio de 24 h (cron)
-│   └── anonimizar.php    ← RGPD: anonimiza clientes de más de 3 años y borra IPs de más de 30 días (cron diario)
+│   ├── anonimizar.php    ← RGPD: anonimiza clientes de más de 3 años y borra IPs de más de 30 días (cron diario)
+│   └── copia_seguridad.php ← copia diaria de la base de datos (cron diario)
 ├── storage/logs/         ← logs del servidor, no se suben (no confundir con data-ai-public/logs/)
+├── storage/copias/       ← copias de seguridad de la base de datos; no se suben y no son accesibles desde la web
 └── public/               ← ÚNICA carpeta accesible desde la web
     ├── index.php
     ├── css/  js/  fonts/
@@ -322,6 +324,7 @@ Las citas creadas o movidas desde el panel pueden ir a cualquier fecha y a cualq
 - **Correo en local:** los correos van a un capturador local, nunca a direcciones reales. La IA propone cuál en el plan (por ejemplo, Mailpit o el que trae Laragon) y el humano lo aprueba al aprobar el plan. Es una herramienta del equipo, no una librería del proyecto.
 - **Recordatorios:** `php scripts/recordatorios.php`. En producción, por cron cada 15 minutos `(propuesta — confirmar)`.
 - **Anonimización y limpieza:** `php scripts/anonimizar.php`. Anonimiza los clientes de más de 3 años y borra los registros de `intentos_login` e `intentos_reserva` de más de 30 días. En producción, por cron una vez al día.
+- **Copia de seguridad diaria:** `php scripts/copia_seguridad.php`. Hace una copia completa de la base de datos con PDO (sin depender de `mysqldump` ni de `exec`), comprimida, en `storage/copias/`, y borra las de más de 14 días. En producción, por cron una vez al día, de madrugada. Complementa a las copias semanales de Hostinger, que no son diarias en el plan Premium. Una vez al mes, el humano descarga la copia más reciente a su ordenador, fuera del proyecto.
 - **Antes de cerrar cada fase (obligatorio):**
   1. Pruebas manuales de todos los criterios de la fase.
   2. `composer audit` sin vulnerabilidades.
@@ -330,9 +333,11 @@ Las citas creadas o movidas desde el panel pueden ir a cualquier fecha y a cualq
 - **Despliegue:** fase 19 de `task.md` (la última). Los pasos concretos para el hosting elegido los escribe la IA en `data-ai-public/publicacion.md`; los ejecuta el humano.
 
 ## Pendiente de decidir
-- Proveedor de hosting y si permite: cron, raíz web en `public/` o carpeta fuera de `public_html`, HTTPS, PHP 8.2+, MySQL 8.4+ o MariaDB 10.11+ y terminal o SSH para los scripts, y la extensión GD de PHP (para la copia reducida del logo de los correos).
-- Sin cron no hay recordatorio de 24 h: si el hosting no lo tiene, hay que decidir una alternativa.
-- La fase 19 (publicación) no empieza hasta que el hosting y el dominio estén decididos y escritos aquí.
+- **Hosting elegido:** Hostinger, plan Premium. Confirmado en su tabla de planes: SSH, cron ilimitados, Git, varias versiones de PHP y 10 bases de datos de 3 GB. Sin copias diarias (por eso existe `scripts/copia_seguridad.php`).
+- **Por confirmar con Hostinger antes de la fase 19:** la versión de la base de datos (debe ser MySQL 8.4+ o MariaDB 10.11+; si es menor, se decide antes de publicar), que la extensión GD de PHP está activa, que Composer funciona por SSH, que los cron pueden ejecutar `php ruta/al/script.php` y que la raíz web del dominio puede ser `public/` (o que `public_html` puede ser un enlace a `public/`).
+- El plan permite 3 sitios web en la misma cuenta. La app tiene su propia base de datos y su propio usuario, sin permisos sobre las bases de los otros sitios.
+- **Dominio:** `mdrnails.es`, registrado en Loading (loading.es); el hosting es Hostinger. Se apunta a Hostinger antes de publicar: cambiando solo su registro A (y `www`) si el dominio ya tiene correo u otros servicios, o cambiando sus servidores DNS a los de Hostinger si no los tiene. Pendiente: saber si el dominio ya tiene correo. El dominio gratis del plan no hace falta (si se reclama, solo es gratis el primer año).
+- La fase 19 (publicación) no empieza hasta que lo anterior esté confirmado y el dominio decidido y escrito aquí.
 - Dominio y cuenta de correo para el SMTP de producción (no impiden empezar: con `MAIL_ADDRESS` vacío la web funciona sin enviar correos).
 
 ## Historial de cambios
@@ -351,3 +356,5 @@ Las citas creadas o movidas desde el panel pueden ir a cualquier fecha y a cualq
 - 2026-12-30 – `servicios`: nombre único de 80 caracteres y precio de 0 € o más (Javier)
 - 2026-12-30 – Formularios: validación en el navegador y, si el servidor rechaza, misma pantalla con lo escrito (Javier)
 - 2026-12-30 – Duración por servicio, franjas de apertura con intervalo, citas sin solapes y reserva en el orden datos, servicios, fecha y hora (Javier)
+- 2026-12-31 – Hosting: Hostinger Premium; copia de seguridad diaria propia con `scripts/copia_seguridad.php` (Javier)
+- 2026-12-31 – Dominio: `mdrnails.es`, registrado en Loading; hosting en Hostinger (Javier)
