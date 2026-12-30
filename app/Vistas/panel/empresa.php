@@ -48,14 +48,14 @@ $errorCampo = static function (string $campo) use ($errores): string {
       <section class="panel-tarjeta" aria-labelledby="datos-empresa">
         <h2 class="tarjeta__titulo" id="datos-empresa">Datos de la empresa</h2>
 
-        <form method="post" action="<?= e($rutaAdmin . '/empresa/guardar') ?>" enctype="multipart/form-data" class="login-formulario panel-form">
+        <form method="post" action="<?= e($rutaAdmin . '/empresa/guardar') ?>" enctype="multipart/form-data" class="login-formulario panel-form" data-validar novalidate>
           <?= csrf_campo() ?>
 
           <div class="empresa-form-grid">
             <div class="empresa-form-grid__campos">
               <div class="campo">
                 <label class="campo__etiqueta" for="nombre">Nombre</label>
-                <input class="campo-texto<?= $errorCampo('nombre') !== '' ? ' campo-texto--error' : '' ?>" id="nombre" name="nombre" type="text" value="<?= e($valor('nombre')) ?>" required>
+                <input class="campo-texto<?= $errorCampo('nombre') !== '' ? ' campo-texto--error' : '' ?>" id="nombre" name="nombre" type="text" value="<?= e($valor('nombre')) ?>" required data-label="El nombre">
                 <?php if ($errorCampo('nombre') !== ''): ?>
                   <p class="campo__error" role="alert"><?= e($errorCampo('nombre')) ?></p>
                 <?php endif; ?>
@@ -63,7 +63,7 @@ $errorCampo = static function (string $campo) use ($errores): string {
 
               <div class="campo">
                 <label class="campo__etiqueta" for="nif">NIF / DNI</label>
-                <input class="campo-texto<?= $errorCampo('nif') !== '' ? ' campo-texto--error' : '' ?>" id="nif" name="nif" type="text" value="<?= e($valor('nif')) ?>">
+                <input class="campo-texto<?= $errorCampo('nif') !== '' ? ' campo-texto--error' : '' ?>" id="nif" name="nif" type="text" value="<?= e($valor('nif')) ?>" data-label="El NIF / DNI" data-validacion="nif">
                 <?php if ($errorCampo('nif') !== ''): ?>
                   <p class="campo__error" role="alert"><?= e($errorCampo('nif')) ?></p>
                 <?php endif; ?>
@@ -74,7 +74,7 @@ $errorCampo = static function (string $campo) use ($errores): string {
 
               <div class="campo">
                 <label class="campo__etiqueta" for="email">Email</label>
-                <input class="campo-texto<?= $errorCampo('email') !== '' ? ' campo-texto--error' : '' ?>" id="email" name="email" type="email" value="<?= e($valor('email')) ?>" autocomplete="email">
+                <input class="campo-texto<?= $errorCampo('email') !== '' ? ' campo-texto--error' : '' ?>" id="email" name="email" type="email" value="<?= e($valor('email')) ?>" autocomplete="email" data-label="El email" data-validacion="email">
                 <?php if ($errorCampo('email') !== ''): ?>
                   <p class="campo__error" role="alert"><?= e($errorCampo('email')) ?></p>
                 <?php endif; ?>
@@ -82,7 +82,7 @@ $errorCampo = static function (string $campo) use ($errores): string {
 
               <div class="campo">
                 <label class="campo__etiqueta" for="telefono">Teléfono</label>
-                <input class="campo-texto<?= $errorCampo('telefono') !== '' ? ' campo-texto--error' : '' ?>" id="telefono" name="telefono" type="tel" value="<?= e($valor('telefono')) ?>" autocomplete="tel">
+                <input class="campo-texto<?= $errorCampo('telefono') !== '' ? ' campo-texto--error' : '' ?>" id="telefono" name="telefono" type="tel" value="<?= e($valor('telefono')) ?>" autocomplete="tel" data-label="El teléfono" data-validacion="telefono">
                 <?php if ($errorCampo('telefono') !== ''): ?>
                   <p class="campo__error" role="alert"><?= e($errorCampo('telefono')) ?></p>
                 <?php endif; ?>
@@ -90,7 +90,7 @@ $errorCampo = static function (string $campo) use ($errores): string {
 
               <div class="campo">
                 <label class="campo__etiqueta" for="whatsapp">WhatsApp</label>
-                <input class="campo-texto<?= $errorCampo('whatsapp') !== '' ? ' campo-texto--error' : '' ?>" id="whatsapp" name="whatsapp" type="tel" value="<?= e($valor('whatsapp')) ?>">
+                <input class="campo-texto<?= $errorCampo('whatsapp') !== '' ? ' campo-texto--error' : '' ?>" id="whatsapp" name="whatsapp" type="tel" value="<?= e($valor('whatsapp')) ?>" data-label="El WhatsApp" data-validacion="whatsapp">
                 <?php if ($errorCampo('whatsapp') !== ''): ?>
                   <p class="campo__error" role="alert"><?= e($errorCampo('whatsapp')) ?></p>
                 <?php endif; ?>
@@ -98,7 +98,7 @@ $errorCampo = static function (string $campo) use ($errores): string {
 
               <div class="campo">
                 <label class="campo__etiqueta" for="direccion">Dirección</label>
-                <input class="campo-texto<?= $errorCampo('direccion') !== '' ? ' campo-texto--error' : '' ?>" id="direccion" name="direccion" type="text" value="<?= e($valor('direccion')) ?>" autocomplete="street-address">
+                <input class="campo-texto<?= $errorCampo('direccion') !== '' ? ' campo-texto--error' : '' ?>" id="direccion" name="direccion" type="text" value="<?= e($valor('direccion')) ?>" autocomplete="street-address" data-label="La dirección">
                 <?php if ($errorCampo('direccion') !== ''): ?>
                   <p class="campo__error" role="alert"><?= e($errorCampo('direccion')) ?></p>
                 <?php endif; ?>

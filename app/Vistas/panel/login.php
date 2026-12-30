@@ -40,7 +40,7 @@ $rutaLogo = '/img/' . ltrim($logo, '/');
         </div>
       <?php endif; ?>
 
-      <form method="post" action="<?= e($action) ?>" class="login-formulario" novalidate>
+      <form method="post" action="<?= e($action) ?>" class="login-formulario" novalidate data-validar>
         <?= csrf_campo() ?>
 
         <div class="campo">
@@ -52,7 +52,7 @@ $rutaLogo = '/img/' . ltrim($logo, '/');
                 <rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.5"/>
               </svg>
             </span>
-            <input class="campo-texto campo-texto--con-icono<?= $error !== '' ? ' campo-texto--error' : '' ?>" id="email" name="email" type="email" autocomplete="email" inputmode="email" required value="<?= e($email) ?>" placeholder="tu@email.es">
+            <input class="campo-texto campo-texto--con-icono<?= $error !== '' ? ' campo-texto--error' : '' ?>" id="email" name="email" type="email" autocomplete="email" inputmode="email" required data-label="El email" data-validacion="email" value="<?= e($email) ?>" placeholder="tu@email.es">
           </div>
         </div>
 
@@ -65,7 +65,7 @@ $rutaLogo = '/img/' . ltrim($logo, '/');
                 <path d="M8 10V7C8 4.79086 9.79086 3 12 3C14.2091 3 16 4.79086 16 7V10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
               </svg>
             </span>
-            <input class="campo-texto campo-texto--con-icono campo-texto--con-boton<?= $error !== '' ? ' campo-texto--error' : '' ?>" id="password" name="password" type="password" autocomplete="current-password" required>
+            <input class="campo-texto campo-texto--con-icono campo-texto--con-boton<?= $error !== '' ? ' campo-texto--error' : '' ?>" id="password" name="password" type="password" autocomplete="current-password" required data-label="La contraseña">
             <button type="button" class="campo-icono__boton" id="toggle-password" aria-label="Mostrar u ocultar contraseña" aria-pressed="false">
               <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                 <path d="M2 12C3.8 7.8 7.5 5 12 5C16.5 5 20.2 7.8 22 12C20.2 16.2 16.5 19 12 19C7.5 19 3.8 16.2 2 12Z" stroke="currentColor" stroke-width="1.5"/>
@@ -91,5 +91,6 @@ $rutaLogo = '/img/' . ltrim($logo, '/');
   </main>
 
   <script src="/js/login.js"></script>
+  <script src="/js/formularios.js"></script>
 </body>
 </html>

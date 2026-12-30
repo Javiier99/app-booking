@@ -155,8 +155,16 @@
     }
   });
 
+  // Mover popups al body para evitar que ancestros afecten a position:fixed.
+  document.querySelectorAll('.popup').forEach(function (popup) {
+    if (popup.parentElement !== document.body) {
+      document.body.appendChild(popup);
+    }
+  });
+
   document.querySelectorAll('.popup.popup--abierto').forEach(function (popup) {
     popup.hidden = false;
     popup.setAttribute('aria-hidden', 'false');
   });
 }());
+

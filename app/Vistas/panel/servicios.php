@@ -71,13 +71,13 @@ $activosVistos = 0;
             <?php if ($error !== '' && !$popupAbierto): ?>
               <!-- error ya mostrado arriba -->
             <?php endif; ?>
-            <form method="post" action="<?= e($rutaAdmin . '/servicios/actualizar') ?>" class="login-formulario panel-form">
+            <form method="post" action="<?= e($rutaAdmin . '/servicios/actualizar') ?>" class="login-formulario panel-form" data-validar novalidate>
               <?= csrf_campo() ?>
               <input type="hidden" name="id_servicio" value="<?= e((string) $servicioEditar['id_servicio']) ?>">
 
               <div class="campo">
                 <label class="campo__etiqueta" for="editar-nombre">Nombre</label>
-                <input class="campo-texto<?= $errorEditar('nombre') !== '' ? ' campo-texto--error' : '' ?>" id="editar-nombre" name="nombre" type="text" maxlength="80" required value="<?= e($valorEditar('nombre')) ?>">
+                <input class="campo-texto<?= $errorEditar('nombre') !== '' ? ' campo-texto--error' : '' ?>" id="editar-nombre" name="nombre" type="text" maxlength="80" required data-label="El nombre" value="<?= e($valorEditar('nombre')) ?>">
                 <?php if ($errorEditar('nombre') !== ''): ?>
                   <p class="campo__error" role="alert"><?= e($errorEditar('nombre')) ?></p>
                 <?php endif; ?>
@@ -85,7 +85,7 @@ $activosVistos = 0;
 
               <div class="campo">
                 <label class="campo__etiqueta" for="editar-descripcion">Descripción</label>
-                <textarea class="campo-texto campo-texto--area<?= $errorEditar('descripcion') !== '' ? ' campo-texto--error' : '' ?>" id="editar-descripcion" name="descripcion" rows="4" maxlength="300"><?= e($valorEditar('descripcion')) ?></textarea>
+                <textarea class="campo-texto campo-texto--area<?= $errorEditar('descripcion') !== '' ? ' campo-texto--error' : '' ?>" id="editar-descripcion" name="descripcion" rows="4" maxlength="300" data-label="La descripción"><?= e($valorEditar('descripcion')) ?></textarea>
                 <?php if ($errorEditar('descripcion') !== ''): ?>
                   <p class="campo__error" role="alert"><?= e($errorEditar('descripcion')) ?></p>
                 <?php endif; ?>
@@ -93,7 +93,7 @@ $activosVistos = 0;
 
               <div class="campo">
                 <label class="campo__etiqueta" for="editar-precio">Precio (€)</label>
-                <input class="campo-texto<?= $errorEditar('precio') !== '' ? ' campo-texto--error' : '' ?>" id="editar-precio" name="precio" type="text" inputmode="decimal" placeholder="0,00" value="<?= e($valorEditar('precio')) ?>">
+                <input class="campo-texto<?= $errorEditar('precio') !== '' ? ' campo-texto--error' : '' ?>" id="editar-precio" name="precio" type="text" inputmode="decimal" placeholder="0,00" required data-label="El precio" data-validacion="precio" value="<?= e($valorEditar('precio')) ?>">
                 <?php if ($errorEditar('precio') !== ''): ?>
                   <p class="campo__error" role="alert"><?= e($errorEditar('precio')) ?></p>
                 <?php endif; ?>
@@ -186,12 +186,12 @@ $activosVistos = 0;
             </div>
           <?php endif; ?>
 
-          <form method="post" action="<?= e($rutaAdmin . '/servicios/guardar') ?>" class="login-formulario panel-form" id="form-nuevo-servicio">
+          <form method="post" action="<?= e($rutaAdmin . '/servicios/guardar') ?>" class="login-formulario panel-form" id="form-nuevo-servicio" data-validar novalidate>
             <?= csrf_campo() ?>
 
             <div class="campo">
               <label class="campo__etiqueta" for="nuevo-nombre">Nombre</label>
-              <input class="campo-texto<?= $errorCrear('nombre') !== '' ? ' campo-texto--error' : '' ?>" id="nuevo-nombre" name="nombre" type="text" maxlength="80" required value="<?= e($valorCrear('nombre')) ?>">
+              <input class="campo-texto<?= $errorCrear('nombre') !== '' ? ' campo-texto--error' : '' ?>" id="nuevo-nombre" name="nombre" type="text" maxlength="80" required data-label="El nombre" value="<?= e($valorCrear('nombre')) ?>">
               <?php if ($errorCrear('nombre') !== ''): ?>
                 <p class="campo__error" role="alert"><?= e($errorCrear('nombre')) ?></p>
               <?php endif; ?>
@@ -202,7 +202,7 @@ $activosVistos = 0;
                 <label class="campo__etiqueta" for="nuevo-descripcion">Descripción</label>
                 <span class="campo__contador" id="contador-descripcion">0/300</span>
               </div>
-              <textarea class="campo-texto campo-texto--area<?= $errorCrear('descripcion') !== '' ? ' campo-texto--error' : '' ?>" id="nuevo-descripcion" name="descripcion" rows="4" maxlength="300" data-contador="contador-descripcion"><?= e($valorCrear('descripcion')) ?></textarea>
+              <textarea class="campo-texto campo-texto--area<?= $errorCrear('descripcion') !== '' ? ' campo-texto--error' : '' ?>" id="nuevo-descripcion" name="descripcion" rows="4" maxlength="300" data-contador="contador-descripcion" data-label="La descripción"><?= e($valorCrear('descripcion')) ?></textarea>
               <?php if ($errorCrear('descripcion') !== ''): ?>
                 <p class="campo__error" role="alert"><?= e($errorCrear('descripcion')) ?></p>
               <?php endif; ?>
@@ -210,7 +210,7 @@ $activosVistos = 0;
 
             <div class="campo">
               <label class="campo__etiqueta" for="nuevo-precio">Precio (€)</label>
-              <input class="campo-texto<?= $errorCrear('precio') !== '' ? ' campo-texto--error' : '' ?>" id="nuevo-precio" name="precio" type="text" inputmode="decimal" placeholder="0,00" value="<?= e($valorCrear('precio')) ?>">
+              <input class="campo-texto<?= $errorCrear('precio') !== '' ? ' campo-texto--error' : '' ?>" id="nuevo-precio" name="precio" type="text" inputmode="decimal" placeholder="0,00" required data-label="El precio" data-validacion="precio" value="<?= e($valorCrear('precio')) ?>">
               <?php if ($errorCrear('precio') !== ''): ?>
                 <p class="campo__error" role="alert"><?= e($errorCrear('precio')) ?></p>
               <?php endif; ?>

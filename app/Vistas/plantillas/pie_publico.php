@@ -20,5 +20,6 @@ $telefono = (string) ($empresa['telefono'] ?? '');
       </nav>
     </footer>
   </div>
+  <script src="/js/formularios.js"></script>
 </body>
 </html>

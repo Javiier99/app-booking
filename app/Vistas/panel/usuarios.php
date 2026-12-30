@@ -99,7 +99,7 @@ $idSesion = (int) ($usuario['id_usuario'] ?? 0);
         <?php if (!$hayHueco): ?>
           <p class="panel-texto">Ya existen 2 usuarios. No se pueden añadir más.</p>
         <?php else: ?>
-          <form method="post" action="<?= e($rutaAdmin . '/usuarios/invitar') ?>" class="formulario-bloque">
+          <form method="post" action="<?= e($rutaAdmin . '/usuarios/invitar') ?>" class="formulario-bloque" data-validar novalidate>
             <?= csrf_campo() ?>
             <div class="formulario-bloque__fila">
               <div class="campo formulario-bloque__campo">
@@ -108,7 +108,7 @@ $idSesion = (int) ($usuario['id_usuario'] ?? 0);
                   <span class="campo-con-icono__icono" aria-hidden="true">
                     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v12H4z"/><path d="m22 6-10 7L2 6"/></svg>
                   </span>
-                  <input class="campo-texto campo-texto--con-icono" id="email" name="email" type="email" autocomplete="email" placeholder="nombre@mdrnails.es" required value="<?= e($email) ?>">
+                  <input class="campo-texto campo-texto--con-icono" id="email" name="email" type="email" autocomplete="email" placeholder="nombre@mdrnails.es" required data-label="El email" data-validacion="email" value="<?= e($email) ?>">
                 </div>
               </div>
               <div class="formulario-bloque__accion">

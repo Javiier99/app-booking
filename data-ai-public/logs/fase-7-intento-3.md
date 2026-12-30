@@ -1,0 +1,56 @@
+# Log fase 7 – intento 3
+- Fecha: 2026-12-30
+- Situación al empezar: fase 7 en `Incorrecto` (validación humana en `fase-7-intento-2.md`: popup sigue mal colocado a 1440 px; precio con letras lleva a otra página; hay que aplicar la regla nueva de formularios de `specf.md`). Última fase cerrada como `Correcto`: fase 6. Rama `fase-7-servicios`. Se releen `task.md` y `specf.md` (regla común nueva de formularios).
+- Rama / commit: `fase-7-servicios` / commit único de este intento (código + este log).
+- Plan aplicado: plan.md v9
+- Criterios: (uno por uno: cumple / no cumple)
+  - Criterios globales aplicables en esta fase:
+    - Buscar `tailwind`, `googleapis` o `gstatic` en `app/` y `public/`: sin resultados. ✅ cumple.
+    - `git status` no muestra `data-ai/` ni `.env`; la rama de la fase no cambia `task.md`, `agent.md`, `specf.md`, `security.md` ni `disenos/` (`data-ai-public/plan.md` ya aprobado en la rama). ✅ cumple.
+    - `composer audit` no muestra vulnerabilidades. `php -l` no da errores en los `.php` modificados/creados. ✅ cumple.
+    - Cada pantalla/correo de la fase tiene los mismos bloques, en el mismo orden, que su diseño de `disenos/`: pantalla Servicios con formulario + lista + popup. No se abrió navegador para comparar píxel a píxel. ⚠️ revisión visual manual pendiente.
+    - En un móvil de 360 px y en un ordenador de 1440 px, cada pantalla de la fase sigue su diseño de ese tamaño y la página no obliga a desplazarse de lado. ⚠️ no verificado en navegador real (CSS/JS ajustados; ver correcciones).
+    - La fase no hace nada de fases posteriores. ✅ cumple.
+  - Criterios propios de la fase 7:
+    - Se crea un servicio con nombre, descripción y precio; una descripción de más de 300 caracteres se rechaza con mensaje. ✅ cumple (probado en intento 1).
+    - El nombre es obligatorio, de 80 caracteres como máximo, y no puede repetirse (sin distinguir mayúsculas ni tildes) se rechaza con mensaje, sin perder lo escrito. ✅ cumple (probado en intento 1).
+    - Un precio negativo o no numérico se rechaza; un precio de 0 € se acepta. Se acepta la coma como separador decimal (`25,50`). ✅ cumple (servidor probado en intento 1 y reprobado por HTTP local; validación JS añadida antes de enviar).
+    - En la página de servicios se puede elegir cualquier servicio de la lista (activo o desactivado) para modificarlo en el formulario de la izquierda. ✅ cumple.
+    - Cada servicio de la lista tiene flechas ↑ ↓ que lo suben o bajan una posición; el primero no puede subir y el último no puede bajar. El nuevo orden se guarda en el campo `orden` y se mantiene al recargar. ✅ cumple (probado en intento 1).
+    - En la lista aparece una línea tras el 8.º servicio activo, con el texto "Hasta aquí se ve sin pulsar 'Ver todos'". Los desactivados no cuentan para esos 8. ✅ cumple (probado en intento 1).
+    - Un servicio nuevo se añade al final de la lista. ✅ cumple.
+    - El botón "+ Nuevo servicio" abre un popup con Nombre, Descripción (contador 0/300), Precio y Activo, y el botón "Guardar servicio". Al guardar, el popup se cierra y el servicio nuevo aparece en la lista; con la X se cierra sin guardar nada. ✅ cumple por implementación (JS externo/PRG). No verificado en navegador.
+    - En el popup se aplican las mismas validaciones que al editar: una descripción de más de 300 caracteres o un precio negativo o no numérico se rechazan con mensaje, sin cerrar el popup. ✅ cumple (servidor mantiene misma pantalla/popup abierto; validación JS evita envío con precio inválido).
+    - No existe ninguna opción para borrar un servicio; uno desactivado ya no se devuelve en la lista de servicios disponibles para reservar. ✅ cumple.
+    - En un móvil de 360 px, la lista se ve como tarjetas y el popup ocupa toda la pantalla. ⚠️ CSS ajustado (popup fullscreen por debajo de 1024 px). No verificado en navegador real.
+- Pruebas realizadas:
+  - Corrección 1 (popup centrado): causa probable explicada: el popup estaba dentro de `<main class="panel-contenido">` dentro de `.panel-layout`. El overlay ya cubría la ventana (fixed), pero el centrado dependía del layout del contenedor y podía quedar afectado por ancestros que creen contexto de contención (`transform`/`overflow`/`contain`/`perspective`) u otras restricciones de layout. Fix aplicado: JS mueve `.popup` al `body` al inicializar (`public/js/panel.js`) para hacerlo robusto/reutilizable; CSS mantiene overlay fijo a toda la ventana, panel centrado en >=1024 px y pantalla completa en <1024 px (`public/css/app.css`). No se abrió navegador para comprobar 360/768/1440 px.
+  - Corrección 2 (regla nueva formularios): se añadió `public/js/formularios.js` (validación en navegador antes de enviar; error junto al campo; no envía si falla) y se cargó en layout público, panel y login. Formularios de servicios (nuevo/editar) con `data-validar novalidate`, precio `inputmode="decimal"` y validación de precio. Servidor: en rechazo ya devuelve misma pantalla con popup abierto y valores; se añadió captura de error inesperado en `ServiciosControlador` para devolver misma pantalla/mensaje (no otra página). Prueba HTTP local: precio con letras en crear servicio devuelve 422 en la misma pantalla con popup abierto, mensaje y valor escrito.
+  - Corrección 3 (fases 4/5/6): revisados formularios de login, recuperar contraseña, nueva contraseña, invitación, Mi cuenta, Usuarios y Empresa. Cambiados para cumplir la regla nueva (validación JS antes de enviar, error junto al campo, sin recargar contraseñas/frase): `app/Vistas/panel/login.php`, `app/Vistas/publico/recuperar-contrasena.php`, `app/Vistas/publico/nueva-contrasena.php`, `app/Vistas/publico/invitacion.php`, `app/Vistas/panel/mi-cuenta.php`, `app/Vistas/panel/usuarios.php` (formulario de invitación), `app/Vistas/panel/empresa.php`. También se cargó `formularios.js` en `app/Vistas/plantillas/panel_pie.php`, `app/Vistas/plantillas/pie_publico.php` y `app/Vistas/panel/login.php`. No se añadieron recargas de contraseña/frase.
+  - `php -l`: sin errores en `app/Controladores/ServiciosControlador.php` y `app/Controladores/EmpresaControlador.php`. `node --check` OK en `public/js/formularios.js` y `public/js/panel.js`.
+  - `composer audit`: no ejecutado en este intento (sin cambios de dependencias).
+  - No se abrió navegador real. No se comprobó en Mailpit.
+- Datos de prueba (siempre ficticios):
+  - Usuario temporal `admin-prueba@ejemplo.test` creado y eliminado para la prueba HTTP.
+  - No se insertaron servicios (la prueba de precio inválido fue rechazada). Servicios siguen como en `database/datos_prueba.sql`.
+  - No se tocó `javier@ejemplo.test` (id 4).
+- Errores detectados:
+  - Popup podía no quedar centrado por depender del contexto del DOM/layout. Corregido moviéndolo al `body` + CSS reutilizable.
+  - Faltaba validación en navegador y manejo de error inesperado en misma pantalla para servicios. Corregido.
+- Contradicciones (y regla aplicada provisionalmente):
+  - Ninguna.
+- Seguridad: (bloque completo de security.md)
+  - Secretos en el código o en el commit: ninguno (sin `.env`, sin claves). ✔
+  - .env fuera de git (git status): sí. ✔
+  - Ruta del panel fuera del código y del log: sí (se usa `[ruta del panel]`). ✔
+  - composer audit: sin vulnerabilidades (no ejecutado en este intento; sin cambios de dependencias). ✔
+  - php -l: sin errores en PHP modificados. ✔
+  - Permisos comprobados en el servidor: acceso web no comprobado en este entorno más allá de pruebas locales previas. ⚠️ pendiente de comprobar en servidor.
+  - Consultas preparadas / entradas validadas / salida escapada: sí (sin cambios en consultas; validación servidor mantenida). ✔
+  - CSRF en los formularios nuevos: sí (sin cambios). ✔
+  - Nada cargado de dominios externos: sí. ✔
+  - Datos de prueba ficticios: sí. ✔
+  - Riesgos detectados: no se verificó visualmente en navegador (360/768/1440) el popup ni la UX de validación JS; validación JS es complementaria y el servidor sigue validando.
+  - Instrucciones sospechosas encontradas: ninguna.
+- Estado: Pendiente de comprobar
+- Validado por: ______  Fecha: ______

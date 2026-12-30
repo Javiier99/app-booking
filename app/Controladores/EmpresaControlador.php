@@ -77,33 +77,39 @@ final class EmpresaControlador
             return;
         }
 
-        $modelo->actualizar($pdo, $idEmpresa, [
-            'nombre' => $nombre,
-            'nif' => $nif,
-            'email' => $email,
-            'telefono' => $telefono,
-            'whatsapp' => $whatsapp,
-            'direccion' => $direccion,
-            'logo' => $nombreLogoNuevo,
-        ]);
+        try {
+            $modelo->actualizar($pdo, $idEmpresa, [
+                'nombre' => $nombre,
+                'nif' => $nif,
+                'email' => $email,
+                'telefono' => $telefono,
+                'whatsapp' => $whatsapp,
+                'direccion' => $direccion,
+                'logo' => $nombreLogoNuevo,
+            ]);
 
-        if ($nombreLogoNuevo !== $nombreLogoActual && $nombreLogoActual !== '' && $nombreLogoActual !== 'logo.png') {
-            $this->eliminarArchivoSubido($nombreLogoActual);
-            $reducidaAnterior = logo_correo_nombre_derivado($nombreLogoActual);
-            $reducidaNueva = logo_correo_nombre_derivado($nombreLogoNuevo);
-            if ($reducidaAnterior !== '' && $reducidaAnterior !== $reducidaNueva) {
-                $rutaReducidaNueva = dirname(__DIR__, 2) . '/public/uploads/' . $reducidaNueva;
-                if (is_file($rutaReducidaNueva)) {
-                    $this->eliminarArchivoSubido($reducidaAnterior);
+            if ($nombreLogoNuevo !== $nombreLogoActual && $nombreLogoActual !== '' && $nombreLogoActual !== 'logo.png') {
+                $this->eliminarArchivoSubido($nombreLogoActual);
+                $reducidaAnterior = logo_correo_nombre_derivado($nombreLogoActual);
+                $reducidaNueva = logo_correo_nombre_derivado($nombreLogoNuevo);
+                if ($reducidaAnterior !== '' && $reducidaAnterior !== $reducidaNueva) {
+                    $rutaReducidaNueva = dirname(__DIR__, 2) . '/public/uploads/' . $reducidaNueva;
+                    if (is_file($rutaReducidaNueva)) {
+                        $this->eliminarArchivoSubido($reducidaAnterior);
+                    }
                 }
             }
-        }
 
-        iniciar_sesion_segura();
-        $_SESSION['flash_empresa_ok'] = 'Datos de la empresa guardados correctamente.';
-        $_SESSION['flash_empresa_aviso'] = $avisoLogo;
-        header('Location: ' . $adminPath . '/empresa', true, 302);
-        exit;
+            iniciar_sesion_segura();
+            $_SESSION['flash_empresa_ok'] = 'Datos de la empresa guardados correctamente.';
+            $_SESSION['flash_empresa_aviso'] = $avisoLogo;
+            header('Location: ' . $adminPath . '/empresa', true, 302);
+            exit;
+        } catch (Throwable $e) {
+            $estado['error'] = 'No se ha podido guardar la empresa. Inténtalo de nuevo.';
+            $this->render($empresa, $usuario, $adminPath, $estado, 500);
+            return;
+        }
     }
 
     private function validar(string $nombre, string $nif, string $email, string $telefono, string $whatsapp): array

@@ -39,11 +39,11 @@ $rutaLogo = '/img/' . ltrim($logo, '/');
 
       <?php if ($mensaje === ''): ?>
       <p class="panel-texto">Escribe tu email y te enviaremos un enlace para crear una nueva contraseña.</p>
-      <form method="post" action="/recuperar-contrasena" class="login-formulario" novalidate>
+      <form method="post" action="/recuperar-contrasena" class="login-formulario" novalidate data-validar>
         <?= csrf_campo() ?>
         <div class="campo">
           <label class="campo__etiqueta" for="email">Email</label>
-          <input class="campo-texto" id="email" name="email" type="email" autocomplete="email" required value="<?= e($email) ?>" placeholder="tu@email.es">
+          <input class="campo-texto" id="email" name="email" type="email" autocomplete="email" required data-label="El email" data-validacion="email" value="<?= e($email) ?>" placeholder="tu@email.es">
         </div>
         <button type="submit" class="boton boton--primario boton--bloque">Enviar enlace</button>
       </form>

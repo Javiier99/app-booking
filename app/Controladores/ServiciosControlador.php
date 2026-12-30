@@ -54,44 +54,50 @@ final class ServiciosControlador
             'activo' => $activo,
         ];
 
-        if (!csrf_valido($csrf)) {
-            $estado['error_popup'] = 'El formulario ha caducado. Vuelve a intentarlo.';
-            $this->render($empresa, $usuario, $adminPath, $servicios, $this->seleccionadoPorDefecto($servicios, null), $estado, 400);
-            return;
-        }
-
-        $errores = $this->validar($pdo, $modelo, $nombre, $descripcion, $precioEntrada, null);
-        if ($errores !== []) {
-            $estado['errores_popup'] = $errores;
-            $estado['error_popup'] = 'Revisa los campos marcados.';
-            $this->render($empresa, $usuario, $adminPath, $servicios, $this->seleccionadoPorDefecto($servicios, null), $estado, 422);
-            return;
-        }
-
-        $precio = $this->normalizarPrecio($precioEntrada);
-
         try {
-            $nuevoId = $modelo->crear($pdo, [
-                'nombre' => $nombre,
-                'descripcion' => $descripcion,
-                'precio' => $precio,
-                'activo' => $activo,
-                'orden' => $modelo->siguienteOrden($pdo),
-            ]);
-        } catch (PDOException $e) {
-            if ($this->esNombreDuplicado($e)) {
-                $estado['errores_popup']['nombre'] = 'Ya existe un servicio con ese nombre.';
+            if (!csrf_valido($csrf)) {
+                $estado['error_popup'] = 'El formulario ha caducado. Vuelve a intentarlo.';
+                $this->render($empresa, $usuario, $adminPath, $servicios, $this->seleccionadoPorDefecto($servicios, null), $estado, 400);
+                return;
+            }
+
+            $errores = $this->validar($pdo, $modelo, $nombre, $descripcion, $precioEntrada, null);
+            if ($errores !== []) {
+                $estado['errores_popup'] = $errores;
                 $estado['error_popup'] = 'Revisa los campos marcados.';
                 $this->render($empresa, $usuario, $adminPath, $servicios, $this->seleccionadoPorDefecto($servicios, null), $estado, 422);
                 return;
             }
-            throw $e;
-        }
 
-        iniciar_sesion_segura();
-        $_SESSION['flash_servicios_ok'] = 'Servicio creado correctamente.';
-        header('Location: ' . $adminPath . '/servicios?editar=' . $nuevoId, true, 302);
-        exit;
+            $precio = $this->normalizarPrecio($precioEntrada);
+
+            try {
+                $nuevoId = $modelo->crear($pdo, [
+                    'nombre' => $nombre,
+                    'descripcion' => $descripcion,
+                    'precio' => $precio,
+                    'activo' => $activo,
+                    'orden' => $modelo->siguienteOrden($pdo),
+                ]);
+            } catch (PDOException $e) {
+                if ($this->esNombreDuplicado($e)) {
+                    $estado['errores_popup']['nombre'] = 'Ya existe un servicio con ese nombre.';
+                    $estado['error_popup'] = 'Revisa los campos marcados.';
+                    $this->render($empresa, $usuario, $adminPath, $servicios, $this->seleccionadoPorDefecto($servicios, null), $estado, 422);
+                    return;
+                }
+                throw $e;
+            }
+
+            iniciar_sesion_segura();
+            $_SESSION['flash_servicios_ok'] = 'Servicio creado correctamente.';
+            header('Location: ' . $adminPath . '/servicios?editar=' . $nuevoId, true, 302);
+            exit;
+        } catch (Throwable $e) {
+            $estado['error_popup'] = 'No se ha podido guardar el servicio. Inténtalo de nuevo.';
+            $this->render($empresa, $usuario, $adminPath, $servicios, $this->seleccionadoPorDefecto($servicios, null), $estado, 500);
+            return;
+        }
     }
 
     public function actualizar(array $config, PDO $pdo, string $adminPath): void
@@ -122,43 +128,49 @@ final class ServiciosControlador
         $servicioEditar['precio'] = $precioEntrada;
         $servicioEditar['activo'] = $activo;
 
-        if (!csrf_valido($csrf)) {
-            $estado['error'] = 'El formulario ha caducado. Vuelve a intentarlo.';
-            $this->render($empresa, $usuario, $adminPath, $servicios, $servicioEditar, $estado, 400);
-            return;
-        }
-
-        $errores = $this->validar($pdo, $modelo, $nombre, $descripcion, $precioEntrada, $idServicio);
-        if ($errores !== []) {
-            $estado['errores'] = $errores;
-            $estado['error'] = 'Revisa los campos marcados.';
-            $this->render($empresa, $usuario, $adminPath, $servicios, $servicioEditar, $estado, 422);
-            return;
-        }
-
-        $precio = $this->normalizarPrecio($precioEntrada);
-
         try {
-            $modelo->actualizar($pdo, $idServicio, [
-                'nombre' => $nombre,
-                'descripcion' => $descripcion,
-                'precio' => $precio,
-                'activo' => $activo,
-            ]);
-        } catch (PDOException $e) {
-            if ($this->esNombreDuplicado($e)) {
-                $estado['errores']['nombre'] = 'Ya existe un servicio con ese nombre.';
+            if (!csrf_valido($csrf)) {
+                $estado['error'] = 'El formulario ha caducado. Vuelve a intentarlo.';
+                $this->render($empresa, $usuario, $adminPath, $servicios, $servicioEditar, $estado, 400);
+                return;
+            }
+
+            $errores = $this->validar($pdo, $modelo, $nombre, $descripcion, $precioEntrada, $idServicio);
+            if ($errores !== []) {
+                $estado['errores'] = $errores;
                 $estado['error'] = 'Revisa los campos marcados.';
                 $this->render($empresa, $usuario, $adminPath, $servicios, $servicioEditar, $estado, 422);
                 return;
             }
-            throw $e;
-        }
 
-        iniciar_sesion_segura();
-        $_SESSION['flash_servicios_ok'] = 'Servicio guardado correctamente.';
-        header('Location: ' . $adminPath . '/servicios?editar=' . $idServicio, true, 302);
-        exit;
+            $precio = $this->normalizarPrecio($precioEntrada);
+
+            try {
+                $modelo->actualizar($pdo, $idServicio, [
+                    'nombre' => $nombre,
+                    'descripcion' => $descripcion,
+                    'precio' => $precio,
+                    'activo' => $activo,
+                ]);
+            } catch (PDOException $e) {
+                if ($this->esNombreDuplicado($e)) {
+                    $estado['errores']['nombre'] = 'Ya existe un servicio con ese nombre.';
+                    $estado['error'] = 'Revisa los campos marcados.';
+                    $this->render($empresa, $usuario, $adminPath, $servicios, $servicioEditar, $estado, 422);
+                    return;
+                }
+                throw $e;
+            }
+
+            iniciar_sesion_segura();
+            $_SESSION['flash_servicios_ok'] = 'Servicio guardado correctamente.';
+            header('Location: ' . $adminPath . '/servicios?editar=' . $idServicio, true, 302);
+            exit;
+        } catch (Throwable $e) {
+            $estado['error'] = 'No se ha podido guardar el servicio. Inténtalo de nuevo.';
+            $this->render($empresa, $usuario, $adminPath, $servicios, $servicioEditar, $estado, 500);
+            return;
+        }
     }
 
     public function mover(array $config, PDO $pdo, string $adminPath): void
@@ -171,21 +183,25 @@ final class ServiciosControlador
         $csrf = (string) ($_POST['_csrf'] ?? '');
         $redirect = $adminPath . '/servicios' . ($idServicio !== null ? '?editar=' . $idServicio : '');
 
-        if (!csrf_valido($csrf)) {
-            $this->flash('El formulario ha caducado. Vuelve a intentarlo.', 'error');
-            header('Location: ' . $redirect, true, 302);
-            exit;
-        }
+        try {
+            if (!csrf_valido($csrf)) {
+                $this->flash('El formulario ha caducado. Vuelve a intentarlo.', 'error');
+                header('Location: ' . $redirect, true, 302);
+                exit;
+            }
 
-        if ($idServicio === null || !in_array($direccion, ['subir', 'bajar'], true)) {
-            $this->flash('No se ha podido cambiar el orden.', 'error');
-            header('Location: ' . $adminPath . '/servicios', true, 302);
-            exit;
-        }
+            if ($idServicio === null || !in_array($direccion, ['subir', 'bajar'], true)) {
+                $this->flash('No se ha podido cambiar el orden.', 'error');
+                header('Location: ' . $adminPath . '/servicios', true, 302);
+                exit;
+            }
 
-        $movido = $modelo->mover($pdo, $idServicio, $direccion);
-        if (!$movido) {
-            $this->flash('No se ha podido cambiar el orden.', 'error');
+            $movido = $modelo->mover($pdo, $idServicio, $direccion);
+            if (!$movido) {
+                $this->flash('No se ha podido cambiar el orden.', 'error');
+            }
+        } catch (Throwable $e) {
+            $this->flash('No se ha podido cambiar el orden. Inténtalo de nuevo.', 'error');
         }
 
         header('Location: ' . $redirect, true, 302);

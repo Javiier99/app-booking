@@ -49,16 +49,16 @@ $rutaLogo = '/img/' . ltrim($logo, '/');
 
         <p class="panel-texto">Escribe una contraseña nueva. Debe tener 25 caracteres o más y al menos un carácter especial (no letra ni número; el espacio no cuenta).</p>
 
-        <form method="post" action="/nueva-contrasena" class="login-formulario" novalidate>
+        <form method="post" action="/nueva-contrasena" class="login-formulario" novalidate data-validar>
           <?= csrf_campo() ?>
           <input type="hidden" name="token" value="<?= e($token) ?>">
           <div class="campo">
             <label class="campo__etiqueta" for="password">Nueva contraseña</label>
-            <input class="campo-texto" id="password" name="password" type="password" autocomplete="new-password" required>
+            <input class="campo-texto" id="password" name="password" type="password" autocomplete="new-password" required data-label="La nueva contraseña" data-validacion="password-fuerte">
           </div>
           <div class="campo">
             <label class="campo__etiqueta" for="password_confirmacion">Repite la contraseña</label>
-            <input class="campo-texto" id="password_confirmacion" name="password_confirmacion" type="password" autocomplete="new-password" required>
+            <input class="campo-texto" id="password_confirmacion" name="password_confirmacion" type="password" autocomplete="new-password" required data-label="La confirmación" data-validacion="confirmacion-password" data-match="password">
           </div>
           <button type="submit" class="boton boton--primario boton--bloque">Guardar contraseña</button>
         </form>
