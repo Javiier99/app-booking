@@ -78,7 +78,7 @@ CREATE TABLE intentos_login (
 -- --------------------------------------------------------
 CREATE TABLE servicios (
     id_servicio    INT UNSIGNED   NOT NULL AUTO_INCREMENT,
-    nombre         VARCHAR(80)    NOT NULL CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
+    nombre         VARCHAR(80)    CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
     descripcion    VARCHAR(300)   NOT NULL,
     precio         DECIMAL(8,2)   NOT NULL,
     activo         TINYINT(1)     NOT NULL DEFAULT 1,

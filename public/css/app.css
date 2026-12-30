@@ -1073,15 +1073,16 @@ table {
 .check-linea input { width: 1.1rem; height: 1.1rem; accent-color: #C3A573; }
 
 /* Popup */
-.popup { position: fixed; inset: 0; z-index: 1000; display: none; }
-.popup--abierto { display: block; }
+.popup { position: fixed; inset: 0; z-index: 1000; display: none; padding: 1rem; }
+.popup--abierto { display: flex; align-items: center; justify-content: center; }
 .popup[hidden] { display: none !important; }
-.popup__overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.6); }
-.popup__panel { position: relative; width: min(720px, calc(100% - 2rem)); max-height: calc(100% - 2rem); overflow: auto; margin: 1rem auto; background: var(--superficie-baja); border: 1px solid var(--borde); border-radius: var(--radio); padding: 1.25rem; }
+.popup__overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); }
+.popup__panel { position: relative; z-index: 1; width: min(720px, 100%); max-height: 100%; overflow: auto; margin: 0; background: var(--superficie-baja); border: 1px solid var(--borde); border-radius: var(--radio); padding: 1.25rem; }
 .popup__cabecera { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
 .popup__cerrar { border: 1px solid var(--borde); background: transparent; color: var(--texto); width: 2.25rem; height: 2.25rem; border-radius: 4px; cursor: pointer; font: inherit; }
 .popup__cerrar:hover { border-color: var(--dorado); color: var(--dorado-claro); }
 .popup__acciones { margin-top: 1rem; }
+body:has(.popup--abierto) { overflow: hidden; }
 
 @media (max-width: 900px) {
   .servicios-layout { grid-template-columns: 1fr; }
@@ -1089,5 +1090,10 @@ table {
   .servicios-edicion { order: 2; }
   .servicio-item__enlace { flex-direction: column; align-items: flex-start; }
   .servicio-item__meta { justify-content: flex-start; }
-  .popup__panel { width: 100%; max-width: none; height: 100%; max-height: 100%; margin: 0; border-radius: 0; border: 0; padding: 1rem; }
+}
+
+@media (max-width: 1023px) {
+  .popup { padding: 0; }
+  .popup--abierto { align-items: stretch; justify-content: stretch; }
+  .popup__panel { width: 100%; max-width: none; height: 100%; max-height: 100%; border-radius: 0; border: 0; padding: 1rem; }
 }

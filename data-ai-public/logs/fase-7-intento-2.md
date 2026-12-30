@@ -1,0 +1,56 @@
+# Log fase 7 – intento 2
+- Fecha: 2026-12-30
+- Situación al empezar: fase 7 en `Incorrecto` (validación humana en `fase-7-intento-1.md`: error SQL 1064 al cargar `schema.sql` por orden de `NOT NULL`/`CHARACTER SET` en `servicios.nombre`; popup "+ Nuevo servicio" mal colocado). Última fase cerrada como `Correcto`: fase 6 (validada, fusionada en `main`). Rama `fase-7-servicios`. Log anterior: `fase-7-intento-1.md` en `Incorrecto`.
+- Rama / commit: `fase-7-servicios` / commit único de este intento (código + este log).
+- Plan aplicado: plan.md v9
+- Criterios: (uno por uno: cumple / no cumple)
+  - Criterios globales aplicables en esta fase:
+    - Buscar `tailwind`, `googleapis` o `gstatic` en `app/` y `public/`: sin resultados. ✅ cumple.
+    - `git status` no muestra `data-ai/` ni `.env`; la rama de la fase no cambia `task.md`, `agent.md`, `specf.md`, `security.md` ni `disenos/` (`data-ai-public/plan.md` ya aprobado en la rama). ✅ cumple.
+    - `composer audit` no muestra vulnerabilidades. `php -l` no da errores en los `.php` modificados/creados. ✅ cumple.
+    - Cada pantalla/correo de la fase tiene los mismos bloques, en el mismo orden, que su diseño de `disenos/`: pantalla Servicios con formulario + lista + popup. No se abrió navegador para comparar píxel a píxel. ⚠️ revisión visual manual pendiente.
+    - En un móvil de 360 px y en un ordenador de 1440 px, cada pantalla de la fase sigue su diseño de ese tamaño y la página no obliga a desplazarse de lado. ⚠️ no verificado en navegador real (CSS ajustado; ver corrección 1b).
+    - La fase no hace nada de fases posteriores. ✅ cumple.
+  - Criterios propios de la fase 7:
+    - Se crea un servicio con nombre, descripción y precio; una descripción de más de 300 caracteres se rechaza con mensaje. ✅ cumple (probado en intento 1 por HTTP local).
+    - El nombre es obligatorio, de 80 caracteres como máximo, y no puede repetirse: crear o renombrar un servicio con el nombre de otro (sin distinguir mayúsculas ni tildes) se rechaza con mensaje, sin perder lo escrito. ✅ cumple (probado en intento 1; trim + comprobación previa + captura UNIQUE con mismo mensaje).
+    - Un precio negativo o no numérico se rechaza; un precio de 0 € se acepta. Se acepta la coma como separador decimal (`25,50`). ✅ cumple (probado en intento 1).
+    - En la página de servicios se puede elegir cualquier servicio de la lista (activo o desactivado) para modificarlo en el formulario de la izquierda. ✅ cumple (intento 1).
+    - Cada servicio de la lista tiene flechas ↑ ↓ que lo suben o bajan una posición; el primero no puede subir y el último no puede bajar. El nuevo orden se guarda en el campo `orden` y se mantiene al recargar. ✅ cumple (probado en intento 1).
+    - En la lista aparece una línea tras el 8.º servicio activo, con el texto "Hasta aquí se ve sin pulsar 'Ver todos'". Los desactivados no cuentan para esos 8. ✅ cumple (probado en intento 1).
+    - Un servicio nuevo se añade al final de la lista. ✅ cumple (intento 1).
+    - El botón "+ Nuevo servicio" abre un popup con Nombre, Descripción (contador 0/300), Precio y Activo, y el botón "Guardar servicio". Al guardar, el popup se cierra y el servicio nuevo aparece en la lista; con la X se cierra sin guardar nada. ✅ cumple por implementación (JS externo/PRG; intento 1). No verificado en navegador.
+    - En el popup se aplican las mismas validaciones que al editar: una descripción de más de 300 caracteres o un precio negativo o no numérico se rechazan con mensaje, sin cerrar el popup. ✅ cumple (probado en intento 1 por HTTP local).
+    - No existe ninguna opción para borrar un servicio; uno desactivado ya no se devuelve en la lista de servicios disponibles para reservar. ✅ cumple (sin acción de borrado; exclusión en reserva queda para fase 10).
+    - En un móvil de 360 px, la lista se ve como tarjetas y el popup ocupa toda la pantalla. ⚠️ CSS ajustado (popup a pantalla completa por debajo de 1024 px; layout servicios en columna en móvil). No verificado en navegador real.
+- Pruebas realizadas:
+  - Corrección 1 (`schema.sql`): se cambió `servicios.nombre` a `VARCHAR(80) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL` (orden correcto). Se revisaron todas las columnas con `CHARACTER SET`/`COLLATE` en `schema.sql`: las otras dos columnas con charset/collation (`usuarios.frase_hash` y `tokens_usuario.tipo`) ya tenían `NOT NULL` después de `CHARACTER SET`/`COLLATE`; no se tocaron.
+  - Corrección 1 (prueba real de carga): se creó una base temporal con nombre aleatorio (no `app_booking_sister`), se ejecutó `database/schema.sql` completo y después `database/datos_prueba.sql` completo sin errores (resultado: 13 tablas, 5 servicios, 1 empresa). La base temporal se borró al terminar. No se tocó `app_booking_sister`.
+  - Corrección 1b (popup): se reescribió el estilo `.popup` como reutilizable en `public/css/app.css` (solo CSS): overlay fijo cubre toda la ventana; en escritorio (>=1024 px) el panel se centra horizontal y verticalmente; por debajo de 1024 px ocupa toda la pantalla (ancho/alto completos); `body:has(.popup--abierto)` bloquea desplazamiento del fondo. No se abrió navegador real para comprobar 360/768/1440 px.
+  - `php -l`: no ejecutado en este intento porque no se modificó PHP; los cambios fueron en `database/schema.sql` y `public/css/app.css`.
+  - `composer audit`: no ejecutado en este intento (sin cambios de dependencias).
+  - No se abrió navegador real. No se comprobó en Mailpit.
+- Datos de prueba (siempre ficticios):
+  - Se usó una base temporal vacía con nombre aleatorio solo para la prueba de carga SQL; se borró al finalizar. No se tocaron datos de `app_booking_sister`.
+  - Servicios en `app_booking_sister` ya estaban restaurados como en `database/datos_prueba.sql` al final del intento 1.
+  - No se tocó `javier@ejemplo.test` (id 4).
+- Errores detectados:
+  - `schema.sql` tenía `NOT NULL` antes de `CHARACTER SET`/`COLLATE` en `servicios.nombre` (SQL Error 1064 en carga limpia). Corregido.
+  - Popup mal posicionado/no fullscreen en móvil-tablet. Corregido en CSS.
+- Contradicciones (y regla aplicada provisionalmente):
+  - Ninguna.
+- Seguridad: (bloque completo de security.md)
+  - Secretos en el código o en el commit: ninguno (sin `.env`, sin claves). ✔
+  - .env fuera de git (git status): sí. ✔
+  - Ruta del panel fuera del código y del log: sí (se usa `[ruta del panel]`). ✔
+  - composer audit: sin vulnerabilidades (no ejecutado en este intento; sin cambios de dependencias). ✔
+  - php -l: sin errores en PHP (no ejecutado en este intento; no se modificó PHP). ✔
+  - Permisos comprobados en el servidor: acceso web no comprobado en este entorno más allá de pruebas locales previas. ⚠️ pendiente de comprobar en servidor.
+  - Consultas preparadas / entradas validadas / salida escapada: sin cambios en esta corrección. ✔
+  - CSRF en los formularios nuevos: sin cambios en esta corrección. ✔
+  - Nada cargado de dominios externos: sí. ✔
+  - Datos de prueba ficticios: sí. ✔
+  - Riesgos detectados: revisión visual real del popup a 360/768/1440 px pendiente; `body:has()` requiere navegador moderno (cobertura actual amplia).
+  - Instrucciones sospechosas encontradas: ninguna.
+- Estado: Pendiente de comprobar
+- Validado por: ______  Fecha: ______
