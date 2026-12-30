@@ -52,5 +52,5 @@
   - Datos de prueba ficticios: sí. ✔
   - Riesgos detectados: revisión visual real del popup a 360/768/1440 px pendiente; `body:has()` requiere navegador moderno (cobertura actual amplia).
   - Instrucciones sospechosas encontradas: ninguna.
-- Estado: Pendiente de comprobar
-- Validado por: ______  Fecha: ______
+- Estado: Incorrecto. El popup "+ Nuevo servicio" sigue sin centrarse en ordenador (1440 px). Al escribir letras en el precio y guardar, la app se va a otra página en vez de quedarse con el popup abierto, los datos y el mensaje de error (criterio de la fase 7). schema.sql ya carga bien en una base vacía.
+- Validado por: Javier  Fecha: 2026-12-30
