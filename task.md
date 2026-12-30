@@ -68,6 +68,7 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 - [ ] Cada pantalla y correo de la fase tiene los mismos bloques, en el mismo orden, que su diseño de `disenos/`.
 - [ ] En un móvil de 360 px y en un ordenador de 1440 px, cada pantalla de la fase sigue su diseño de ese tamaño y la página no obliga a desplazarse de lado.
 - [ ] La fase no hace nada de fases posteriores: lo que falte para más adelante se anota en el log.
+- [ ] En cada formulario de la fase (también los de los popups), un dato incorrecto se detecta en el navegador antes de enviar y se marca junto a su campo, sin cambiar de página. Si el servidor lo rechaza o hay un error inesperado, se vuelve a la misma pantalla tal como estaba (popup abierto incluido), con lo escrito y el mensaje de error, nunca a otra página. Las contraseñas y la frase de recuperación no se vuelven a rellenar.
 
 ---
 
@@ -604,3 +605,4 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 - 2026-12-29 – Confirmados los criterios de la fase 6, con validaciones de los datos y logo reducido para los correos (Javier)
 - 2026-12-30 – Fase 6: campo "NIF / DNI" opcional (Javier)
 - 2026-12-30 – Confirmados los criterios de la fase 7, con nombre único de 80 caracteres y precio de 0 € permitido (Javier)
+- 2026-12-30 – Criterio común: validación en el navegador antes de enviar y, si el servidor rechaza, misma pantalla con lo escrito (Javier)

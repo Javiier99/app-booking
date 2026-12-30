@@ -292,6 +292,7 @@ Las citas creadas o movidas desde el panel pueden ir a cualquier fecha y a cualq
 - Gastos: categorías fijas; se apuntan a mano (no hay gastos automáticos); concepto obligatorio de hasta 150 caracteres; importe mayor que 0; enlace a la factura opcional. Los gastos sí se pueden borrar, con confirmación.
 - Descripción de servicio: máximo 300 caracteres.
 - Ni la reserva ni las citas tienen campo de observaciones ni de texto libre (para no recoger datos de salud). No se añade ninguno sin cambiar antes `security.md`.
+- **Formularios (todos, públicos y del panel):** se validan primero en el navegador, con JavaScript propio en `public/js/`, antes de enviar: si algo falla, no se envía y el error sale junto a su campo. El servidor vuelve a validarlo todo siempre (`security.md`). Si el servidor rechaza los datos o hay un error inesperado, se vuelve a la misma pantalla tal como estaba (con el popup abierto si lo había), con lo escrito y el mensaje, nunca a otra página. Las contraseñas y la frase de recuperación no se vuelven a rellenar. Los importes se escriben en un campo de texto con teclado numérico en el móvil (`inputmode="decimal"`) para admitir la coma.
 - Formulario público: nombre y apellido de 3 caracteres o más; email con @ y un punto después de la @; teléfono español de 9 dígitos con +34 opcional; al menos un servicio; casilla de privacidad marcada.
 - Filtros de clientes: nombre o apellido, teléfono y email; se pueden combinar (la lista muestra los clientes que cumplen todos los filtros rellenados). Coincidencia parcial y sin distinguir mayúsculas ni tildes; en el teléfono se ignoran los espacios y el prefijo +34.
 - Los datos de la empresa (nombre, NIF, email, teléfono, WhatsApp, dirección y logo) **nunca se escriben a mano** en el código, las plantillas, los correos ni los textos legales: siempre se leen de la tabla `empresa`. Si se cambian en el apartado Empresa, cambian en toda la web y en los correos siguientes sin tocar código.
@@ -336,3 +337,4 @@ Las citas creadas o movidas desde el panel pueden ir a cualquier fecha y a cualq
 - 2026-12-29 – Logo de los correos: copia reducida creada al subir el logo (GD) (Javier)
 - 2026-12-30 – `empresa.nif` opcional: NIF, NIE o DNI (Javier)
 - 2026-12-30 – `servicios`: nombre único de 80 caracteres y precio de 0 € o más (Javier)
+- 2026-12-30 – Formularios: validación en el navegador y, si el servidor rechaza, misma pantalla con lo escrito (Javier)
