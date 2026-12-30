@@ -20,26 +20,27 @@ VALUES (
 );
 
 -- --------------------------------------------------------
--- Horas (10:00-13:00 y 18:00-20:00)
+-- Franjas de apertura (ejemplo)
 -- --------------------------------------------------------
-INSERT INTO horas (id_hora, hora, activo) VALUES
-    (1, '10:00:00', 1),
-    (2, '11:00:00', 1),
-    (3, '12:00:00', 1),
-    (4, '13:00:00', 1),
-    (5, '18:00:00', 1),
-    (6, '19:00:00', 1),
-    (7, '20:00:00', 1);
+INSERT INTO franjas (id_franja, hora_inicio, hora_fin) VALUES
+    (1, '10:00:00', '14:00:00'),
+    (2, '18:00:00', '21:00:00');
 
 -- --------------------------------------------------------
--- Servicios (ficticios)
+-- Ajustes de horario (una sola fila)
 -- --------------------------------------------------------
-INSERT INTO servicios (id_servicio, nombre, descripcion, precio, activo, orden) VALUES
-    (1, 'Manicura básica', 'Limado, cuidado de cutícula y esmaltado tradicional.', 15.00, 1, 1),
-    (2, 'Manicura semipermanente', 'Esmaltado semipermanente con acabado brillante.', 25.00, 1, 2),
-    (3, 'Uñas gel', 'Construcción de uñas en gel con forma a elegir.', 35.00, 1, 3),
-    (4, 'Retirada de esmalte', 'Retirada suave de esmalte semipermanente o gel.', 10.00, 1, 4),
-    (5, 'Servicio inactivo de prueba', 'Servicio desactivado para pruebas de visibilidad.', 20.00, 0, 5);
+INSERT INTO ajustes_horario (id_ajuste_horario, intervalo_minutos)
+VALUES (1, 30);
+
+-- --------------------------------------------------------
+-- Servicios (ficticios, con duración de ejemplo)
+-- --------------------------------------------------------
+INSERT INTO servicios (id_servicio, nombre, descripcion, precio, duracion_minutos, activo, orden) VALUES
+    (1, 'Manicura básica', 'Limado, cuidado de cutícula y esmaltado tradicional.', 15.00, 30, 1, 1),
+    (2, 'Manicura semipermanente', 'Esmaltado semipermanente con acabado brillante.', 25.00, 60, 1, 2),
+    (3, 'Uñas gel', 'Construcción de uñas en gel con forma a elegir.', 35.00, 90, 1, 3),
+    (4, 'Retirada de esmalte', 'Retirada suave de esmalte semipermanente o gel.', 10.00, 30, 1, 4),
+    (5, 'Servicio inactivo de prueba', 'Servicio desactivado para pruebas de visibilidad.', 20.00, 45, 0, 5);
 
 -- --------------------------------------------------------
 -- Clientes (ficticios)
@@ -53,24 +54,24 @@ INSERT INTO clientes (id_cliente, nombre, apellido, email, telefono, creado_en, 
 -- --------------------------------------------------------
 -- Citas (ficticias: pasada realizada, pasada no presentado, pendiente futura, cancelada)
 -- --------------------------------------------------------
-INSERT INTO citas (id_cita, id_cliente, fecha, hora, estado, origen, recordatorio_enviado_en, creado_en) VALUES
-    (1, 1, '2026-01-15', '10:00:00', 'realizada',     'web',   '2026-01-14 10:00:00', '2026-01-10 09:15:00'),
-    (2, 2, '2026-01-15', '11:00:00', 'no_presentado', 'panel', NULL,                  '2026-01-11 11:00:00'),
-    (3, 3, '2026-01-15', '12:00:00', 'cancelada',     'web',   NULL,                  '2026-01-12 12:30:00'),
-    (4, 4, '2026-12-30', '18:00:00', 'pendiente',     'web',   NULL,                  '2026-12-20 10:00:00'),
-    (5, 1, '2026-12-30', '19:00:00', 'pendiente',     'panel', NULL,                  '2026-12-20 10:05:00');
+INSERT INTO citas (id_cita, id_cliente, fecha, hora, duracion_minutos, estado, origen, recordatorio_enviado_en, creado_en) VALUES
+    (1, 1, '2026-01-15', '10:00:00', 90, 'realizada',     'web',   '2026-01-14 10:00:00', '2026-01-10 09:15:00'),
+    (2, 2, '2026-01-15', '11:00:00', 30, 'no_presentado', 'panel', NULL,                  '2026-01-11 11:00:00'),
+    (3, 3, '2026-01-15', '12:00:00', 90, 'cancelada',     'web',   NULL,                  '2026-01-12 12:30:00'),
+    (4, 4, '2026-12-30', '18:00:00', 60, 'pendiente',     'web',   NULL,                  '2026-12-20 10:00:00'),
+    (5, 1, '2026-12-30', '19:00:00', 60, 'pendiente',     'panel', NULL,                  '2026-12-20 10:05:00');
 
 -- --------------------------------------------------------
--- Servicios de cada cita (precio en el momento de añadirlo)
+-- Servicios de cada cita (precio y duración en el momento de añadirlo)
 -- --------------------------------------------------------
-INSERT INTO cita_servicios (id_cita_servicio, id_cita, id_servicio, precio) VALUES
-    (1, 1, 2, 25.00),
-    (2, 1, 4, 10.00),
-    (3, 2, 1, 15.00),
-    (4, 3, 3, 35.00),
-    (5, 4, 2, 25.00),
-    (6, 5, 1, 15.00),
-    (7, 5, 4, 10.00);
+INSERT INTO cita_servicios (id_cita_servicio, id_cita, id_servicio, precio, duracion_minutos) VALUES
+    (1, 1, 2, 25.00, 60),
+    (2, 1, 4, 10.00, 30),
+    (3, 2, 1, 15.00, 30),
+    (4, 3, 3, 35.00, 90),
+    (5, 4, 2, 25.00, 60),
+    (6, 5, 1, 15.00, 30),
+    (7, 5, 4, 10.00, 30);
 
 -- --------------------------------------------------------
 -- Gastos (ficticios)

@@ -99,6 +99,14 @@ $activosVistos = 0;
                 <?php endif; ?>
               </div>
 
+              <div class="campo">
+                <label class="campo__etiqueta" for="editar-duracion">Duración (minutos)</label>
+                <input class="campo-texto<?= $errorEditar('duracion_minutos') !== '' ? ' campo-texto--error' : '' ?>" id="editar-duracion" name="duracion_minutos" type="number" min="15" max="240" step="15" inputmode="numeric" required data-label="La duración" data-validacion="duracion" value="<?= e($valorEditar('duracion_minutos')) ?>">
+                <?php if ($errorEditar('duracion_minutos') !== ''): ?>
+                  <p class="campo__error" role="alert"><?= e($errorEditar('duracion_minutos')) ?></p>
+                <?php endif; ?>
+              </div>
+
               <div class="campo campo--check">
                 <label class="check-linea">
                   <input type="checkbox" name="activo" value="1" <?= ((int) ($servicioEditar['activo'] ?? 0) === 1) ? 'checked' : '' ?>>
@@ -151,6 +159,7 @@ $activosVistos = 0;
                     <span class="servicio-item__nombre"><?= e((string) $servicio['nombre']) ?></span>
                     <span class="servicio-item__meta">
                       <span class="servicio-item__precio"><?= e($precioServicio) ?> €</span>
+                      <span class="servicio-item__duracion"><?= e((string) ((int) ($servicio['duracion_minutos'] ?? 0))) ?> min</span>
                       <span class="pill <?= $esActivo ? 'pill--activa' : 'pill--inactiva' ?>"><?= $esActivo ? 'Activo' : 'Desactivado' ?></span>
                     </span>
                   </a>
@@ -213,6 +222,14 @@ $activosVistos = 0;
               <input class="campo-texto<?= $errorCrear('precio') !== '' ? ' campo-texto--error' : '' ?>" id="nuevo-precio" name="precio" type="text" inputmode="decimal" placeholder="0,00" required data-label="El precio" data-validacion="precio" value="<?= e($valorCrear('precio')) ?>">
               <?php if ($errorCrear('precio') !== ''): ?>
                 <p class="campo__error" role="alert"><?= e($errorCrear('precio')) ?></p>
+              <?php endif; ?>
+            </div>
+
+            <div class="campo">
+              <label class="campo__etiqueta" for="nuevo-duracion">Duración (minutos)</label>
+              <input class="campo-texto<?= $errorCrear('duracion_minutos') !== '' ? ' campo-texto--error' : '' ?>" id="nuevo-duracion" name="duracion_minutos" type="number" min="15" max="240" step="15" inputmode="numeric" required data-label="La duración" data-validacion="duracion" value="<?= e($valorCrear('duracion_minutos')) ?>">
+              <?php if ($errorCrear('duracion_minutos') !== ''): ?>
+                <p class="campo__error" role="alert"><?= e($errorCrear('duracion_minutos')) ?></p>
               <?php endif; ?>
             </div>
 

@@ -11,7 +11,7 @@ final class ServicioModelo
     public function listarTodos(PDO $pdo): array
     {
         $consulta = $pdo->query(
-            'SELECT id_servicio, nombre, descripcion, precio, activo, orden
+            'SELECT id_servicio, nombre, descripcion, precio, duracion_minutos, activo, orden
              FROM servicios
              ORDER BY orden ASC, id_servicio ASC'
         );
@@ -23,7 +23,7 @@ final class ServicioModelo
     public function buscarPorId(PDO $pdo, int $idServicio): ?array
     {
         $consulta = $pdo->prepare(
-            'SELECT id_servicio, nombre, descripcion, precio, activo, orden
+            'SELECT id_servicio, nombre, descripcion, precio, duracion_minutos, activo, orden
              FROM servicios
              WHERE id_servicio = :id_servicio
              LIMIT 1'
@@ -61,13 +61,14 @@ final class ServicioModelo
     public function crear(PDO $pdo, array $datos): int
     {
         $consulta = $pdo->prepare(
-            'INSERT INTO servicios (nombre, descripcion, precio, activo, orden)
-             VALUES (:nombre, :descripcion, :precio, :activo, :orden)'
+            'INSERT INTO servicios (nombre, descripcion, precio, duracion_minutos, activo, orden)
+             VALUES (:nombre, :descripcion, :precio, :duracion_minutos, :activo, :orden)'
         );
         $consulta->execute([
             'nombre' => $datos['nombre'],
             'descripcion' => $datos['descripcion'],
             'precio' => $datos['precio'],
+            'duracion_minutos' => $datos['duracion_minutos'],
             'activo' => $datos['activo'],
             'orden' => $datos['orden'],
         ]);
@@ -82,6 +83,7 @@ final class ServicioModelo
              SET nombre = :nombre,
                  descripcion = :descripcion,
                  precio = :precio,
+                 duracion_minutos = :duracion_minutos,
                  activo = :activo
              WHERE id_servicio = :id_servicio'
         );
@@ -89,6 +91,7 @@ final class ServicioModelo
             'nombre' => $datos['nombre'],
             'descripcion' => $datos['descripcion'],
             'precio' => $datos['precio'],
+            'duracion_minutos' => $datos['duracion_minutos'],
             'activo' => $datos['activo'],
             'id_servicio' => $idServicio,
         ]);
@@ -166,7 +169,7 @@ final class ServicioModelo
     private function listarTodosBloqueado(PDO $pdo): array
     {
         $consulta = $pdo->query(
-            'SELECT id_servicio, nombre, descripcion, precio, activo, orden
+            'SELECT id_servicio, nombre, descripcion, precio, duracion_minutos, activo, orden
              FROM servicios
              ORDER BY orden ASC, id_servicio ASC
              FOR UPDATE'

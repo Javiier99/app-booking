@@ -42,6 +42,7 @@ final class ServiciosControlador
         $nombre = $this->normalizarNombre((string) ($_POST['nombre'] ?? ''));
         $descripcion = trim((string) ($_POST['descripcion'] ?? ''));
         $precioEntrada = trim((string) ($_POST['precio'] ?? ''));
+        $duracionEntrada = trim((string) ($_POST['duracion_minutos'] ?? ''));
         $activo = isset($_POST['activo']) ? 1 : 0;
         $csrf = (string) ($_POST['_csrf'] ?? '');
 
@@ -51,6 +52,7 @@ final class ServiciosControlador
             'nombre' => $nombre,
             'descripcion' => $descripcion,
             'precio' => $precioEntrada,
+            'duracion_minutos' => $duracionEntrada,
             'activo' => $activo,
         ];
 
@@ -61,7 +63,7 @@ final class ServiciosControlador
                 return;
             }
 
-            $errores = $this->validar($pdo, $modelo, $nombre, $descripcion, $precioEntrada, null);
+            $errores = $this->validar($pdo, $modelo, $nombre, $descripcion, $precioEntrada, $duracionEntrada, null);
             if ($errores !== []) {
                 $estado['errores_popup'] = $errores;
                 $estado['error_popup'] = 'Revisa los campos marcados.';
@@ -70,12 +72,14 @@ final class ServiciosControlador
             }
 
             $precio = $this->normalizarPrecio($precioEntrada);
+            $duracion = $this->normalizarDuracion($duracionEntrada);
 
             try {
                 $nuevoId = $modelo->crear($pdo, [
                     'nombre' => $nombre,
                     'descripcion' => $descripcion,
                     'precio' => $precio,
+                    'duracion_minutos' => $duracion,
                     'activo' => $activo,
                     'orden' => $modelo->siguienteOrden($pdo),
                 ]);
@@ -111,6 +115,7 @@ final class ServiciosControlador
         $nombre = $this->normalizarNombre((string) ($_POST['nombre'] ?? ''));
         $descripcion = trim((string) ($_POST['descripcion'] ?? ''));
         $precioEntrada = trim((string) ($_POST['precio'] ?? ''));
+        $duracionEntrada = trim((string) ($_POST['duracion_minutos'] ?? ''));
         $activo = isset($_POST['activo']) ? 1 : 0;
         $csrf = (string) ($_POST['_csrf'] ?? '');
 
@@ -126,6 +131,7 @@ final class ServiciosControlador
         $servicioEditar['nombre'] = $nombre;
         $servicioEditar['descripcion'] = $descripcion;
         $servicioEditar['precio'] = $precioEntrada;
+        $servicioEditar['duracion_minutos'] = $duracionEntrada;
         $servicioEditar['activo'] = $activo;
 
         try {
@@ -135,7 +141,7 @@ final class ServiciosControlador
                 return;
             }
 
-            $errores = $this->validar($pdo, $modelo, $nombre, $descripcion, $precioEntrada, $idServicio);
+            $errores = $this->validar($pdo, $modelo, $nombre, $descripcion, $precioEntrada, $duracionEntrada, $idServicio);
             if ($errores !== []) {
                 $estado['errores'] = $errores;
                 $estado['error'] = 'Revisa los campos marcados.';
@@ -144,12 +150,14 @@ final class ServiciosControlador
             }
 
             $precio = $this->normalizarPrecio($precioEntrada);
+            $duracion = $this->normalizarDuracion($duracionEntrada);
 
             try {
                 $modelo->actualizar($pdo, $idServicio, [
                     'nombre' => $nombre,
                     'descripcion' => $descripcion,
                     'precio' => $precio,
+                    'duracion_minutos' => $duracion,
                     'activo' => $activo,
                 ]);
             } catch (PDOException $e) {
@@ -208,7 +216,7 @@ final class ServiciosControlador
         exit;
     }
 
-    private function validar(PDO $pdo, ServicioModelo $modelo, string $nombre, string $descripcion, string $precioEntrada, ?int $idServicio): array
+    private function validar(PDO $pdo, ServicioModelo $modelo, string $nombre, string $descripcion, string $precioEntrada, string $duracionEntrada, ?int $idServicio): array
     {
         $errores = [];
 
@@ -227,6 +235,11 @@ final class ServiciosControlador
         $precio = $this->normalizarPrecio($precioEntrada);
         if ($precio === null) {
             $errores['precio'] = 'Introduce un precio válido (0 o mayor).';
+        }
+
+        $duracion = $this->normalizarDuracion($duracionEntrada);
+        if ($duracion === null) {
+            $errores['duracion_minutos'] = 'La duración debe ser entre 15 y 240 minutos, en tramos de 15.';
         }
 
         return $errores;
@@ -261,6 +274,21 @@ final class ServiciosControlador
         return number_format($valor, 2, '.', '');
     }
 
+    private function normalizarDuracion(string $duracionEntrada): ?int
+    {
+        $duracionEntrada = trim($duracionEntrada);
+        if ($duracionEntrada === '' || !ctype_digit($duracionEntrada)) {
+            return null;
+        }
+
+        $duracion = (int) $duracionEntrada;
+        if ($duracion < 15 || $duracion > 240 || $duracion % 15 !== 0) {
+            return null;
+        }
+
+        return $duracion;
+    }
+
     private function esNombreDuplicado(PDOException $e): bool
     {
         $sqlState = (string) $e->getCode();
@@ -286,6 +314,7 @@ final class ServiciosControlador
                 'nombre' => '',
                 'descripcion' => '',
                 'precio' => '',
+                'duracion_minutos' => '',
                 'activo' => 1,
             ],
         ];
@@ -361,7 +390,7 @@ final class ServiciosControlador
         $popupAbierto = (bool) ($estado['popup_abierto'] ?? false);
         $errorPopup = (string) ($estado['error_popup'] ?? '');
         $erroresPopup = is_array($estado['errores_popup'] ?? null) ? $estado['errores_popup'] : [];
-        $crear = is_array($estado['crear'] ?? null) ? $estado['crear'] : ['nombre' => '', 'descripcion' => '', 'precio' => '', 'activo' => 1];
+        $crear = is_array($estado['crear'] ?? null) ? $estado['crear'] : ['nombre' => '', 'descripcion' => '', 'precio' => '', 'duracion_minutos' => '', 'activo' => 1];
 
         http_response_code($status);
         header('Content-Type: text/html; charset=UTF-8');

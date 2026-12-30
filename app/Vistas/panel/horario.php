@@ -1,0 +1,205 @@
+<?php
+/** @var array $empresa */
+/** @var array $usuario */
+/** @var string $tituloPagina */
+/** @var string $seccionActiva */
+/** @var string $rutaAdmin */
+/** @var array $franjas */
+/** @var array $ajustes */
+/** @var array $dias */
+/** @var array|null $franjaEditar */
+/** @var string $mensaje */
+/** @var string $error */
+/** @var array $erroresFranja */
+/** @var string $errorFranja */
+/** @var array $erroresFranjaEditar */
+/** @var string $errorFranjaEditar */
+/** @var array $franjaNueva */
+/** @var string $avisoAfectadas */
+/** @var int|null $confirmarFranjaId */
+/** @var string $confirmarAccion */
+
+require dirname(__DIR__) . '/plantillas/panel_cabecera.php';
+
+$intervaloActual = (int) ($ajustes['intervalo_minutos'] ?? 30);
+if (!in_array($intervaloActual, [15, 30], true)) { $intervaloActual = 30; }
+
+$valorNueva = static function (string $campo) use ($franjaNueva): string {
+    $v = (string) ($franjaNueva[$campo] ?? '');
+    return substr($v, 0, 5);
+};
+$errorNueva = static function (string $campo) use ($erroresFranja): string {
+    return isset($erroresFranja[$campo]) ? (string) $erroresFranja[$campo] : '';
+};
+$valorEditar = static function (string $campo) use ($franjaEditar): string {
+    if (!is_array($franjaEditar)) return '';
+    $v = (string) ($franjaEditar[$campo] ?? '');
+    return substr($v, 0, 5);
+};
+$errorEditar = static function (string $campo) use ($erroresFranjaEditar): string {
+    return isset($erroresFranjaEditar[$campo]) ? (string) $erroresFranjaEditar[$campo] : '';
+};
+?>
+      <div class="panel-cabecera-pagina">
+        <div>
+          <h1 class="panel-titulo">Horario</h1>
+          <p class="panel-texto">Configura las franjas de apertura, el intervalo de las horas de inicio y los días que abre el salón.</p>
+        </div>
+      </div>
+
+      <?php if ($mensaje !== ''): ?>
+        <div class="panel-alerta panel-alerta--exito" role="status">
+          <p><?= e($mensaje) ?></p>
+        </div>
+      <?php endif; ?>
+
+      <?php if ($error !== ''): ?>
+        <div class="login-error" role="alert">
+          <p class="login-error__texto"><?= e($error) ?></p>
+        </div>
+      <?php endif; ?>
+
+      <?php if ($avisoAfectadas !== ''): ?>
+        <div class="panel-alerta panel-alerta--aviso" role="alert">
+          <p><?= e($avisoAfectadas) ?></p>
+        </div>
+      <?php endif; ?>
+
+      <div class="horario-layout">
+        <section class="panel-tarjeta" aria-labelledby="titulo-franjas">
+          <h2 class="tarjeta__titulo" id="titulo-franjas">Franjas de apertura</h2>
+          <p class="panel-texto">Las franjas son las mismas para todos los días abiertos. Usa horas en tramos de 15 minutos.</p>
+
+          <?php if ($franjas === []): ?>
+            <p class="panel-texto">Todavía no hay franjas de apertura.</p>
+          <?php else: ?>
+            <div class="horario-franjas">
+              <?php foreach ($franjas as $franja): ?>
+                <?php
+                  $idFranja = (int) ($franja['id_franja'] ?? 0);
+                  $ini = substr((string) ($franja['hora_inicio'] ?? ''), 0, 5);
+                  $fin = substr((string) ($franja['hora_fin'] ?? ''), 0, 5);
+                  $editandoEsta = is_array($franjaEditar) && (int) ($franjaEditar['id_franja'] ?? 0) === $idFranja;
+                ?>
+                <div class="horario-franja<?= $editandoEsta ? ' horario-franja--editando' : '' ?>">
+                  <div class="horario-franja__info">
+                    <span class="horario-franja__horas"><?= e($ini) ?> - <?= e($fin) ?></span>
+                  </div>
+                  <div class="horario-franja__acciones">
+                    <a class="boton boton--secundario boton--pequeno" href="<?= e($rutaAdmin . '/horario?editar_franja=' . $idFranja) ?>">Editar</a>
+                    <form method="post" action="<?= e($rutaAdmin . '/horario/franjas/eliminar') ?>" class="form-inline">
+                      <?= csrf_campo() ?>
+                      <input type="hidden" name="id_franja" value="<?= e((string) $idFranja) ?>">
+                      <?php if ($confirmarAccion === 'eliminar' && (int) $confirmarFranjaId === $idFranja): ?>
+                        <input type="hidden" name="confirmar_afectadas" value="1">
+                        <button type="submit" class="boton boton--secundario boton--pequeno">Confirmar quitar</button>
+                      <?php else: ?>
+                        <button type="submit" class="boton boton--secundario boton--pequeno">Quitar</button>
+                      <?php endif; ?>
+                    </form>
+                  </div>
+                </div>
+              <?php endforeach; ?>
+            </div>
+          <?php endif; ?>
+
+          <div class="horario-bloque-form">
+            <h3 class="tarjeta__subtitulo"><?= is_array($franjaEditar) ? 'Editar franja' : 'Añadir franja' ?></h3>
+
+            <?php if (is_array($franjaEditar)): ?>
+              <?php if ($errorFranjaEditar !== ''): ?>
+                <div class="login-error" role="alert"><p class="login-error__texto"><?= e($errorFranjaEditar) ?></p></div>
+              <?php endif; ?>
+              <form method="post" action="<?= e($rutaAdmin . '/horario/franjas/actualizar') ?>" class="login-formulario panel-form horario-form-franja" data-validar novalidate>
+                <?= csrf_campo() ?>
+                <input type="hidden" name="id_franja" value="<?= e((string) $franjaEditar['id_franja']) ?>">
+                <?php if ($confirmarAccion === 'actualizar' && (int) $confirmarFranjaId === (int) $franjaEditar['id_franja']): ?>
+                  <input type="hidden" name="confirmar_afectadas" value="1">
+                <?php endif; ?>
+                <div class="horario-form-franja__campos">
+                  <div class="campo">
+                    <label class="campo__etiqueta" for="editar-hora-inicio">Hora inicio</label>
+                    <input class="campo-texto<?= $errorEditar('hora_inicio') !== '' ? ' campo-texto--error' : '' ?>" id="editar-hora-inicio" name="hora_inicio" type="time" step="900" required data-label="La hora de inicio" value="<?= e($valorEditar('hora_inicio')) ?>">
+                    <?php if ($errorEditar('hora_inicio') !== ''): ?><p class="campo__error" role="alert"><?= e($errorEditar('hora_inicio')) ?></p><?php endif; ?>
+                  </div>
+                  <div class="campo">
+                    <label class="campo__etiqueta" for="editar-hora-fin">Hora fin</label>
+                    <input class="campo-texto<?= $errorEditar('hora_fin') !== '' ? ' campo-texto--error' : '' ?>" id="editar-hora-fin" name="hora_fin" type="time" step="900" required data-label="La hora de fin" value="<?= e($valorEditar('hora_fin')) ?>">
+                    <?php if ($errorEditar('hora_fin') !== ''): ?><p class="campo__error" role="alert"><?= e($errorEditar('hora_fin')) ?></p><?php endif; ?>
+                  </div>
+                </div>
+                <div class="panel-form__acciones horario-form-franja__acciones">
+                  <button type="submit" class="boton boton--primario"><?= ($confirmarAccion === 'actualizar' && (int) $confirmarFranjaId === (int) $franjaEditar['id_franja']) ? 'Confirmar y guardar' : 'Guardar cambios' ?></button>
+                  <a class="boton boton--secundario" href="<?= e($rutaAdmin . '/horario') ?>">Cancelar</a>
+                </div>
+              </form>
+            <?php else: ?>
+              <?php if ($errorFranja !== ''): ?>
+                <div class="login-error" role="alert"><p class="login-error__texto"><?= e($errorFranja) ?></p></div>
+              <?php endif; ?>
+              <form method="post" action="<?= e($rutaAdmin . '/horario/franjas/guardar') ?>" class="login-formulario panel-form horario-form-franja" data-validar novalidate>
+                <?= csrf_campo() ?>
+                <div class="horario-form-franja__campos">
+                  <div class="campo">
+                    <label class="campo__etiqueta" for="nueva-hora-inicio">Hora inicio</label>
+                    <input class="campo-texto<?= $errorNueva('hora_inicio') !== '' ? ' campo-texto--error' : '' ?>" id="nueva-hora-inicio" name="hora_inicio" type="time" step="900" required data-label="La hora de inicio" value="<?= e($valorNueva('hora_inicio')) ?>">
+                    <?php if ($errorNueva('hora_inicio') !== ''): ?><p class="campo__error" role="alert"><?= e($errorNueva('hora_inicio')) ?></p><?php endif; ?>
+                  </div>
+                  <div class="campo">
+                    <label class="campo__etiqueta" for="nueva-hora-fin">Hora fin</label>
+                    <input class="campo-texto<?= $errorNueva('hora_fin') !== '' ? ' campo-texto--error' : '' ?>" id="nueva-hora-fin" name="hora_fin" type="time" step="900" required data-label="La hora de fin" value="<?= e($valorNueva('hora_fin')) ?>">
+                    <?php if ($errorNueva('hora_fin') !== ''): ?><p class="campo__error" role="alert"><?= e($errorNueva('hora_fin')) ?></p><?php endif; ?>
+                  </div>
+                </div>
+                <div class="panel-form__acciones">
+                  <button type="submit" class="boton boton--primario">Añadir franja</button>
+                </div>
+              </form>
+            <?php endif; ?>
+          </div>
+        </section>
+
+        <section class="panel-tarjeta" aria-labelledby="titulo-intervalo">
+          <h2 class="tarjeta__titulo" id="titulo-intervalo">Intervalo de las horas de inicio</h2>
+          <p class="panel-texto">Cada cuántos minutos se ofrecen las horas de inicio en la reserva.</p>
+          <form method="post" action="<?= e($rutaAdmin . '/horario/intervalo') ?>" class="login-formulario panel-form">
+            <?= csrf_campo() ?>
+            <div class="campo">
+              <label class="campo__etiqueta" for="intervalo-minutos">Intervalo</label>
+              <select class="campo-texto" id="intervalo-minutos" name="intervalo_minutos">
+                <option value="30" <?= $intervaloActual === 30 ? 'selected' : '' ?>>Cada 30 minutos</option>
+                <option value="15" <?= $intervaloActual === 15 ? 'selected' : '' ?>>Cada 15 minutos</option>
+              </select>
+            </div>
+            <div class="panel-form__acciones">
+              <button type="submit" class="boton boton--primario">Guardar intervalo</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="panel-tarjeta" aria-labelledby="titulo-dias">
+          <h2 class="tarjeta__titulo" id="titulo-dias">Días de la semana</h2>
+          <p class="panel-texto">Marca los días en los que el salón abre.</p>
+          <form method="post" action="<?= e($rutaAdmin . '/horario/dias') ?>" class="login-formulario panel-form">
+            <?= csrf_campo() ?>
+            <div class="horario-dias">
+              <?php foreach ($dias as $dia): ?>
+                <?php
+                  $idDia = (int) ($dia['id_dia_semana'] ?? 0);
+                  $nombreDia = (string) ($dia['nombre'] ?? '');
+                  $activoDia = (int) ($dia['activo'] ?? 0) === 1;
+                ?>
+                <label class="horario-dia">
+                  <input type="checkbox" name="dias_activos[]" value="<?= e((string) $idDia) ?>" <?= $activoDia ? 'checked' : '' ?>>
+                  <span class="horario-dia__nombre"><?= e($nombreDia) ?></span>
+                  <span class="pill <?= $activoDia ? 'pill--activa' : 'pill--inactiva' ?>"><?= $activoDia ? 'Abierto' : 'Cerrado' ?></span>
+                </label>
+              <?php endforeach; ?>
+            </div>
+            <div class="panel-form__acciones">
+              <button type="submit" class="boton boton--primario">Guardar días</button>
+            </div>
+          </form>
+        </section>
+      </div>
+<?php require dirname(__DIR__) . '/plantillas/panel_pie.php'; ?>

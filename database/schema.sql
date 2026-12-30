@@ -77,28 +77,39 @@ CREATE TABLE intentos_login (
 -- Tabla: servicios
 -- --------------------------------------------------------
 CREATE TABLE servicios (
-    id_servicio    INT UNSIGNED   NOT NULL AUTO_INCREMENT,
-    nombre         VARCHAR(80)    CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
-    descripcion    VARCHAR(300)   NOT NULL,
-    precio         DECIMAL(8,2)   NOT NULL,
-    activo         TINYINT(1)     NOT NULL DEFAULT 1,
-    orden          INT UNSIGNED   NOT NULL,
-    creado_en      DATETIME       NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    actualizado_en DATETIME       NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    id_servicio        INT UNSIGNED   NOT NULL AUTO_INCREMENT,
+    nombre             VARCHAR(80)    CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+    descripcion        VARCHAR(300)   NOT NULL,
+    precio             DECIMAL(8,2)   NOT NULL,
+    duracion_minutos   SMALLINT UNSIGNED NOT NULL,
+    activo             TINYINT(1)     NOT NULL DEFAULT 1,
+    orden              INT UNSIGNED   NOT NULL,
+    creado_en          DATETIME       NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    actualizado_en      DATETIME       NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (id_servicio),
     UNIQUE KEY uk_servicios_nombre (nombre)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
--- Tabla: horas
+-- Tabla: franjas (franjas de apertura)
 -- --------------------------------------------------------
-CREATE TABLE horas (
-    id_hora   INT UNSIGNED NOT NULL AUTO_INCREMENT,
-    hora      TIME         NOT NULL,
-    activo    TINYINT(1)   NOT NULL DEFAULT 1,
-    creado_en DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (id_hora),
-    UNIQUE KEY uk_horas_hora (hora)
+CREATE TABLE franjas (
+    id_franja    INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    hora_inicio  TIME         NOT NULL,
+    hora_fin     TIME         NOT NULL,
+    creado_en    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id_franja),
+    KEY idx_franjas_inicio_fin (hora_inicio, hora_fin)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+-- Tabla: ajustes_horario (una sola fila)
+-- --------------------------------------------------------
+CREATE TABLE ajustes_horario (
+    id_ajuste_horario  TINYINT UNSIGNED NOT NULL,
+    intervalo_minutos  TINYINT UNSIGNED NOT NULL DEFAULT 30,
+    actualizado_en     DATETIME         NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id_ajuste_horario)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
@@ -150,6 +161,7 @@ CREATE TABLE citas (
     id_cliente              INT UNSIGNED NOT NULL,
     fecha                   DATE         NOT NULL,
     hora                    TIME         NOT NULL,
+    duracion_minutos        SMALLINT UNSIGNED NOT NULL,
     estado                  ENUM('pendiente', 'realizada', 'cancelada', 'no_presentado') NOT NULL DEFAULT 'pendiente',
     origen                  ENUM('web', 'panel') NOT NULL,
     recordatorio_enviado_en DATETIME     NULL DEFAULT NULL,
@@ -175,10 +187,11 @@ CREATE TABLE citas (
 -- Tabla: cita_servicios
 -- --------------------------------------------------------
 CREATE TABLE cita_servicios (
-    id_cita_servicio INT UNSIGNED  NOT NULL AUTO_INCREMENT,
-    id_cita          INT UNSIGNED  NOT NULL,
-    id_servicio      INT UNSIGNED  NOT NULL,
-    precio           DECIMAL(8,2)  NOT NULL,
+    id_cita_servicio  INT UNSIGNED  NOT NULL AUTO_INCREMENT,
+    id_cita           INT UNSIGNED  NOT NULL,
+    id_servicio       INT UNSIGNED  NOT NULL,
+    precio            DECIMAL(8,2)  NOT NULL,
+    duracion_minutos  SMALLINT UNSIGNED NOT NULL,
     PRIMARY KEY (id_cita_servicio),
     KEY idx_cita_servicios_cita (id_cita),
     KEY idx_cita_servicios_servicio (id_servicio),
