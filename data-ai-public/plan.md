@@ -1,6 +1,6 @@
 # plan.md
-Versión: 8 · Estado: Aprobado
-Aprobado por: Javier  Fecha: 30/12/2026
+Versión: 9 · Estado: Pendiente de aprobación
+Aprobado por: ______  Fecha: ______
 
 ## Resumen
 Voy a construir la app de reservas de MDR Nails (PHP 8.2+ sin framework, MySQL 8.4 en local (compatible con MariaDB 10.11+), HTML/CSS/JS propios, Composer solo con `phpmailer/phpmailer` y `vlucas/phpdotenv`) siguiendo estrictamente `task.md`, `specf.md`, `security.md` y `agent.md`, y usando los diseños de `disenos/` como referencia visual. El trabajo se hará por fases (1 a 19), una rama por fase (`fase-N-nombre`), con validación humana al cierre de cada fase. En esta sesión no se ha programado nada: este documento es solo la planificación.
@@ -114,19 +114,26 @@ Voy a construir la app de reservas de MDR Nails (PHP 8.2+ sin framework, MySQL 8
 
 ### Fase 7 – Servicios
 - **Qué voy a hacer (en orden):**
-  1. Crear rama `fase-7-servicios`.
-  2. Página servicios: listado y formulario de edición del servicio seleccionado.
-  3. Crear servicio: nombre, descripción (máx 300), precio (rechazar negativo/no numérico), activo, orden al final.
-  4. Editar, activar/desactivar.
-  5. Reordenar con flechas ↑ ↓ intercambiando `orden` (primero no sube, último no baja), persistiendo.
-  6. Marcar línea tras 8.º servicio activo (desactivados no cuentan).
-  7. Popup "+ Nuevo servicio" (Nombre, Descripción 0/300, Precio, Activo, Guardar); cerrar con X sin guardar.
-  8. No implementar borrado.
-  9. Validaciones servidor iguales en crear/editar; en popup errores sin cerrar.
-- **Archivos/carpetas que voy a crear o cambiar:** `app/` (controlador/modelo/vistas servicios), `public/css/js`.
-- **Diseños de `disenos/` que voy a seguir:** `20-servicios.html`, `21-popup-nuevo-servicio.html`, `20-servicios-movil.html`, `21-popup-nuevo-servicio-movil.html`. Presentes en `disenos/`.
-- **Reglas de `specf.md` y `security.md` que aplico:** `specf.md` "Base de datos" (`servicios`: descripcion 300, precio, activo, orden); `specf.md` "Guardarraíles" (no borrar servicios, descripción máx 300, precio guardado en cita no cambia, orden define reserva, nuevo al final); `security.md` "Roles y permisos"; `security.md` "Validación y protección de entradas" (CSRF, validación, escape); `task.md` fase 7.
-- **Cómo voy a comprobar los criterios de aceptación:** crear válido; descripción >300 rechazada; precio negativo/no numérico rechazado; seleccionar activo/desactivado para editar; flechas ↑↓ con persistencia y límites; línea tras 8.º activo; nuevo al final; popup abre/cierra/guarda; validaciones en popup; no existe borrar; servicio desactivado no sale en lista disponible para reservar; 360px tarjetas y popup pantalla completa. Criterios globales.
+  1. Crear rama `fase-7-servicios` desde `main`.
+  2. Actualizar `database/schema.sql` para reflejar los criterios confirmados de `servicios`: `nombre VARCHAR(80)` y nombre único (sin distinguir mayúsculas ni tildes). No aplicaré el cambio a la BD; dejaré el ALTER TABLE en el plan/log para que lo ejecutes tú.
+  3. Página Servicios en panel (protegida, CSRF, PRG): listado + formulario de edición del servicio seleccionado (izquierda/arriba según diseño). La lista permite elegir cualquier servicio (activo o desactivado) para editarlo.
+  4. Crear servicio (popup "+ Nuevo servicio"): nombre (obligatorio, máx 80, único sin distinguir mayúsculas ni tildes), descripción (máx 300, contador 0/300), precio (acepta `0`, acepta coma decimal `25,50`, rechaza negativo/no numérico), activo. Al guardar: popup se cierra y el servicio aparece al final de la lista; con X/cerrar no se guarda nada.
+  5. Editar/activar/desactivar servicio desde el formulario. Validaciones servidor iguales en crear y editar; en popup los errores se muestran sin cerrar ni perder lo escrito.
+  6. Reordenar con flechas ↑ ↓ intercambiando `orden` con el servicio adyacente (el primero no sube, el último no baja). El intercambio se calcula y persiste en servidor (no confiar en orden recibido del navegador). Nuevo orden se mantiene al recargar.
+  7. En la lista mostrar una línea tras el 8.º servicio activo con el texto "Hasta aquí se ve sin pulsar 'Ver todos'". Los desactivados no cuentan para esos 8. Un servicio nuevo se añade al final.
+  8. No implementar borrado. Servicios desactivados no se devolverán en la lista disponible para reservar (uso futuro).
+  9. En móvil (360 px) la lista se verá como tarjetas (estilo reutilizable de fase 5) y el popup ocupará toda la pantalla. Solo CSS en `public/css/app.css` y JS externo en `public/js/` (sin JS/CSS inline).
+- **Archivos/carpetas que voy a crear o cambiar:** `database/schema.sql` (definición), `app/Controladores/` (controlador servicios), `app/Modelos/ServicioModelo.php` (o equivalente), `app/Vistas/panel/servicios.php` (+ parcial/popup si hace falta), `public/index.php` o `app/rutas.php` (rutas panel), `public/css/app.css`, `public/js/panel.js` o JS específico de panel (externo).
+- **Diseños de `disenos/` que voy a seguir:** `20-servicios.html`, `20-servicios-movil.html`, `21-popup-nuevo-servicio.html`, `21-popup-nuevo-servicio-movil.html`. Presentes en `disenos/`.
+- **Reglas de `specf.md` y `security.md` que aplico:** `specf.md` "Base de datos" (`servicios`: nombre VARCHAR(80) único sin distinguir mayúsculas/ni tildes, descripcion 300, precio 0 o más, activo, orden); `specf.md` "Guardarraíles" (no borrar servicios, descripción máx 300, precio guardado en cita no cambia, orden define reserva, nuevo al final); `security.md` "Roles y permisos" (solo panel autenticado), "Validación y protección de entradas" (CSRF, validación servidor, escape, PRG, sin JS inline/CSP), "Secretos y repositorio público"; `task.md` fase 7.
+- **Cómo voy a comprobar los criterios de aceptación:** crear servicio válido; descripción >300 rechazada; nombre obligatorio/máx 80/único case+accent-insensitive sin perder lo escrito; precio negativo/no numérico rechazado, `0 €` aceptado y coma decimal aceptada; editar cualquier servicio activo/desactivado; flechas ↑↓ intercambian con adyacente en servidor, primero no sube/último no baja, orden persiste al recargar; línea tras 8.º activo (desactivados no cuentan); nuevo al final; popup abre/cierra con X sin guardar y al guardar cierra y aparece; validaciones en popup sin cerrar; no existe borrar; desactivado no sale en lista disponible para reservar; 360px tarjetas y popup pantalla completa. Criterios globales.
+- **ALTER TABLE (no aplicado; compatible MySQL 8.4 / MariaDB 10.11+):** hace falta por nombre único y máximo 80 caracteres.
+  ```sql
+  ALTER TABLE servicios
+    MODIFY nombre VARCHAR(80) NOT NULL,
+    ADD UNIQUE KEY uk_servicios_nombre (nombre);
+  ```
+  Nota: la tabla ya usa `utf8mb4_unicode_ci`, por lo que la unicidad será sin distinguir mayúsculas ni tildes. Antes de aplicarlo, comprobar que no existan nombres duplicados normalizados.
 - **Qué dejo para fases posteriores:** mostrar servicios en reserva (fase 10) y precios en citas (fases 11/14).
 
 ### Fase 8 – Horario
@@ -391,6 +398,7 @@ Hay criterios marcados `(propuesta — confirmar)` en `task.md` (fases 1-19), `s
 **Compromiso:** antes de empezar cada fase, revisaré sus criterios y los globales aplicables y te avisaré si siguen marcados como `(propuesta — confirmar)`, para que decidas si se confirman o se ajustan. No los trataré como definitivos hasta que lo indiques.
 
 ## Historial de versiones
+- v9 - 2026-12-30 - Fase 7 actualizada a criterios confirmados: nombre servicio obligatorio/único sin distinguir mayúsculas ni tildes/máx. 80, precio 0 € y coma decimal, popup móvil/desktop, reordenación en servidor y ALTER TABLE propuesto (no aplicado). Aprobación pendiente.
 - v8 - 2026-12-30 - Fase 6 actualizada a criterios confirmados: validaciones de campos empresa (NIF DNI/NIE/CIF con control, teléfono/WhatsApp ES, email), subida logo con finfo y copia reducida de correo generada con GD al subir (fallback con aviso si falla). Aprobación pendiente.
 - v7 - 2026-12-27 - Nota de corrección fase 5 intento 2: logo incrustado en correos (sin carga remota, con texto alternativo); botón "Copiar frase" con aviso de portapapeles y alternativa http local; reenviar/anular invitaciones pendientes. Aprobación pendiente.
 - v6 - 2026-12-26 - Fase 5: frase de recuperación 25 palabras (crear/generar pide contraseña actual y confirma 3 palabras por posición; sin frase creada no permite cambiar contraseña; cambio contraseña exige frase; normalización/verificación según security.md; bloqueo 5/15 min; recuperación por correo no pide ni cambia la frase; invalidación tokens recordar; ALTER TABLE usuarios). Aprobación pendiente.
