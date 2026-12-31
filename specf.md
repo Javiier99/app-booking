@@ -51,6 +51,7 @@ app-booking-sister/
 │   └── copia_seguridad.php ← copia diaria de la base de datos (cron diario)
 ├── storage/logs/         ← logs del servidor, no se suben (no confundir con data-ai-public/logs/)
 ├── storage/copias/       ← copias de seguridad de la base de datos; no se suben y no son accesibles desde la web
+├── storage/fotos/        ← fotos de las citas; no se suben y no son accesibles desde la web (se ven solo desde el panel)
 └── public/               ← ÚNICA carpeta accesible desde la web
     ├── index.php
     ├── css/  js/  fonts/
@@ -123,7 +124,7 @@ Solo los nombres; los valores reales nunca salen del `.env`.
 `id_cliente`, `nombre`, `apellido`, `email` (único), `telefono`, `creado_en`, `actualizado_en`, `anonimizado_en`.
 
 ### `citas`
-`id_cita`, `id_cliente` (FK), `fecha`, `hora` (hora de inicio), `duracion_minutos` (suma de la duración de sus servicios), `estado` (`pendiente` | `realizada` | `cancelada` | `no_presentado`), `origen` (`web` | `panel`), `recordatorio_enviado_en`, `creado_en`, `actualizado_en`.
+`id_cita`, `id_cliente` (FK), `fecha`, `hora` (hora de inicio), `duracion_minutos` (suma de la duración de sus servicios), `permiso_fotos_en` (fecha y hora en que la clienta dio permiso para el registro de fotos; vacío si no), `permiso_redes_en` (lo mismo para las redes sociales), `estado` (`pendiente` | `realizada` | `cancelada` | `no_presentado`), `origen` (`web` | `panel`), `recordatorio_enviado_en`, `creado_en`, `actualizado_en`.
 - **Dos citas no canceladas nunca se solapan:** se solapan si una empieza antes de que termine la otra (inicio de A < fin de B y inicio de B < fin de A). Una cita termina el mismo día en que empieza.
 - Se mantiene la restricción única de fecha y hora de inicio para citas no canceladas (columna generada `STORED` con índice `UNIQUE`), como protección extra. La protección contra solapes está en "Reglas de disponibilidad".
 - Si cambian los servicios de la cita (panel), `duracion_minutos` se recalcula en la misma transacción.
@@ -133,6 +134,11 @@ Solo los nombres; los valores reales nunca salen del `.env`.
 `id_cita_servicio`, `id_cita` (FK), `id_servicio` (FK), `precio` DECIMAL(8,2) (el precio del servicio en el momento de añadirlo a la cita), `duracion_minutos` (su duración en ese momento).
 - El total de una cita es la suma de `precio` de sus filas. No se guarda en ningún otro sitio.
 - `citas.duracion_minutos` es siempre la suma de `duracion_minutos` de sus filas. Cambiar la duración de un servicio no cambia las citas ya guardadas.
+
+### `cita_fotos`
+`id_cita_foto`, `id_cita` (FK), `tipo` (`foto` | `enlace`), `archivo` (nombre aleatorio del archivo, solo si es foto), `enlace` VARCHAR(500) (solo si es enlace), `creado_en`.
+- Hasta 6 fotos por cita. Los enlaces cuentan aparte, hasta 6 por cita.
+- Si se quita el permiso de registro de una cita, se borran sus filas y sus archivos. Al anonimizar una clienta, se borran las fotos y los enlaces de todas sus citas.
 
 ### `intentos_reserva`
 `id_intento_reserva`, `ip`, `creado_en`.
@@ -187,7 +193,7 @@ Las citas creadas o movidas desde el panel pueden ir a cualquier fecha y a cualq
   - Texto y formularios: Lato, 16 px.
 - **Responsive:** toda la web, parte pública y panel, funciona en móvil y en ordenador. Por debajo de 1024 px de ancho se usa la versión móvil y desde 1024 px la de ordenador. Se comprueba siempre en 360 px y en 1440 px, y la página nunca obliga a desplazarse de lado.
 - **Panel en móvil:** el menú lateral se oculta; arriba queda una barra con el logo y un botón ☰ que abre y cierra el menú completo. Las tablas se muestran como tarjetas apiladas, una por fila, con sus datos y botones. Los popups ocupan toda la pantalla y se cierran igual que en ordenador. En servicios, la lista va arriba y el formulario del servicio elegido debajo.
-- **Reserva (móvil y ordenador):** los pasos van en este orden: 1. Tus datos (nombre, apellido, email y teléfono), 2. Servicios (uno por fila: casilla, nombre, descripción corta, duración y precio), 3. Fecha y hora (calendario y horas). Los diseños `01` tienen los servicios al final: se siguen sus bloques y su estilo con este orden (no es una contradicción que haya que anotar). Hasta elegir algún servicio, el paso de fecha y hora pide elegir primero los servicios. La tarjeta "Tu reserva" muestra el día y la hora ("Por elegir" si faltan), los servicios elegidos ("Aún no has elegido servicios" si no hay), la duración total, el total, la casilla de privacidad y el botón "Reservar cita".
+- **Reserva (móvil y ordenador):** los pasos van en este orden: 1. Tus datos (nombre, apellido, email y teléfono), 2. Servicios (uno por fila: casilla, nombre, descripción corta, duración y precio), 3. Fecha y hora (calendario y horas). Los diseños `01` tienen los servicios al final: se siguen sus bloques y su estilo con este orden (no es una contradicción que haya que anotar). Las dos casillas opcionales de fotos no están en los diseños: se añaden en la tarjeta "Tu reserva", debajo de la casilla de privacidad, con su estilo. Hasta elegir algún servicio, el paso de fecha y hora pide elegir primero los servicios. La tarjeta "Tu reserva" muestra el día y la hora ("Por elegir" si faltan), los servicios elegidos ("Aún no has elegido servicios" si no hay), la duración total, el total, la casilla de privacidad y el botón "Reservar cita".
 - **Reserva en ordenador:** dos columnas. A la izquierda (unos dos tercios del ancho), los tres pasos uno debajo de otro, con el calendario y las horas lado a lado. A la derecha, la tarjeta "Tu reserva", fija al bajar (sticky, con un margen arriba) durante los tres pasos, que se para antes del pie de página sin taparlo. El resto de páginas públicas van centradas, con un ancho cómodo de lectura.
 - **Reserva en móvil:** una sola columna, sin nada fijo en pantalla. La tarjeta "Tu reserva" va al final, debajo de la fecha y la hora.
 - Contraste mínimo de 4,5:1 para el texto.
@@ -206,6 +212,7 @@ Las citas creadas o movidas desde el panel pueden ir a cualquier fecha y a cualq
 - Los diseños son referencia visual y **no añaden funcionalidades**: si uno muestra algo que no está en `agent.md` (por ejemplo, un botón de pago), no se construye y se anota en el log.
 - Si un diseño contradice a un archivo intocable (colores, campos, textos o datos que no deben verse), gana el intocable y se anota como contradicción.
 - Los textos de ejemplo de los diseños (nombres, precios, fechas) son de relleno: los reales salen de la base de datos.
+- **Imágenes de ejemplo:** de cada exportación de Stitch solo se sube el HTML. La carpeta `images/` y el `screen.png` que trae no se suben, así que es normal que algunos diseños muestren imágenes rotas o recuadros vacíos. En `18c-popup-fotos-cita` y su `-movil`, las fotos de uñas son de ejemplo y no están en el repositorio (si el HTML trae alguna incrustada, tampoco se usa). La IA no las pide, no las busca, no las descarga ni pone fotos de ejemplo en el proyecto: dibuja cada miniatura como un recuadro con el tamaño y el redondeo del diseño, y en la app ese recuadro muestra la foto real de la cita, que sale de `storage/fotos/` a través del panel. Para probar, la IA usa imágenes que genere ella misma con GD (por ejemplo, un cuadrado de un color) y las borra al terminar; nunca fotos reales ni descargadas.
 - Si falta el diseño de una pantalla, la IA lo avisa y no diseña esa pantalla por su cuenta hasta que el humano lo añada o le diga que siga el estilo general de este archivo.
 - Cada pantalla tiene dos diseños: el principal (la parte pública en móvil y el panel en ordenador) y su versión para el otro tamaño, con el sufijo `-escritorio` en la parte pública y `-movil` en el panel (por ejemplo, `01-reserva-escritorio.html` o `13-dashboard-movil.html`). Los dos se siguen igual.
 - Nombres de archivo sin tildes ni ñ.
@@ -244,6 +251,7 @@ Las citas creadas o movidas desde el panel pueden ir a cualquier fecha y a cualq
 | `17b-popup-filtros-clientes.html` | Popup de filtros: nombre o apellido, teléfono y email | 15 |
 | `18-popup-ingresos-cliente.html` | Popup "Ver ingresos" sobre 17-clientes: total gastado, citas realizadas y lista de sus citas | 15 |
 | `18b-popup-editar-cliente.html` | Popup "Editar" sobre 17-clientes: ficha del cliente y "Guardar cambios" | 15 |
+| `18c-popup-fotos-cita.html` | Popup "Fotos de la cita" sobre 17-clientes (se abre al pinchar una cita en 18-popup-ingresos-cliente): permisos de la clienta, galería, subir fotos, aviso de salud y enlaces | 15 |
 | `19-mejores-clientes.html` | Los 10 clientes que más han gastado | 15 |
 | `20-servicios.html` | Servicios: formulario del servicio elegido a la izquierda (40 %) y lista a la derecha (60 %) con el botón "+ Nuevo servicio", flechas ↑ ↓ para ordenar y la línea de los 8 visibles. El campo Duración no está en el diseño: se añade con su estilo (fase 8) | 7 |
 | `21-popup-nuevo-servicio.html` | Popup que abre "+ Nuevo servicio": mismos datos del servicio y botón "Guardar servicio" | 7 |
@@ -268,6 +276,7 @@ Las citas creadas o movidas desde el panel pueden ir a cualquier fecha y a cualq
 | `17b-popup-filtros-clientes-movil.html` | Filtros a pantalla completa | 15 |
 | `18-popup-ingresos-cliente-movil.html` | Ingresos de la clienta a pantalla completa | 15 |
 | `18b-popup-editar-cliente-movil.html` | Editar clienta a pantalla completa | 15 |
+| `18c-popup-fotos-cita-movil.html` | Fotos de la cita a pantalla completa, galería en 2 columnas | 15 |
 | `19-mejores-clientes-movil.html` | Mejores clientes como tarjetas | 15 |
 | `20-servicios-movil.html` | Lista de servicios con flechas ↑ ↓ y la línea de los 8 visibles, y formulario debajo | 7 |
 | `21-popup-nuevo-servicio-movil.html` | Nuevo servicio a pantalla completa | 7 |
@@ -307,6 +316,7 @@ Las citas creadas o movidas desde el panel pueden ir a cualquier fecha y a cualq
 - Descripción de servicio: máximo 300 caracteres.
 - Ni la reserva ni las citas tienen campo de observaciones ni de texto libre (para no recoger datos de salud). No se añade ninguno sin cambiar antes `security.md`.
 - **Formularios (todos, públicos y del panel):** se validan primero en el navegador, con JavaScript propio en `public/js/`, antes de enviar: si algo falla, no se envía y el error sale junto a su campo. El servidor vuelve a validarlo todo siempre (`security.md`). Si el servidor rechaza los datos o hay un error inesperado, se vuelve a la misma pantalla tal como estaba (con el popup abierto si lo había), con lo escrito y el mensaje, nunca a otra página. Las contraseñas y la frase de recuperación no se vuelven a rellenar. Los importes se escriben en un campo de texto con teclado numérico en el móvil (`inputmode="decimal"`) para admitir la coma.
+- **Fotos de las citas:** solo JPG, PNG o WebP de hasta 8 MB, hasta 6 por cita. Al subirlas, la app las vuelve a guardar con GD a un máximo de 1600 px por el lado más largo, lo que quita sus datos ocultos (EXIF: ubicación GPS, modelo del móvil, fecha). No se aceptan HEIC (el navegador del iPhone las convierte a JPG al subirlas). En el móvil, el campo permite elegir la cámara. Diseño: `18c-popup-fotos-cita` y `18c-popup-fotos-cita-movil`. Los datos del diseño son de ejemplo: la etiqueta "Apta para redes" de las miniaturas solo se muestra si la cita tiene permiso de redes, y el bloque de permisos muestra el estado real de la cita ("No" con etiqueta gris cuando no hay permiso). Si no hay permiso de registro, no se pueden subir fotos.
 - Formulario público: nombre y apellido de 3 caracteres o más; email con @ y un punto después de la @; teléfono español de 9 dígitos con +34 opcional; al menos un servicio; casilla de privacidad marcada.
 - Filtros de clientes: nombre o apellido, teléfono y email; se pueden combinar (la lista muestra los clientes que cumplen todos los filtros rellenados). Coincidencia parcial y sin distinguir mayúsculas ni tildes; en el teléfono se ignoran los espacios y el prefijo +34.
 - Los datos de la empresa (nombre, NIF, email, teléfono, WhatsApp, dirección y logo) **nunca se escriben a mano** en el código, las plantillas, los correos ni los textos legales: siempre se leen de la tabla `empresa`. Si se cambian en el apartado Empresa, cambian en toda la web y en los correos siguientes sin tocar código.
@@ -324,7 +334,7 @@ Las citas creadas o movidas desde el panel pueden ir a cualquier fecha y a cualq
 - **Correo en local:** los correos van a un capturador local, nunca a direcciones reales. La IA propone cuál en el plan (por ejemplo, Mailpit o el que trae Laragon) y el humano lo aprueba al aprobar el plan. Es una herramienta del equipo, no una librería del proyecto.
 - **Recordatorios:** `php scripts/recordatorios.php`. En producción, por cron cada 15 minutos `(propuesta — confirmar)`.
 - **Anonimización y limpieza:** `php scripts/anonimizar.php`. Anonimiza los clientes de más de 3 años y borra los registros de `intentos_login` e `intentos_reserva` de más de 30 días. En producción, por cron una vez al día.
-- **Copia de seguridad diaria:** `php scripts/copia_seguridad.php`. Hace una copia completa de la base de datos con PDO (sin depender de `mysqldump` ni de `exec`), comprimida, en `storage/copias/`, y borra las de más de 14 días. En producción, por cron una vez al día, de madrugada. Complementa a las copias semanales de Hostinger, que no son diarias en el plan Premium. Una vez al mes, el humano descarga la copia más reciente a su ordenador, fuera del proyecto.
+- **Copia de seguridad diaria:** `php scripts/copia_seguridad.php`. Hace una copia completa de la base de datos con PDO (sin depender de `mysqldump` ni de `exec`), comprimida, en `storage/copias/`, y borra las de más de 14 días. En producción, por cron una vez al día, de madrugada. Complementa a las copias semanales de Hostinger, que no son diarias en el plan Premium. Una vez al mes, el humano descarga la copia más reciente a su ordenador, fuera del proyecto, junto con la carpeta `storage/fotos/` (las fotos no entran en la copia de la base de datos).
 - **Antes de cerrar cada fase (obligatorio):**
   1. Pruebas manuales de todos los criterios de la fase.
   2. `composer audit` sin vulnerabilidades.
@@ -358,3 +368,5 @@ Las citas creadas o movidas desde el panel pueden ir a cualquier fecha y a cualq
 - 2026-12-30 – Duración por servicio, franjas de apertura con intervalo, citas sin solapes y reserva en el orden datos, servicios, fecha y hora (Javier)
 - 2026-12-31 – Hosting: Hostinger Premium; copia de seguridad diaria propia con `scripts/copia_seguridad.php` (Javier)
 - 2026-12-31 – Dominio: `mdrnails.es`, registrado en Loading; hosting en Hostinger (Javier)
+- 2026-12-31 – Fotos de las citas (`cita_fotos`, `storage/fotos/`) y permisos de fotos en `citas` (Javier)
+- 2026-12-31 – Diseños `18c-popup-fotos-cita` y `18c-popup-fotos-cita-movil` en la tabla de diseños; de Stitch solo se sube el HTML, sin `images/` ni `screen.png` (Javier)

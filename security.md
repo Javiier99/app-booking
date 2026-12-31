@@ -11,6 +11,8 @@
 | Tokens de recuperación e invitación | `tokens_usuario` | Hash SHA-256; el token solo viaja en el enlace del correo | Nadie |
 | Nombre, apellido, email y teléfono de clientes | `clientes` | Texto | Solo usuarios del panel |
 | Gastos (conceptos, importes y enlaces a facturas) | `gastos` | Texto | Solo usuarios del panel |
+| Fotos del resultado de las citas y enlaces a fotos | `cita_fotos`, `storage/fotos/` | Archivos fuera de `public/`, con nombre aleatorio y sin datos EXIF | Solo usuarios del panel |
+| Permisos de fotos (registro y redes) | `citas` | Fecha y hora en que se dieron | Solo usuarios del panel |
 | IP de intentos de login y de reserva | `intentos_login`, `intentos_reserva` | Texto; se borran a los 30 días con `scripts/anonimizar.php` | Nadie desde la web |
 | Datos de la empresa (NIF, dirección…) | `empresa` | Texto | Públicos en la web y en las páginas legales (los decide la empresa) |
 | Credenciales de base de datos y SMTP, ruta del panel | `.env` | Solo en `.env` | Nadie; nunca en el repositorio |
@@ -90,6 +92,17 @@
 - HTTPS obligatorio en producción.
 - Revisar los riesgos del OWASP Top 10 en cada fase.
 
+## Fotos de las citas
+
+- **Permisos separados y opcionales:** el registro de fotos y la publicación en redes son dos permisos distintos, desmarcados por defecto, separados de la casilla de privacidad, y ninguno es obligatorio para reservar. Se guarda la fecha y hora en que se da cada uno. La clienta puede retirarlos cuando quiera (la empresa los quita en la cita).
+- Sin permiso de registro no se puede subir ninguna foto ni enlace a esa cita, y el servidor lo comprueba. Al quitarlo, se borran las fotos y los enlaces de esa cita.
+- La app no publica nada en redes sociales ni se conecta con ellas. Si se quita el permiso de redes, lo ya publicado lo retira la empresa a mano.
+- Las fotos se guardan en `storage/fotos/`, fuera de la carpeta web, y solo se ven a través del panel con sesión iniciada (la app comprueba la sesión antes de enviar cada imagen). Nunca se suben al repositorio.
+- Subida: solo JPG, PNG o WebP de hasta 8 MB; tipo comprobado con `finfo`; nombre aleatorio; la app la vuelve a guardar con GD (sin EXIF). SVG y cualquier otro tipo, prohibidos.
+- Enlaces a fotos: mismas reglas que el enlace a la factura (solo `https://`, hasta 500 caracteres, escapado, pestaña nueva con `rel="noopener noreferrer"`; la app nunca lo visita).
+- **Sin datos de salud:** junto al botón de subir fotos se recuerda que solo se fotografía el resultado del trabajo, nunca algo que muestre un problema de salud.
+- Recomendación para la empresa: para publicar fotos en redes, además de la casilla, conservar un consentimiento firmado, y consultarlo con un asesor o en la web de la AEPD.
+
 ## Copias de seguridad
 
 - Las copias de `scripts/copia_seguridad.php` contienen datos personales de clientas: se guardan en `storage/copias/`, fuera de la carpeta web, nunca se suben al repositorio (`.gitignore`) y se borran a los 14 días.
@@ -122,7 +135,7 @@
 - Páginas de política de privacidad, política de cookies y aviso legal. Los textos los aporta la empresa o su asesor; la IA solo deja la estructura.
 - Solo cookies técnicas (sesión y CSRF), así que no hay banner de cookies. Si algún día se añade algo de terceros, primero se actualiza este archivo.
 - Minimización: solo se piden los datos del formulario.
-- Los clientes cuya última cita fue hace más de 3 años se anonimizan (nombre, apellido, email y teléfono); sus citas siguen contando para los ingresos.
+- Los clientes cuya última cita fue hace más de 3 años se anonimizan (nombre, apellido, email y teléfono); sus citas siguen contando para los ingresos. Sus fotos y enlaces a fotos se borran.
 - Pruebas siempre con datos inventados: nunca el email o el teléfono de una persona real, tampoco de la empresa.
 - Ningún dato personal real en el código, en los logs de fase, en los commits ni en los mensajes de error.
 - **Diseños de Stitch:** los HTML de `disenos/` cargan cosas de otros dominios (Tailwind, fuentes e iconos de Google). La IA nunca copia esos enlaces ni ejecuta sus scripts; la web solo carga recursos propios (CSP `'self'`).
@@ -156,3 +169,4 @@
 - 2026-12-26 – Frase de recuperación de 25 palabras para cambiar la contraseña en Mi cuenta (Javier)
 - 2026-12-27 – Botón "Copiar frase" con aviso del historial del portapapeles (Javier)
 - 2026-12-31 – Copias de seguridad diarias de la base de datos (Javier)
+- 2026-12-31 – Fotos de las citas: permisos separados, almacenamiento privado y sin EXIF (Javier)

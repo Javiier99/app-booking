@@ -1,0 +1,294 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>18c-popup-fotos-cita-movil — MDR Nails</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#C3A573',
+        'on-primary': '#1D1B19',
+        'primary-hover': '#D3B380',
+        'primary-container': '#271900',
+        'on-primary-container': '#FFDEA9',
+        'surface': '#0F0E0C',
+        'on-surface': '#F2EDE4',
+        'surface-container-low': '#1D1B19',
+        'surface-container': '#201B12',
+        'surface-container-high': '#32302E',
+        'on-surface-variant': '#CAC6C2',
+        'outline': '#8D7346',
+        'outline-variant': '#4D463B',
+        'disabled': '#605E5B',
+        'error': '#E5484D',
+        'on-error': '#0F0E0C',
+        'success': '#4E9A56',
+        'success-container': '#142618',
+        'on-success-container': '#8CE092',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Cinzel"', 'sans-serif'],
+        'accent': ['"Great Vibes"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '1px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '0.75px', fontWeight: '600' }],
+        'headline-sm': ['16px', { lineHeight: '22px', letterSpacing: '0.75px', fontWeight: '600' }],
+        'accent-script': ['26px', { lineHeight: '34px', letterSpacing: '0.25px', fontWeight: '400' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '24px', letterSpacing: '0.4px', fontWeight: '700' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0.4px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface-container-low text-on-surface font-body antialiased">
+  <div role="dialog" aria-modal="true" aria-labelledby="popup-title" class="min-h-[884px] w-full bg-surface-container-low flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Barra superior del popup a pantalla completa -->
+    <header class="sticky top-0 z-20 bg-surface-container-low border-b border-outline-variant px-page-margin py-gutter-md flex items-center justify-between gap-gutter-md">
+      <h1 id="popup-title" data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">
+        Fotos de la cita
+      </h1>
+
+      <a href="../18-popup-ingresos-cliente-movil/18-popup-ingresos-cliente-movil.html" aria-label="Cerrar" class="shrink-0 inline-flex items-center justify-center w-11 h-11 rounded border border-outline-variant bg-surface text-on-surface-variant hover:border-primary-hover hover:text-primary-hover transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-hover">
+        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">close</span>
+      </a>
+    </header>
+
+    <!-- Contenido principal -->
+    <main class="flex-1 px-page-margin py-gutter-lg flex flex-col justify-between gap-gutter-lg">
+      <div class="flex flex-col gap-gutter-lg">
+
+        <!-- Cabecera de la cita -->
+        <div class="flex flex-col gap-1">
+          <p data-design-text-token="body-md" class="font-body text-body-md text-primary tabular-nums">
+            Lucía Navarro · 14/01/2027 · 10:00
+          </p>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+            Manicura semipermanente + Retirada de esmalte
+          </p>
+        </div>
+
+        <!-- Bloque "Permisos de la clienta" -->
+        <section aria-labelledby="permisos-title" class="rounded bg-surface border border-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
+          <h2 id="permisos-title" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-primary">
+            Permisos de la clienta
+          </h2>
+
+          <div class="flex flex-col gap-gutter-sm">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-xs">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">
+                Registro de fotos:
+              </span>
+              <span data-design-text-token="label-md" style="color: #4CAF7A; border-color: #4CAF7A; background-color: rgba(76, 175, 122, 0.15);" class="inline-flex items-center px-gutter-sm py-0.5 rounded-full border font-label text-label-md tabular-nums">
+                Sí, desde 14/01/2027
+              </span>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-gutter-xs">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">
+                Publicar en redes:
+              </span>
+              <span data-design-text-token="label-md" style="color: #4CAF7A; border-color: #4CAF7A; background-color: rgba(76, 175, 122, 0.15);" class="inline-flex items-center px-gutter-sm py-0.5 rounded-full border font-label text-label-md tabular-nums">
+                Sí, desde 14/01/2027
+              </span>
+            </div>
+          </div>
+
+          <a href="../16-cita-editar-movil/16-cita-editar-movil.html" data-design-text-token="label-md" class="self-start font-label text-label-md text-primary hover:text-primary-hover underline underline-offset-4 transition-colors duration-state-change">
+            Cambiar permisos en la cita
+          </a>
+        </section>
+
+        <!-- Galería de 2 columnas -->
+        <section aria-label="Galería de fotos de la cita" class="flex flex-col gap-gutter-xs">
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <!-- Miniatura 1 -->
+            <div class="relative rounded overflow-hidden border border-outline-variant bg-surface aspect-square">
+              <img src="images/image_1.png" alt="Manicura semipermanente en tono nude rosado" class="w-full h-full object-cover">
+              <span class="absolute bottom-1.5 left-1.5 inline-flex items-center px-2 py-0.5 rounded bg-surface/90 text-primary border border-primary font-label text-[11px] font-bold leading-tight">
+                Apta para redes
+              </span>
+              <div class="absolute top-1.5 right-1.5 flex items-center gap-1">
+                <button type="button" aria-label="Descargar foto 1" class="inline-flex items-center justify-center w-8 h-8 rounded bg-surface/85 border border-outline-variant text-on-surface hover:text-primary-hover hover:border-primary-hover transition-colors">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
+                </button>
+                <button type="button" aria-label="Eliminar foto 1" class="inline-flex items-center justify-center w-8 h-8 rounded bg-surface/85 border border-outline-variant text-on-surface hover:text-error hover:border-error transition-colors">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Miniatura 2 -->
+            <div class="relative rounded overflow-hidden border border-outline-variant bg-surface aspect-square">
+              <img src="images/image_2.png" alt="Manicura francesa con detalle dorado" class="w-full h-full object-cover">
+              <span class="absolute bottom-1.5 left-1.5 inline-flex items-center px-2 py-0.5 rounded bg-surface/90 text-primary border border-primary font-label text-[11px] font-bold leading-tight">
+                Apta para redes
+              </span>
+              <div class="absolute top-1.5 right-1.5 flex items-center gap-1">
+                <button type="button" aria-label="Descargar foto 2" class="inline-flex items-center justify-center w-8 h-8 rounded bg-surface/85 border border-outline-variant text-on-surface hover:text-primary-hover hover:border-primary-hover transition-colors">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
+                </button>
+                <button type="button" aria-label="Eliminar foto 2" class="inline-flex items-center justify-center w-8 h-8 rounded bg-surface/85 border border-outline-variant text-on-surface hover:text-error hover:border-error transition-colors">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Miniatura 3 -->
+            <div class="relative rounded overflow-hidden border border-outline-variant bg-surface aspect-square">
+              <img src="images/image_3.png" alt="Manicura semipermanente en tono burdeos" class="w-full h-full object-cover">
+              <span class="absolute bottom-1.5 left-1.5 inline-flex items-center px-2 py-0.5 rounded bg-surface/90 text-primary border border-primary font-label text-[11px] font-bold leading-tight">
+                Apta para redes
+              </span>
+              <div class="absolute top-1.5 right-1.5 flex items-center gap-1">
+                <button type="button" aria-label="Descargar foto 3" class="inline-flex items-center justify-center w-8 h-8 rounded bg-surface/85 border border-outline-variant text-on-surface hover:text-primary-hover hover:border-primary-hover transition-colors">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
+                </button>
+                <button type="button" aria-label="Eliminar foto 3" class="inline-flex items-center justify-center w-8 h-8 rounded bg-surface/85 border border-outline-variant text-on-surface hover:text-error hover:border-error transition-colors">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Miniatura 4 -->
+            <div class="relative rounded overflow-hidden border border-outline-variant bg-surface aspect-square">
+              <img src="images/image_4.png" alt="Manicura blanco lechoso con línea dorada" class="w-full h-full object-cover">
+              <span class="absolute bottom-1.5 left-1.5 inline-flex items-center px-2 py-0.5 rounded bg-surface/90 text-primary border border-primary font-label text-[11px] font-bold leading-tight">
+                Apta para redes
+              </span>
+              <div class="absolute top-1.5 right-1.5 flex items-center gap-1">
+                <button type="button" aria-label="Descargar foto 4" class="inline-flex items-center justify-center w-8 h-8 rounded bg-surface/85 border border-outline-variant text-on-surface hover:text-primary-hover hover:border-primary-hover transition-colors">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
+                </button>
+                <button type="button" aria-label="Eliminar foto 4" class="inline-flex items-center justify-center w-8 h-8 rounded bg-surface/85 border border-outline-variant text-on-surface hover:text-error hover:border-error transition-colors">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">
+            4 de 6 fotos
+          </p>
+        </section>
+
+        <!-- Subida -->
+        <div class="flex flex-col gap-gutter-xs">
+          <button type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-gutter-sm min-h-[52px] px-gutter-lg py-gutter-sm rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-hover transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-hover">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">photo_camera</span>
+            <span data-design-text-token="label-lg">Subir fotos</span>
+          </button>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+            JPG, PNG o WebP, hasta 8 MB. Puedes usar la cámara.
+          </p>
+        </div>
+
+        <!-- Aviso de salud -->
+        <div class="rounded bg-surface border border-outline-variant p-gutter-md flex items-start gap-gutter-sm">
+          <span class="material-symbols-outlined text-[18px] text-primary shrink-0 mt-0.5" aria-hidden="true">info</span>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+            Fotografía solo el resultado del trabajo. No hagas fotos que muestren un problema de salud.
+          </p>
+        </div>
+
+        <!-- Bloque "Enlaces" -->
+        <section aria-labelledby="enlaces-title" class="rounded bg-surface border border-outline-variant p-gutter-md flex flex-col gap-gutter-sm">
+          <h2 id="enlaces-title" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-primary">
+            Enlaces
+          </h2>
+
+          <div class="flex items-center justify-between gap-gutter-sm rounded bg-surface-container-low border border-outline-variant px-gutter-md py-gutter-xs">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface truncate min-w-0">
+              https://drive.google.com/…
+            </span>
+            <div class="flex items-center gap-1 shrink-0">
+              <a href="https://drive.google.com/" target="_blank" rel="noopener noreferrer" aria-label="Abrir enlace en pestaña nueva" class="inline-flex items-center justify-center w-9 h-9 rounded text-on-surface-variant hover:text-primary-hover hover:bg-surface-container transition-colors">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">open_in_new</span>
+              </a>
+              <button type="button" aria-label="Eliminar enlace" class="inline-flex items-center justify-center w-9 h-9 rounded text-on-surface-variant hover:text-error hover:bg-surface-container transition-colors">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-gutter-sm">
+            <input type="url" aria-label="Enlace externo" placeholder="Pega un enlace https://" data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="w-full min-h-[48px] px-gutter-md py-gutter-xs rounded bg-surface-container-low border border-outline text-on-surface placeholder:text-on-surface-variant font-body text-body-md focus:border-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <button type="button" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="w-full inline-flex items-center justify-center min-h-[48px] px-gutter-md py-gutter-xs rounded border border-outline bg-surface-container-low text-on-surface font-label text-label-lg hover:border-primary-hover hover:text-primary-hover transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-lg">Añadir enlace</span>
+            </button>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Pie con botón Cerrar a todo el ancho -->
+      <div class="border-t border-outline-variant pt-gutter-lg">
+        <a href="../18-popup-ingresos-cliente-movil/18-popup-ingresos-cliente-movil.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="w-full inline-flex items-center justify-center min-h-[52px] px-gutter-xl py-gutter-md rounded border border-outline bg-surface text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change hover:border-primary-hover hover:text-primary-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-hover">
+          <span data-design-text-token="label-lg">Cerrar</span>
+        </a>
+      </div>
+    </main>
+
+  </div>
+
+
+</body></html>

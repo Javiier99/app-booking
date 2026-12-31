@@ -331,6 +331,7 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 - [ ] En móvil y en ordenador, la reserva sigue este orden: 1. Tus datos, 2. Servicios, 3. Fecha y hora.
 - [ ] Sin servicios elegidos, el paso Fecha y hora pide elegir primero los servicios y no muestra horas.
 - [ ] La reserva no tiene campo de observaciones ni ningún otro campo de texto libre.
+- [ ] En la tarjeta "Tu reserva", debajo de la casilla de privacidad, aparecen las dos casillas opcionales de fotos con los textos de `agent.md`, desmarcadas por defecto y separadas de la de privacidad.
 - [ ] Si hoy es día 19, en el calendario el 19 y el 20 están deshabilitados y el 21 se puede elegir; los días a más de 60 días vista tampoco se pueden elegir.
 - [ ] Los días de la semana desactivados y los días bloqueados enteros aparecen deshabilitados.
 - [ ] Al pinchar un día, solo aparecen las horas de inicio en las que la cita entera cabe dentro de una franja sin solaparse con ninguna cita no cancelada ni con un bloqueo de franja. Ejemplo con la franja de 10:00 a 14:00, intervalo de 30 minutos, servicios que suman 1 hora y 30 minutos y una cita de 11:00 a 12:00: solo aparecen las 12:00 y las 12:30.
@@ -372,6 +373,7 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 - [ ] Si el campo trampa (honeypot) llega relleno, no se crea la cita.
 - [ ] Desde la misma IP, a partir de la 6.ª reserva en una hora se rechazan.
 - [ ] Reservar con un email que ya existe y otro nombre o teléfono asocia la cita a ese cliente y no cambia su ficha.
+- [ ] Se puede reservar sin marcar ninguna de las dos casillas de fotos. Si se marca alguna, la cita guarda la fecha y hora del permiso correspondiente (`permiso_fotos_en`, `permiso_redes_en`); si no, se quedan vacías.
 - [ ] Un nombre como `Ana <script>alert(1)</script>` se guarda y se muestra como texto en la web y en el panel, sin ejecutarse.
 - [ ] La página de gracias muestra el resumen de la cita, el aviso de revisar la carpeta de spam (solo si la cuenta de envío está configurada) y el botón de WhatsApp; recargarla o cambiar la URL nunca muestra datos de otra cita.
 
@@ -390,6 +392,7 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 
 **Criterios de aceptación** `(propuesta — confirmar)`
 - [ ] Las páginas de privacidad, cookies y aviso legal existen y muestran los datos del apartado Empresa (NIF incluido).
+- [ ] La política de privacidad provisional explica las fotos de las citas: para qué se guardan, que los dos permisos son opcionales y se pueden retirar, y que las fotos se borran al retirar el permiso de registro o al anonimizar a la clienta.
 - [ ] Al cambiar en el apartado Empresa el nombre, la dirección, el teléfono, el email, el WhatsApp o el logo, al recargar el cambio aparece en la página de reserva, la de gracias (también el botón de WhatsApp), las páginas legales y la de error, sin tocar código.
 - [ ] Buscar en el código la dirección, el teléfono o el email de los datos de prueba no da ningún resultado fuera de `database/datos_prueba.sql`.
 
@@ -452,6 +455,7 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 - [ ] Añadir un servicio lo añade con el precio y la duración actuales y suben el total y la duración; quitarlo los baja; no se puede dejar una cita sin servicios. Si con la duración nueva la cita se solaparía con otra, se rechaza con mensaje y no cambia nada.
 - [ ] Marcar una cita como cancelada deja libre su tramo en el calendario público.
 - [ ] Los estados posibles son pendiente, realizada (= pagada), cancelada y no presentado, y solo se cambian desde el panel.
+- [ ] Al crear o editar una cita en el panel se ven y se pueden cambiar los dos permisos de fotos. Al marcar uno se guarda su fecha y hora. Al quitar el permiso de registro, la app pide confirmación y borra las fotos y los enlaces de esa cita (archivos incluidos).
 - [ ] Las citas con fecha pasada que siguen en pendiente aparecen resaltadas.
 - [ ] En un móvil de 360 px, las citas se ven como tarjetas, y crear y editar una cita se puede hacer entero desde el móvil.
 
@@ -467,6 +471,7 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 
 **Tareas**
 - Listado de clientes con el popup de filtros y los popups "Ver ingresos" y "Editar".
+- Fotos de cada cita: ver, subir (también desde la cámara del móvil), añadir enlaces, descargar y borrar, según `specf.md` y `security.md`.
 - Apartado de mejores clientes.
 - `scripts/anonimizar.php`: anonimiza los clientes de más de 3 años y borra las IP de intentos de login y de reserva de más de 30 días.
 
@@ -477,11 +482,19 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 - [ ] Un filtro sin resultados muestra el mensaje "No hay clientes con esos filtros".
 - [ ] Cada fila del listado tiene los botones "Ver ingresos" y "Editar", y los dos abren un popup en la misma página, sin cambiar de página.
 - [ ] "Ver ingresos" muestra el total gastado (solo citas realizadas), el número de citas realizadas y la lista de sus citas. Con datos de prueba (2 citas realizadas de 20 € y 25 € y 1 cancelada de 30 €) muestra 45 € y 2 citas realizadas.
+- [ ] En la lista de citas de "Ver ingresos", cada cita se puede pulsar y abre sus fotos y enlaces, sin cambiar de página.
+- [ ] En una cita con permiso de registro se pueden subir hasta 6 fotos JPG, PNG o WebP de hasta 8 MB; la séptima, un SVG, un `.php` renombrado a `.jpg` o una foto de 9 MB se rechazan con mensaje. Se pueden añadir enlaces que empiecen por `https://` (`javascript:alert(1)` se rechaza).
+- [ ] En una cita sin permiso de registro no se puede subir nada: el formulario no aparece y el servidor lo rechaza si se envía a mano.
+- [ ] Una foto subida con datos de ubicación GPS se guarda sin ellos (comprobado con las propiedades del archivo descargado) y con 1600 px como máximo en su lado más largo.
+- [ ] Las fotos se guardan en `storage/fotos/` con nombre aleatorio: pedir su dirección sin sesión iniciada no devuelve la imagen, y `git status` no las muestra.
+- [ ] Las fotos con permiso de redes salen marcadas y se pueden descargar. Junto al botón de subir se recuerda que solo se fotografía el resultado del trabajo.
+- [ ] Una foto o un enlace se puede borrar, con confirmación.
 - [ ] En el popup "Editar", los cambios en nombre, apellido, email o teléfono se guardan y se reflejan en todas sus citas; cambiar el email por uno que ya tiene otro cliente se rechaza con mensaje, sin cerrar el popup.
 - [ ] Los dos popups se cierran con la X; "Ver ingresos" también con "Cerrar" y "Editar" al guardar. Al cerrarlos, la lista sigue igual que antes, con los mismos filtros aplicados.
 - [ ] El enlace "Editar ficha de la clienta" de la pantalla de editar cita abre el mismo popup "Editar".
 - [ ] Mejores clientes muestra los 10 que más han gastado, sumando solo citas realizadas.
 - [ ] Al ejecutar `scripts/anonimizar.php`, un cliente cuya última cita fue hace más de 3 años queda con nombre, apellido, email y teléfono anonimizados, y sus citas siguen contando en los ingresos.
+- [ ] Al anonimizar una clienta, se borran las fotos y los enlaces de todas sus citas, archivos incluidos.
 - [ ] Al ejecutar `scripts/anonimizar.php`, los registros de `intentos_login` e `intentos_reserva` de más de 30 días se borran y los más recientes se mantienen.
 - [ ] `scripts/anonimizar.php` solo funciona desde la línea de comandos.
 - [ ] En un móvil de 360 px, los listados se ven como tarjetas y los popups ocupan toda la pantalla.
@@ -577,6 +590,7 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 - Programar el cron de `scripts/recordatorios.php` y de `scripts/anonimizar.php` con la frecuencia de `specf.md`.
 - Configurar SPF y DKIM del dominio para el correo de envío.
 - Activar las copias de seguridad de la base de datos del hosting y programar el cron diario de `scripts/copia_seguridad.php`.
+- Comprobar que `storage/fotos/` existe fuera de la carpeta web y se puede escribir en ella.
 
 **Criterios de aceptación** `(propuesta — confirmar)`
 - [ ] La web solo se abre por HTTPS: entrar por `http://` lleva a `https://`.
@@ -621,3 +635,4 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 - 2026-12-30 – Fase 8 rehecha y confirmada: duración por servicio, franjas de apertura e intervalo; fases 9, 10, 11 y 14 adaptadas a citas sin solapes y al orden datos, servicios, fecha y hora (Javier)
 - 2026-12-31 – Fase 19: Hostinger y copia de seguridad diaria propia (Javier)
 - 2026-12-31 – Fase 8: franjas de prueba de 10:00 a 14:00 y de 18:00 a 21:00 (Javier)
+- 2026-12-31 – Fases 10, 11, 12, 14, 15 y 19: fotos de las citas con permisos de registro y de redes (Javier)
