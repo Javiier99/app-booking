@@ -23,9 +23,12 @@ Tanto la página de reserva como el panel se pueden usar en el móvil y en el or
   2. **Servicios:** uno o varios.
   3. **Fecha y hora:** calendario y horas disponibles para la duración de los servicios elegidos.
   La reserva se cierra en la tarjeta **"Tu reserva"**, con el día y la hora, los servicios elegidos, la duración total, el total, una casilla obligatoria para aceptar la política de privacidad y el botón "Reservar cita".
+  Además hay dos casillas **opcionales**, desmarcadas por defecto, que no impiden reservar:
+  - "Quiero llevar un registro con fotos de mis uñas, por si quiero repetir el diseño o mejorarlo en otra cita."
+  - "Me gustaría que mis uñas puedan aparecer en las redes sociales de MDR Nails, sin mi nombre (opcional: en la cita se te volverá a pedir permiso antes de publicar nada)."
 - **Servicios visibles:** se muestran los 8 primeros servicios activos en el orden que decide la empresa. Si hay más de 8, debajo aparece el botón "Ver todos los servicios (N)", que despliega el resto. Con 8 o menos, el botón no aparece.
 - **En ordenador:** los pasos van a la izquierda, y a la derecha la tarjeta "Tu reserva" acompaña a la clienta mientras baja por los tres pasos.
-- **En móvil:** la tarjeta "Tu reserva" no se queda fija; va al final, debajo de los servicios.
+- **En móvil:** la tarjeta "Tu reserva" no se queda fija; va al final, debajo de la fecha y la hora.
 - **Calendario dinámico:** al pinchar un día aparecen solo las horas en las que cabe la cita entera (la suma de la duración de los servicios elegidos) dentro del horario de apertura, sin pisar otra cita ni un bloqueo. Si se cambian los servicios después de elegir hora y la cita ya no cabe, la hora se quita y se avisa.
 - **Antelación:** no se puede reservar ni para hoy ni para mañana. Se puede reservar desde pasado mañana hasta 60 días vista.
   Ejemplo: si hoy es día 19, la primera fecha posible es el 21.
@@ -59,8 +62,10 @@ Tanto la página de reserva como el panel se pueden usar en el móvil y en el or
   - Al añadir un servicio a una cita, entra con el precio y la duración actuales y el total y la duración suben; al quitarlo, bajan. Si al añadirlo la cita pisaría otra, no se permite. Una cita tiene siempre al menos un servicio.
   - Estados: **pendiente**, **realizada** (significa que ya está pagada), **cancelada** y **no presentado**. Solo los cambia la empresa.
   - Las citas pasadas que siguen pendientes aparecen resaltadas para que la empresa las marque.
+  - En cada cita, la empresa ve y puede cambiar los dos permisos de fotos (registro y redes sociales), por ejemplo cuando la clienta lo dice en persona. Si se quita el permiso de registro, se borran las fotos de esa cita, con confirmación.
 - **Clientes:** listado de clientes diferentes (un cliente por email). Cada cliente tiene dos botones que abren un popup en la misma página, sin cambiar de página:
   - **"Ver ingresos":** lo que ha gastado (total de sus citas realizadas y número de citas realizadas) y la lista de sus citas con fecha, servicios, total y estado. Se cierra con la X o con "Cerrar".
+  - **Fotos de cada cita:** en esa lista, cada cita se puede pulsar para ver y añadir las fotos de cómo quedó el trabajo, como registro de lo que se le ha hecho a cada clienta. Se suben desde el ordenador o directamente desde la cámara del móvil (hasta 6 por cita), o se guarda un enlace si las fotos están en otro sitio. Solo se pueden añadir si la clienta ha dado permiso para el registro de fotos. Las fotos con permiso para redes salen marcadas, y la empresa puede descargarlas para publicarlas ella misma: la app no publica nada en redes.
   - **"Editar":** su ficha (nombre, apellido, email y teléfono) con el botón "Guardar cambios". Se cierra con la X o al guardar.
   Desde una cita, el enlace "Editar ficha de la clienta" abre ese mismo popup de edición. Un botón "Filtros" abre un popup para buscar por nombre o apellido, por teléfono y por email, por ejemplo para saber quién está llamando o para encontrar el teléfono de una clienta a partir de su nombre.
 - **Mejores clientes:** los 10 que más han gastado, sumando solo citas realizadas y agrupando por email.
@@ -82,7 +87,8 @@ Tanto la página de reserva como el panel se pueden usar en el móvil y en el or
 - **Citas creadas desde el panel:** no envían ningún correo al crearse (ni confirmación a la clienta ni aviso a la empresa). Sí reciben el recordatorio, como cualquier cita pendiente. Si la empresa crea una cita para hoy o mañana, el recordatorio sale enseguida, y es correcto: la cita es decisión de la empresa.
 
 #### Protección de datos
-- Los clientes cuya última cita fue hace más de 3 años se anonimizan.
+- Los clientes cuya última cita fue hace más de 3 años se anonimizan, y sus fotos se borran.
+- Las fotos solo muestran el resultado del trabajo: nunca se fotografía nada que muestre un problema de salud (por ejemplo, un hongo en una uña).
 - La reserva no tiene campo de observaciones ni de texto libre, para no recoger datos de salud (por ejemplo, alergias). Lo que la clienta quiera contar lo habla con la empresa.
 
 ## Lo que la app no hace (por ahora)
@@ -103,3 +109,4 @@ Tanto la página de reserva como el panel se pueden usar en el móvil y en el or
 - 2026-12-27 – La invitación solo pide el email; el invitado pone su nombre al activar la cuenta (Javier)
 - 2026-12-30 – NIF o DNI opcional en el apartado Empresa (Javier)
 - 2026-12-30 – Duración por servicio, franjas de apertura y reserva en el orden datos, servicios, fecha y hora (Javier)
+- 2026-12-31 – Fotos de cada cita, con permisos opcionales de registro y de redes sociales (Javier)
