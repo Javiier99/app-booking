@@ -85,7 +85,8 @@
 - Consultas siempre con PDO y sentencias preparadas (`PDO::ATTR_EMULATE_PREPARES = false`). Nunca se concatenan datos del usuario en el SQL.
 - Toda salida en HTML se escapa (`htmlspecialchars`), también dentro de los correos.
 - Token CSRF en todos los formularios y peticiones que cambian datos, públicos y del panel.
-- **Abusos del formulario público:** campo trampa (honeypot); máximo 3 citas pendientes futuras por email; máximo 5 reservas por hora desde la misma IP (cifra `(propuesta — confirmar)`). Sin captcha de terceros.
+- **Abusos del formulario público:** campo trampa (honeypot); máximo 3 citas pendientes futuras por email; máximo 5 reservas por hora desde la misma IP. Los mensajes de rechazo no dan pistas de cómo funcionan estos límites (el del campo trampa es genérico). Sin captcha de terceros.
+- **Email ya registrado:** reservar con un email que ya existe asocia la cita a esa clienta sin cambiar su ficha, para que nadie pueda cambiar los datos de otra persona sabiendo solo su email.
 - **Subida del logo:** solo PNG, JPG o WebP de hasta 2 MB; el tipo se comprueba con `finfo` (no por la extensión); se renombra con un nombre aleatorio; se guarda en una carpeta donde no se puede ejecutar PHP. **SVG prohibido.**
 - **Enlace a la factura:** solo se aceptan direcciones que empiecen por `https://` (se rechazan `javascript:` y cualquier otro esquema), de hasta 500 caracteres. Se muestra escapado, se abre en una pestaña nueva con `rel="noopener noreferrer"`, y la app nunca lo visita ni lo descarga por su cuenta.
 - **Cabeceras:** `Content-Security-Policy` solo con `'self'` (nada de terceros), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: same-origin`.
@@ -172,3 +173,4 @@
 - 2026-12-31 – Fotos de las citas: permisos separados, almacenamiento privado y sin EXIF (Javier)
 - 2027-01-01 – Motivo de los bloqueos como único texto libre permitido, con límite y aviso (Javier)
 - 2027-01-01 – Fotos: el permiso de redes requiere el de registro (Javier)
+- 2027-01-01 – Confirmadas las 5 reservas por hora por IP; mensajes sin pistas y ficha sin cambios con email repetido (Javier)

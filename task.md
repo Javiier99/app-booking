@@ -371,7 +371,7 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 - Límites contra abusos: campo trampa, 3 citas pendientes por email y 5 reservas por hora desde la misma IP.
 - Página de gracias.
 
-**Criterios de aceptación** `(propuesta — confirmar)`
+**Criterios de aceptación**
 - [ ] Se rechaza con mensaje en español: nombre o apellido de menos de 3 caracteres; email sin @ o sin punto después de la @; teléfono que no sea español de 9 dígitos (+34 opcional); ningún servicio elegido; casilla de privacidad sin marcar.
 - [ ] Con la reserva abierta en dos pestañas y elegidas en ellas dos citas que se solapan (p. ej. a las 10:00 con servicios de 1 hora y 30 minutos, y a las 11:00): al enviar la primera se guarda la cita; al enviar la segunda no se guarda nada y vuelve al formulario con "Esa hora acaba de ocuparse, elige otra", con sus datos, el día y los servicios conservados, la hora sin elegir y esa hora ya fuera de la lista.
 - [ ] Si en esa segunda pestaña se usó un email nuevo, después del rechazo no existe esa clienta en `clientes` ni hay filas nuevas en `cita_servicios` (comprobado en HeidiSQL).
@@ -379,12 +379,14 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 - [ ] Enviar a mano (sin usar el calendario) un día no permitido, una hora que se solapa con otra cita, una hora que no está en las horas de inicio ofrecidas o una cita que no cabe en su franja se rechaza en el servidor. La duración de la cita la calcula siempre el servidor a partir de los servicios: un valor de duración enviado por el navegador se ignora.
 - [ ] Se pueden elegir varios servicios; el total en € que se ve antes de enviar coincide con el guardado.
 - [ ] Cambiar después el precio de un servicio no cambia el total de las citas ya guardadas.
-- [ ] Un email con 3 citas pendientes futuras no puede reservar una cuarta desde la web.
-- [ ] Si el campo trampa (honeypot) llega relleno, no se crea la cita.
-- [ ] Desde la misma IP, a partir de la 6.ª reserva en una hora se rechazan.
-- [ ] Reservar con un email que ya existe y otro nombre o teléfono asocia la cita a ese cliente y no cambia su ficha.
+- [ ] Un email con 3 citas pendientes futuras no puede reservar una cuarta desde la web: no se guarda nada y vuelve al formulario, con lo escrito, con el mensaje "Ya tienes 3 citas pendientes. Si necesitas otra, escríbenos por WhatsApp." (con el botón de WhatsApp de la empresa si existe). Las citas canceladas, realizadas o pasadas no cuentan.
+- [ ] Si el campo trampa (honeypot) llega relleno, no se guarda nada (ni cita, ni clienta, ni servicios) y se muestra un mensaje genérico ("No hemos podido completar la reserva. Inténtalo de nuevo o escríbenos por WhatsApp.") que no menciona el campo trampa.
+- [ ] Desde la misma IP, a partir de la 6.ª reserva en una hora se rechazan sin guardar nada, con el mensaje "Has hecho muchas reservas seguidas. Inténtalo más tarde o escríbenos por WhatsApp."
+- [ ] Un envío sin token CSRF válido no guarda nada y vuelve al formulario con lo escrito y un mensaje para volver a intentarlo.
+- [ ] Enviar a mano unos servicios que suman más que la franja más larga se rechaza en el servidor con el aviso de `specf.md` ("Los servicios elegidos suman…"), sin guardar nada.
+- [ ] Reservar con un email que ya existe y otro nombre o teléfono asocia la cita a ese cliente y no cambia su ficha (nombre, apellido y teléfono siguen como estaban, comprobado en HeidiSQL).
 - [ ] Se puede reservar sin marcar ninguna de las dos casillas de fotos. Si se marca alguna, la cita guarda la fecha y hora del permiso correspondiente (`permiso_fotos_en`, `permiso_redes_en`); si no, se quedan vacías. Si se envía a mano el permiso de redes sin el de registro, el de redes no se guarda.
-- [ ] Un nombre como `Ana <script>alert(1)</script>` se guarda y se muestra como texto en la web y en el panel, sin ejecutarse.
+- [ ] Un nombre como `Ana <script>alert(1)</script>` se guarda tal cual y se muestra como texto en la página de gracias, sin ejecutarse (en el panel se comprueba en las fases 14 y 15).
 - [ ] La página de gracias muestra el resumen de la cita, el aviso de revisar la carpeta de spam (solo si la cuenta de envío está configurada) y el botón de WhatsApp; recargarla o cambiar la URL nunca muestra datos de otra cita.
 
 **Logs:** en `data-ai-public/logs/` (`fase-11-intento-1.md`, `fase-11-intento-2.md`…).
@@ -651,3 +653,4 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 - 2027-01-01 – Criterio común y fase 9: calendario propio en `dd/mm/aaaa` y horas de 24 horas; también en las franjas de Horario (Javier)
 - 2027-01-01 – Confirmados los criterios de la fase 10: antelación desde pasado mañana, días sin hueco deshabilitados, horas con inicio y fin y aviso de servicios que no caben en una cita (Javier)
 - 2027-01-01 – Fases 10, 11 y 14: el permiso de redes requiere el de registro (Javier)
+- 2027-01-01 – Confirmados los criterios de la fase 11: 3 citas pendientes por email y 5 reservas por hora por IP con sus mensajes, campo trampa con mensaje genérico, CSRF, servicios que no caben y ficha sin cambios con email repetido (Javier)
