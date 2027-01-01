@@ -429,13 +429,14 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 - Correo de aviso a la empresa al reservar.
 - `scripts/recordatorios.php`, pensado para ejecutarse por cron.
 
-**Criterios de aceptación** `(propuesta — confirmar)`
-- [ ] Al reservar, la clienta recibe un correo con fecha, hora, servicios, total y los datos de contacto y WhatsApp de la empresa.
-- [ ] Al reservar, la empresa recibe en el email del apartado Empresa un correo con fecha, hora, servicios, precio a pagar, nombre, apellido, email y teléfono.
-- [ ] Si el envío de un correo falla, la cita se guarda igualmente y el fallo queda en el log del servidor sin datos personales.
+**Criterios de aceptación**
+- [ ] Al reservar, la clienta recibe un correo con el asunto de `specf.md`, la fecha escrita en español ("martes 12 de enero a las 10:00"), la hora, los servicios, la duración, el total y los datos de contacto y WhatsApp de la empresa.
+- [ ] Si la clienta marcó las casillas de fotos, la confirmación recuerda qué permisos dio y que puede retirarlos escribiendo a la empresa; si no marcó ninguna, no se mencionan.
+- [ ] Al reservar, la empresa recibe en el email del apartado Empresa un correo con el asunto de `specf.md`, fecha, hora, servicios, duración, precio a pagar, nombre, apellido, email, teléfono y los permisos de fotos que dio la clienta. Si el apartado Empresa no tiene email, el aviso no se envía, la reserva se completa igual y queda anotado en el log del servidor sin datos personales.
+- [ ] Si el envío de un correo falla (por ejemplo, con Mailpit apagado), la cita se guarda igualmente, la clienta ve la página de gracias sin esperar más de unos 15 segundos y el fallo queda en el log del servidor sin datos personales.
 - [ ] Después de cambiar los datos en el apartado Empresa, los correos siguientes salen con los datos nuevos, y el aviso de cita nueva llega al email nuevo de la empresa.
 - [ ] `scripts/recordatorios.php` solo funciona desde la línea de comandos.
-- [ ] Al ejecutarlo, cada cita **pendiente** que empieza dentro de las próximas 24 h recibe un recordatorio, y solo uno: ejecutarlo dos veces seguidas no lo duplica.
+- [ ] Al ejecutarlo, cada cita **pendiente** que empieza dentro de las próximas 24 h recibe un recordatorio, y solo uno: ejecutarlo dos veces seguidas no lo duplica. El recordatorio lleva el asunto de `specf.md` ("mañana" u "hoy" según el día), la fecha, la hora, los servicios, la dirección y la frase "Si no puedes venir, avísanos por WhatsApp para dejar el hueco libre." con el botón de WhatsApp.
 - [ ] Una cita cancelada, realizada o no presentada **nunca** recibe recordatorio.
 - [ ] Todos los correos salen desde `MAIL_ADDRESS` del `.env`, con el nombre de la empresa como remitente; nada de la cuenta de envío está escrito en el código.
 - [ ] Los correos a la clienta llevan como "Responder a" el email del apartado Empresa: si la clienta responde, la respuesta llega a ese email aunque sea distinto de `MAIL_ADDRESS`.
@@ -662,3 +663,4 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 - 2027-01-01 – Fases 10, 11 y 14: el permiso de redes requiere el de registro (Javier)
 - 2027-01-01 – Confirmados los criterios de la fase 11: 3 citas pendientes por email y 5 reservas por hora por IP con sus mensajes, campo trampa con mensaje genérico, CSRF, servicios que no caben y ficha sin cambios con email repetido (Javier)
 - 2027-01-01 – Confirmados los criterios de la fase 12: aviso de texto provisional, apartados de la política de privacidad, solo cookies técnicas sin banner, NIF vacío oculto, enlace de privacidad en otra pestaña y textos en archivos propios; fase 19: textos definitivos puestos por la IA en local (Javier)
+- 2027-01-01 – Confirmados los criterios de la fase 13: asuntos y fechas en español, permisos de fotos en la confirmación, aviso por WhatsApp en el recordatorio, empresa sin email y espera máxima si falla el correo (Javier)
