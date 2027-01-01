@@ -68,6 +68,7 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 - [ ] Cada pantalla y correo de la fase tiene los mismos bloques, en el mismo orden, que su diseño de `disenos/`.
 - [ ] En un móvil de 360 px y en un ordenador de 1440 px, cada pantalla de la fase sigue su diseño de ese tamaño y la página no obliga a desplazarse de lado.
 - [ ] La fase no hace nada de fases posteriores: lo que falte para más adelante se anota en el log.
+- [ ] Con el navegador en inglés, los campos de fecha del panel de la fase muestran y aceptan `dd/mm/aaaa`, abren el calendario propio al pulsar en cualquier parte del campo y las horas se eligen en formato de 24 horas, según `specf.md` ("Fechas y horas en el panel").
 - [ ] En cada formulario de la fase (también los de los popups), un dato incorrecto se detecta en el navegador antes de enviar y se marca junto a su campo, sin cambiar de página. Si el servidor lo rechaza o hay un error inesperado, se vuelve a la misma pantalla tal como estaba (popup abierto incluido), con lo escrito y el mensaje de error, nunca a otra página. Las contraseñas y la frase de recuperación no se vuelven a rellenar.
 
 ---
@@ -307,6 +308,7 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 - [ ] Se pueden crear un bloqueo de día suelto, uno de rango (p. ej. del 1 al 15 de agosto) y uno de franja (p. ej. el 24/12 de 18:00 a 20:00), y aparecen en el listado con sus fechas y horas. Que impidan reservar se comprueba en la fase 10.
 - [ ] Se rechazan con mensaje, sin perder lo escrito: fecha de fin anterior a la de inicio; fecha de fin anterior a hoy; solo una de las dos horas rellenada; hora "hasta" igual o anterior a "desde"; una hora que no sea en tramos de 15 minutos (18:10); un motivo de más de 100 caracteres.
 - [ ] Se puede crear un bloqueo para el día de hoy.
+- [ ] En el calendario de la fecha de inicio, los días anteriores a hoy salen deshabilitados. Al elegir la fecha de inicio, el calendario de la fecha de fin se abre en ese mes y no deja elegir días anteriores. Las horas "desde" y "hasta" son desplegables de 15 en 15 minutos en formato de 24 horas. Las franjas de apertura de Horario (fase 8) usan los mismos desplegables de hora.
 - [ ] Un bloqueo con inicio 25/12 y la fecha de fin vacía se guarda con fin 25/12 (comprobado en HeidiSQL) y en el listado aparece como día suelto.
 - [ ] El motivo es opcional y junto al campo se lee "No escribas datos de clientas". Un motivo como `<script>alert(1)</script>` se muestra como texto, sin ejecutarse.
 - [ ] Al crear un bloqueo, al cambiar o quitar una franja de apertura o al desactivar un día de la semana, de forma que queden afectadas citas pendientes, aparece el popup de `24-popup-citas-afectadas` con el número de citas afectadas y la recomendación de hablar con las clientas. "Cancelar" no guarda nada; al confirmar se guarda y las citas siguen pendientes, sin cambios. Este popup sustituye al aviso de la fase 8.
@@ -642,3 +644,4 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 - 2026-12-31 – Fases 10, 11, 12, 14, 15 y 19: fotos de las citas con permisos de registro y de redes (Javier)
 - 2027-01-01 – Confirmados los criterios de la fase 9: sin fechas pasadas, horas en tramos de 15 minutos, motivo de 100 caracteres y popup de citas afectadas también para las franjas; fase 10: ejemplo con bloqueo de franja (Javier)
 - 2027-01-01 – Fase 9: el popup de citas afectadas sale también al desactivar un día de la semana (Javier)
+- 2027-01-01 – Criterio común y fase 9: calendario propio en `dd/mm/aaaa` y horas de 24 horas; también en las franjas de Horario (Javier)
