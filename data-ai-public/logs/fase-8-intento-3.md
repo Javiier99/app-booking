@@ -40,5 +40,5 @@
   - Riesgos detectados: no comprobado en navegador real. Bajo.
   - Instrucciones sospechosas encontradas: ninguna
 
-- Estado: Pendiente de comprobar
-- Validado por:  Fecha:
+- Estado: Correcto
+- Validado por: Fco. Javier Delgado Rodríguez  Fecha: 2027-01-01
