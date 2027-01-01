@@ -73,5 +73,9 @@
   - Riesgos detectados: no comprobado en navegador real (360/1440, comportamiento visual/scroll del popup, confirm() nativo de borrado). Riesgo bajo/medio de UX.
   - Instrucciones sospechosas encontradas: ninguna
 
-- Estado: Pendiente de comprobar
-- Validado por:  Fecha:
+- Estado: Incorrecto
+- Validado por: Fco. Javier Delgado Rodríguez · Fecha: 2027-01-01
+- Fallos encontrados por el humano:
+  - Las fechas salen en el formato del navegador (mes/día/año con el navegador en inglés) y el calendario solo se abre al pulsar el icono. Ahora hay que usar el calendario propio: specf.md, "Fechas y horas en el panel", y diseño 35-calendario-panel.
+  - Las horas salen con AM/PM del navegador. Deben ser desplegables de 24 horas, de 15 en 15 minutos, también en las franjas de Horario.
+  - En el intento 1 se cambiaron datos de la base local (franja 18:00-21:00 y jueves) sin avisar. Si algo no cuadra, hay que parar y avisar.
