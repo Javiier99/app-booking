@@ -301,7 +301,7 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 
 **Tareas**
 - Página de días no disponibles: bloqueos de día suelto, rango y franja horaria.
-- Popup de aviso cuando un bloqueo o un cambio en las franjas de apertura afecta a citas pendientes.
+- Popup de aviso cuando un bloqueo, un cambio en las franjas de apertura o un día de la semana desactivado afecta a citas pendientes.
 
 **Criterios de aceptación**
 - [ ] Se pueden crear un bloqueo de día suelto, uno de rango (p. ej. del 1 al 15 de agosto) y uno de franja (p. ej. el 24/12 de 18:00 a 20:00), y aparecen en el listado con sus fechas y horas. Que impidan reservar se comprueba en la fase 10.
@@ -309,8 +309,8 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 - [ ] Se puede crear un bloqueo para el día de hoy.
 - [ ] Un bloqueo con inicio 25/12 y la fecha de fin vacía se guarda con fin 25/12 (comprobado en HeidiSQL) y en el listado aparece como día suelto.
 - [ ] El motivo es opcional y junto al campo se lee "No escribas datos de clientas". Un motivo como `<script>alert(1)</script>` se muestra como texto, sin ejecutarse.
-- [ ] Al crear un bloqueo, o al cambiar o quitar una franja de apertura, de forma que queden afectadas citas pendientes, aparece el popup de `24-popup-citas-afectadas` con el número de citas afectadas y la recomendación de hablar con las clientas. "Cancelar" no guarda nada; al confirmar se guarda y las citas siguen pendientes, sin cambios. Este popup sustituye al aviso de la fase 8.
-- [ ] Un bloqueo o un cambio de franja que no afecta a ninguna cita pendiente se guarda sin popup. Las citas canceladas, realizadas o no presentadas no cuentan como afectadas.
+- [ ] Al crear un bloqueo, al cambiar o quitar una franja de apertura o al desactivar un día de la semana, de forma que queden afectadas citas pendientes, aparece el popup de `24-popup-citas-afectadas` con el número de citas afectadas y la recomendación de hablar con las clientas. "Cancelar" no guarda nada; al confirmar se guarda y las citas siguen pendientes, sin cambios. Este popup sustituye al aviso de la fase 8.
+- [ ] Un bloqueo, un cambio de franja o un día desactivado que no afecta a ninguna cita pendiente se guarda sin popup. Las citas canceladas, realizadas o no presentadas no cuentan como afectadas, y tampoco una cita que termina justo cuando empieza el bloqueo o empieza justo cuando acaba (con un bloqueo de 18:00 a 20:00, una cita de 17:00 a 18:00 no está afectada; una de 17:30 a 18:30, sí).
 - [ ] Borrar un bloqueo pide confirmación y lo quita del listado. Que esas fechas y horas vuelvan a estar disponibles se comprueba en la fase 10.
 - [ ] En un móvil de 360 px, los bloqueos se ven como tarjetas y el popup ocupa toda la pantalla.
 
@@ -641,3 +641,4 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 - 2026-12-31 – Fase 8: franjas de prueba de 10:00 a 14:00 y de 18:00 a 21:00 (Javier)
 - 2026-12-31 – Fases 10, 11, 12, 14, 15 y 19: fotos de las citas con permisos de registro y de redes (Javier)
 - 2027-01-01 – Confirmados los criterios de la fase 9: sin fechas pasadas, horas en tramos de 15 minutos, motivo de 100 caracteres y popup de citas afectadas también para las franjas; fase 10: ejemplo con bloqueo de franja (Javier)
+- 2027-01-01 – Fase 9: el popup de citas afectadas sale también al desactivar un día de la semana (Javier)

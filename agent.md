@@ -76,7 +76,7 @@ Tanto la página de reserva como el panel se pueden usar en el móvil y en el or
   - Cada cuánto se ofrecen las horas de inicio en la reserva: cada 15 o cada 30 minutos.
   - Cada día de la semana se puede activar o desactivar (los fines de semana son opcionales).
 - **Días no disponibles:** bloquear días sueltos, rangos (vacaciones) y franjas horarias (medios días). Si se deja vacía la fecha de fin, se bloquea solo el día de inicio.
-- **Avisos al bloquear:** si un bloqueo, o un cambio en las franjas de apertura, afecta a citas pendientes, un popup avisa y recomienda hablar con las clientas, pero deja hacerlo. Esas citas siguen en pie hasta que la empresa las mueva o las cancele.
+- **Avisos al bloquear:** si un bloqueo, un cambio en las franjas de apertura o un día de la semana desactivado afecta a citas pendientes, un popup avisa y recomienda hablar con las clientas, pero deja hacerlo. Esas citas siguen en pie hasta que la empresa las mueva o las cancele.
 
 #### Correos
 - **A la clienta, al reservar:** confirmación con los datos de la cita.
@@ -110,3 +110,4 @@ Tanto la página de reserva como el panel se pueden usar en el móvil y en el or
 - 2026-12-30 – NIF o DNI opcional en el apartado Empresa (Javier)
 - 2026-12-30 – Duración por servicio, franjas de apertura y reserva en el orden datos, servicios, fecha y hora (Javier)
 - 2026-12-31 – Fotos de cada cita, con permisos opcionales de registro y de redes sociales (Javier)
+- 2027-01-01 – Aviso de citas afectadas también al desactivar un día de la semana (Javier)
