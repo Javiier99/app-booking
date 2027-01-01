@@ -69,5 +69,11 @@
   - Riesgos detectados: no comprobado en navegador real (JS calendario/horas, responsive, sticky). Riesgo medio UX/JS.
   - Instrucciones sospechosas encontradas: ninguna
 
-- Estado: Pendiente de comprobar
-- Validado por:  Fecha:
+- Estado: Incorrecto
+- Validado por: Fco. Javier Delgado Rodríguez · Fecha: 2027-01-01
+- Fallos encontrados por el humano:
+  - Arriba aparece "El Puerto de Santa María": es texto de ejemplo del diseño, escrito en el código. Se quita.
+  - "Nombre y apellido" es un solo campo; specf.md pide Nombre y Apellido por separado.
+  - Los servicios salen en dos columnas; specf.md pide uno por fila.
+  - La dependencia entre las casillas de fotos (redes solo con registro) se mantiene: ahora está en los intocables.
+  - Probado y correcto: calendario, días deshabilitados, horas con inicio y fin, bloqueos, día lleno, cambio de servicios, "Ver todos", aviso de que no cabe con WhatsApp, tarjeta Tu reserva y diseño responsive.
