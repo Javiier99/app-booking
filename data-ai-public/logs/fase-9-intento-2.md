@@ -58,5 +58,8 @@
   - Riesgos detectados: no comprobado en navegador real (calendario JS, responsive 360 px, validación JS antes de enviar). Riesgo medio de UX/JS.
   - Instrucciones sospechosas encontradas: ninguna
 
-- Estado: Pendiente de comprobar
-- Validado por:  Fecha:
+- Estado: Incorrecto
+- Validado por: Fco. Javier Delgado Rodríguez · Fecha: 2027-01-01
+- Fallos encontrados por el humano:
+  - La consola muestra un error de CSP: el icono del calendario es una imagen `data:image/svg+xml` dentro del CSS y se bloquea (`default-src 'self'`). El icono no se ve.
+  - Probado y correcto: calendario (apertura, meses, días deshabilitados, par inicio/fin, Esc, tecleo manual y errores antes de enviar), desplegables de hora de 24 h en bloqueos y en Horario, rechazos, motivo, popup de citas afectadas (bloqueos, franjas y días), borrado con confirmación, y diseño a 360 y 1440 px.
