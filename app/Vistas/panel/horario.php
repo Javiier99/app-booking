@@ -160,8 +160,8 @@ $errorEditar = static function (string $campo) use ($erroresFranjaEditar): strin
         </section>
 
         <section class="panel-tarjeta" aria-labelledby="titulo-intervalo">
-          <h2 class="tarjeta__titulo" id="titulo-intervalo">Intervalo de las horas de inicio</h2>
-          <p class="panel-texto">Cada cuántos minutos se ofrecen las horas de inicio en la reserva.</p>
+          <h2 class="tarjeta__titulo" id="titulo-intervalo">¿Cada cuánto pueden empezar las citas?</h2>
+          <p class="panel-texto">Son las horas que verán las clientas al reservar en la web. Por ejemplo, con la franja de 10:00 a 14:00: cada 30 minutos verán 10:00, 10:30, 11:00…; cada 15 minutos verán 10:00, 10:15, 10:30… Solo salen las horas en las que la cita cabe entera. No afecta a las citas que crees desde el panel.</p>
           <form method="post" action="<?= e($rutaAdmin . '/horario/intervalo') ?>" class="login-formulario panel-form">
             <?= csrf_campo() ?>
             <div class="campo">
