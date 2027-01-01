@@ -700,8 +700,22 @@
 
   // Estado inicial
   estado.mesActual = clampMes(estado.mesActual || (fechaMin ? fechaMin.slice(0, 7) : ''));
+  // Restaurar selección desde servidor (si vuelve con errores)
+  var fechaInicial = inputFecha ? (inputFecha.value || '').trim() : '';
+  var horaInicial = inputHora ? (inputHora.value || '').trim() : '';
+  if (fechaInicial) {
+    estado.fechaSeleccionada = fechaInicial;
+    estado.mesActual = clampMes(fechaInicial.slice(0, 7));
+  }
+  if (horaInicial) {
+    estado.horaSeleccionada = horaInicial;
+  }
   actualizarResumen();
   mostrarEstadoCalendario();
   renderCalendario();
   renderHoras();
+  if (estado.fechaSeleccionada && idsServicios().length > 0) {
+    // cargar horas reales del día (y conservar hora seleccionada si sigue disponible)
+    cargarHoras(estado.fechaSeleccionada, true);
+  }
 })();

@@ -165,6 +165,8 @@ CREATE TABLE citas (
     estado                  ENUM('pendiente', 'realizada', 'cancelada', 'no_presentado') NOT NULL DEFAULT 'pendiente',
     origen                  ENUM('web', 'panel') NOT NULL,
     recordatorio_enviado_en DATETIME     NULL DEFAULT NULL,
+    permiso_fotos_en        DATETIME     NULL DEFAULT NULL,
+    permiso_redes_en        DATETIME     NULL DEFAULT NULL,
     creado_en               DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     actualizado_en          DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     slot_ocupado            VARCHAR(30)  GENERATED ALWAYS AS (
