@@ -94,7 +94,7 @@
 
 ## Fotos de las citas
 
-- **Permisos separados y opcionales:** el registro de fotos y la publicación en redes son dos permisos distintos, desmarcados por defecto, separados de la casilla de privacidad, y ninguno es obligatorio para reservar. Se guarda la fecha y hora en que se da cada uno. La clienta puede retirarlos cuando quiera (la empresa los quita en la cita).
+- **Permisos separados y opcionales:** el registro de fotos y la publicación en redes son dos permisos distintos, desmarcados por defecto, separados de la casilla de privacidad, y ninguno es obligatorio para reservar. El de redes **solo se puede dar si también se da el de registro** (sin registro no se guardan fotos que publicar): su casilla está deshabilitada hasta marcar la de registro, y el servidor nunca guarda el permiso de redes sin el de registro. Al quitar el permiso de registro se quita también el de redes. Se guarda la fecha y hora en que se da cada uno. La clienta puede retirarlos cuando quiera (la empresa los quita en la cita).
 - Sin permiso de registro no se puede subir ninguna foto ni enlace a esa cita, y el servidor lo comprueba. Al quitarlo, se borran las fotos y los enlaces de esa cita.
 - La app no publica nada en redes sociales ni se conecta con ellas. Si se quita el permiso de redes, lo ya publicado lo retira la empresa a mano.
 - Las fotos se guardan en `storage/fotos/`, fuera de la carpeta web, y solo se ven a través del panel con sesión iniciada (la app comprueba la sesión antes de enviar cada imagen). Nunca se suben al repositorio.
@@ -171,3 +171,4 @@
 - 2026-12-31 – Copias de seguridad diarias de la base de datos (Javier)
 - 2026-12-31 – Fotos de las citas: permisos separados, almacenamiento privado y sin EXIF (Javier)
 - 2027-01-01 – Motivo de los bloqueos como único texto libre permitido, con límite y aviso (Javier)
+- 2027-01-01 – Fotos: el permiso de redes requiere el de registro (Javier)

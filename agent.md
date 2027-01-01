@@ -26,6 +26,7 @@ Tanto la página de reserva como el panel se pueden usar en el móvil y en el or
   Además hay dos casillas **opcionales**, desmarcadas por defecto, que no impiden reservar:
   - "Quiero llevar un registro con fotos de mis uñas, por si quiero repetir el diseño o mejorarlo en otra cita."
   - "Me gustaría que mis uñas puedan aparecer en las redes sociales de MDR Nails, sin mi nombre (opcional: en la cita se te volverá a pedir permiso antes de publicar nada)."
+  - La segunda casilla solo se puede marcar si está marcada la primera: sin registro de fotos no hay fotos que publicar.
 - **Servicios visibles:** se muestran los 8 primeros servicios activos en el orden que decide la empresa. Si hay más de 8, debajo aparece el botón "Ver todos los servicios (N)", que despliega el resto. Con 8 o menos, el botón no aparece.
 - **En ordenador:** los pasos van a la izquierda, y a la derecha la tarjeta "Tu reserva" acompaña a la clienta mientras baja por los tres pasos.
 - **En móvil:** la tarjeta "Tu reserva" no se queda fija; va al final, debajo de la fecha y la hora.
@@ -113,3 +114,4 @@ Tanto la página de reserva como el panel se pueden usar en el móvil y en el or
 - 2026-12-31 – Fotos de cada cita, con permisos opcionales de registro y de redes sociales (Javier)
 - 2027-01-01 – Aviso de citas afectadas también al desactivar un día de la semana (Javier)
 - 2027-01-01 – Reserva: días sin hueco deshabilitados, horas con inicio y fin y aviso de servicios que no caben en una cita (Javier)
+- 2027-01-01 – El permiso de redes requiere el de registro de fotos (Javier)
