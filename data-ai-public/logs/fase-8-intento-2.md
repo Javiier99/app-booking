@@ -64,5 +64,8 @@
   - Riesgos detectados: no comprobado en navegador real. Bajo.
   - Instrucciones sospechosas encontradas: ninguna
 
-- Estado: Pendiente de comprobar
-- Validado por:  Fecha:
+- Estado: Incorrecto
+- Validado por: Javier · Fecha: 2027-01-01
+- Fallos encontrados por el humano:
+  - El texto del intervalo no se entiende. Ahora está fijado en specf.md (fila 22-horario de la tabla de diseños).
+  - Probado y correcto: la página de Horario carga, las franjas se pueden añadir, cambiar y quitar, el aviso de citas afectadas sale (2 citas pendientes), el intervalo y los días funcionan, y Servicios funciona.
