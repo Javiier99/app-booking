@@ -336,7 +336,7 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 - [ ] En móvil y en ordenador, la reserva sigue este orden: 1. Tus datos, 2. Servicios, 3. Fecha y hora.
 - [ ] Sin servicios elegidos, el paso Fecha y hora pide elegir primero los servicios y no muestra horas.
 - [ ] La reserva no tiene campo de observaciones ni ningún otro campo de texto libre.
-- [ ] En la tarjeta "Tu reserva", debajo de la casilla de privacidad, aparecen las dos casillas opcionales de fotos con los textos de `agent.md`, desmarcadas por defecto y separadas de la de privacidad.
+- [ ] En la tarjeta "Tu reserva", debajo de la casilla de privacidad, aparecen las dos casillas opcionales de fotos con los textos de `agent.md`, desmarcadas por defecto y separadas de la de privacidad. La casilla de redes está deshabilitada hasta marcar la de registro; al desmarcar la de registro, la de redes se desmarca y se deshabilita.
 - [ ] Si hoy es día 19, en el calendario el 19 y el 20 están deshabilitados y el 21 se puede elegir; los días a más de 60 días vista tampoco se pueden elegir.
 - [ ] Los días de la semana desactivados y los días bloqueados enteros aparecen deshabilitados.
 - [ ] Al pinchar un día, solo aparecen las horas de inicio en las que la cita entera cabe dentro de una franja sin solaparse con ninguna cita no cancelada ni con un bloqueo de franja. Ejemplo con la franja de 10:00 a 14:00, intervalo de 30 minutos, servicios que suman 1 hora y 30 minutos y una cita de 11:00 a 12:00: solo aparecen las 12:00 y las 12:30.
@@ -383,7 +383,7 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 - [ ] Si el campo trampa (honeypot) llega relleno, no se crea la cita.
 - [ ] Desde la misma IP, a partir de la 6.ª reserva en una hora se rechazan.
 - [ ] Reservar con un email que ya existe y otro nombre o teléfono asocia la cita a ese cliente y no cambia su ficha.
-- [ ] Se puede reservar sin marcar ninguna de las dos casillas de fotos. Si se marca alguna, la cita guarda la fecha y hora del permiso correspondiente (`permiso_fotos_en`, `permiso_redes_en`); si no, se quedan vacías.
+- [ ] Se puede reservar sin marcar ninguna de las dos casillas de fotos. Si se marca alguna, la cita guarda la fecha y hora del permiso correspondiente (`permiso_fotos_en`, `permiso_redes_en`); si no, se quedan vacías. Si se envía a mano el permiso de redes sin el de registro, el de redes no se guarda.
 - [ ] Un nombre como `Ana <script>alert(1)</script>` se guarda y se muestra como texto en la web y en el panel, sin ejecutarse.
 - [ ] La página de gracias muestra el resumen de la cita, el aviso de revisar la carpeta de spam (solo si la cuenta de envío está configurada) y el botón de WhatsApp; recargarla o cambiar la URL nunca muestra datos de otra cita.
 
@@ -465,7 +465,7 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 - [ ] Añadir un servicio lo añade con el precio y la duración actuales y suben el total y la duración; quitarlo los baja; no se puede dejar una cita sin servicios. Si con la duración nueva la cita se solaparía con otra, se rechaza con mensaje y no cambia nada.
 - [ ] Marcar una cita como cancelada deja libre su tramo en el calendario público.
 - [ ] Los estados posibles son pendiente, realizada (= pagada), cancelada y no presentado, y solo se cambian desde el panel.
-- [ ] Al crear o editar una cita en el panel se ven y se pueden cambiar los dos permisos de fotos. Al marcar uno se guarda su fecha y hora. Al quitar el permiso de registro, la app pide confirmación y borra las fotos y los enlaces de esa cita (archivos incluidos).
+- [ ] Al crear o editar una cita en el panel se ven y se pueden cambiar los dos permisos de fotos. Al marcar uno se guarda su fecha y hora. El de redes solo se puede marcar con el de registro. Al quitar el permiso de registro, la app pide confirmación, quita también el de redes y borra las fotos y los enlaces de esa cita (archivos incluidos).
 - [ ] Las citas con fecha pasada que siguen en pendiente aparecen resaltadas.
 - [ ] En un móvil de 360 px, las citas se ven como tarjetas, y crear y editar una cita se puede hacer entero desde el móvil.
 
@@ -650,3 +650,4 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 - 2027-01-01 – Fase 9: el popup de citas afectadas sale también al desactivar un día de la semana (Javier)
 - 2027-01-01 – Criterio común y fase 9: calendario propio en `dd/mm/aaaa` y horas de 24 horas; también en las franjas de Horario (Javier)
 - 2027-01-01 – Confirmados los criterios de la fase 10: antelación desde pasado mañana, días sin hueco deshabilitados, horas con inicio y fin y aviso de servicios que no caben en una cita (Javier)
+- 2027-01-01 – Fases 10, 11 y 14: el permiso de redes requiere el de registro (Javier)
