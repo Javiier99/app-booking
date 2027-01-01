@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>35 - Calendario propio y horas del panel (referencia)</title>
+<style>
+  body { margin: 0; background: #0F0E0C; color: #F2EDE4; font-family: Lato, Arial, sans-serif; padding: 32px 16px; }
+  .panel { max-width: 760px; margin: 0 auto; background: #15130F; border: 1px solid #2a261f; border-radius: 10px; padding: 24px; }
+  h1 { font-family: Cinzel, Georgia, serif; font-weight: 500; color: #C3A573; font-size: 22px; margin: 0 0 18px; letter-spacing: .5px; }
+  .fila { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-bottom: 14px; }
+  .etiqueta { font-size: 14px; margin-bottom: 6px; }
+  .campo { border: 1px solid #3a352d; border-radius: 6px; padding: 10px 12px; font-size: 16px; display: flex; justify-content: space-between; align-items: center; background: #1a1814; }
+  .campo.activo { border-color: #C3A573; }
+  .icono { color: #C3A573; font-size: 14px; }
+  .vacio { color: #8a8276; }
+  .calendario { margin-top: 6px; border: 1px solid #C3A573; border-radius: 8px; background: #1a1814; padding: 12px; }
+  .cabecera { display: flex; justify-content: space-between; align-items: center; color: #C3A573; font-size: 15px; margin-bottom: 10px; }
+  .flecha { border: 1px solid #3a352d; border-radius: 6px; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; }
+  .dias { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; font-size: 14px; }
+  .dias .sem { color: #9c9386; font-size: 12px; padding: 4px 0; }
+  .dias span { min-height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 6px; }
+  .dias .off { color: #4d473e; text-decoration: line-through; }
+  .dias .inicio { border: 1px solid #C3A573; color: #C3A573; background: #2a2419; }
+  .dias .elegido { background: #C3A573; color: #0F0E0C; }
+  .dias .hoy { text-decoration: underline; text-underline-offset: 3px; }
+  .nota { font-size: 13px; color: #9c9386; margin-top: 8px; line-height: 1.5; }
+  .lista { border: 1px solid #3a352d; border-radius: 6px; margin-top: 4px; background: #1a1814; font-size: 15px; }
+  .lista div { padding: 7px 12px; border-bottom: 1px solid #25221c; }
+  .lista div:last-child { border-bottom: 0; }
+  .lista .marcada { background: #2a2419; color: #C3A573; }
+  @media (max-width: 1023px) { .fila { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="panel">
+  <h1>Nuevo bloqueo</h1>
+
+  <div class="fila">
+    <div>
+      <div class="etiqueta">Fecha de inicio</div>
+      <div class="campo">05/03/2027 <span class="icono">&#128197;</span></div>
+    </div>
+    <div>
+      <div class="etiqueta">Fecha de fin (opcional)</div>
+      <div class="campo activo"><span class="vacio">dd/mm/aaaa</span> <span class="icono">&#128197;</span></div>
+      <div class="calendario">
+        <div class="cabecera">
+          <span class="flecha">&#8249;</span>
+          <span>marzo 2027</span>
+          <span class="flecha">&#8250;</span>
+        </div>
+        <div class="dias">
+          <span class="sem">L</span><span class="sem">M</span><span class="sem">X</span><span class="sem">J</span><span class="sem">V</span><span class="sem">S</span><span class="sem">D</span>
+          <span class="off">1</span><span class="off">2</span><span class="off">3</span><span class="off">4</span><span class="inicio">5</span><span>6</span><span>7</span>
+          <span>8</span><span>9</span><span>10</span><span>11</span><span class="elegido">12</span><span>13</span><span>14</span>
+          <span>15</span><span>16</span><span>17</span><span>18</span><span>19</span><span>20</span><span>21</span>
+          <span>22</span><span>23</span><span>24</span><span>25</span><span>26</span><span>27</span><span>28</span>
+          <span>29</span><span>30</span><span>31</span><span></span><span></span><span></span><span></span>
+        </div>
+        <div class="nota">Tachados: días que no se pueden elegir (aquí, anteriores a la fecha de inicio). Recuadro dorado: la fecha de inicio. Fondo dorado: el día que se pincha. El día de hoy va subrayado.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="fila">
+    <div>
+      <div class="etiqueta">Hora desde (opcional)</div>
+      <div class="campo">18:00 <span class="icono">&#9662;</span></div>
+      <div class="lista">
+        <div class="vacio">Sin hora</div>
+        <div>17:30</div>
+        <div>17:45</div>
+        <div class="marcada">18:00</div>
+        <div>18:15</div>
+        <div>18:30</div>
+      </div>
+    </div>
+    <div>
+      <div class="etiqueta">Hora hasta (opcional)</div>
+      <div class="campo">20:00 <span class="icono">&#9662;</span></div>
+    </div>
+  </div>
+  <div class="nota">Desplegable de horas en formato de 24 horas, de 15 en 15 minutos (00:00 a 23:45), con "Sin hora" cuando es opcional. En móvil, los campos van uno debajo de otro y el calendario ocupa el ancho del campo.</div>
+</div>
+</body>
+</html>

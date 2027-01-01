@@ -200,11 +200,18 @@ Las citas creadas o movidas desde el panel pueden ir a cualquier fecha y a cualq
 - **Reserva en ordenador:** dos columnas. A la izquierda (unos dos tercios del ancho), los tres pasos uno debajo de otro, con el calendario y las horas lado a lado. A la derecha, la tarjeta "Tu reserva", fija al bajar (sticky, con un margen arriba) durante los tres pasos, que se para antes del pie de página sin taparlo. El resto de páginas públicas van centradas, con un ancho cómodo de lectura.
 - **Reserva en móvil:** una sola columna, sin nada fijo en pantalla. La tarjeta "Tu reserva" va al final, debajo de la fecha y la hora.
 - Contraste mínimo de 4,5:1 para el texto.
+- **Fechas y horas en el panel:** se ven y se escriben siempre como `dd/mm/aaaa` y en formato de 24 horas, aunque el navegador esté en otro idioma. Por eso el panel no usa los campos de fecha y hora del navegador (`type="date"` y `type="time"`):
+  - **Campo de fecha:** un campo de texto `dd/mm/aaaa` con un calendario propio (HTML, CSS y JavaScript propios, en un archivo de `public/js/`, reutilizable en todos los formularios del panel). Al pulsar en cualquier parte del campo, o al entrar con el teclado y pulsar Enter, se abre el calendario debajo: mes y año en español, semanas de lunes a domingo (L M X J V S D), flechas para cambiar de mes y el día de hoy marcado. Al pinchar un día se rellena el campo y el calendario se cierra; Esc o un clic fuera lo cierran sin cambiar nada. También se puede escribir la fecha a mano. Con el estilo del calendario de la reserva (`01-reserva`).
+  - **Días que no se pueden elegir** salen deshabilitados en el calendario, según cada formulario (por ejemplo, en los bloqueos, los días anteriores a hoy). En los pares "desde / hasta" (bloqueos, rango del dashboard, filtros), al elegir la primera fecha, el calendario de la segunda se abre en ese mes y no deja elegir días anteriores a ella.
+  - **Campo de hora:** un desplegable con las horas en tramos de 15 minutos y en formato de 24 horas (de 00:00 a 23:45), con una opción vacía cuando la hora es opcional.
+  - El formulario envía la fecha tal como se ve (`dd/mm/aaaa`) y la hora como `HH:MM`. El servidor comprueba siempre que la fecha existe y la guarda como `AAAA-MM-DD`; una fecha mal escrita (`31/02/2027`, `2027-03-05`) se rechaza con mensaje junto a su campo. Si el JavaScript no carga, el campo se puede rellenar a mano igualmente.
+  - En móvil (360 px) el calendario cabe en el ancho de la pantalla sin desplazarse de lado, y cada día se puede pulsar con el dedo.
+  - En listados, tarjetas y popups del panel, las fechas también se muestran como `dd/mm/aaaa`.
 - **Correos:** el mismo estilo oscuro que la web: fondo `#0F0E0C`, textos claros, títulos y botones dorados, con el **logo arriba** y el nombre de la empresa. Los diseños de correo de `disenos/` (`30` a `34`) tienen fondo claro: de ellos se siguen los bloques, el orden y los textos, pero los colores son los de la web (no es una contradicción que haya que anotar). El logo va incrustado en el propio correo (no se carga desde otra web) y lleva texto alternativo con el nombre de la empresa, para que el correo se entienda aunque el programa de correo oculte las imágenes. Como algunos programas cambian los fondos oscuros, el texto debe seguir leyéndose bien; se comprueba en Gmail y Outlook en la fase 19.
 
 ## Diseños de referencia (HTML)
 
-- Las pantallas y los correos se construyen siguiendo los diseños de la carpeta `disenos/` (en la raíz del repositorio): **un archivo HTML por pantalla**, exportado de Stitch, con el nombre exacto de la tabla de abajo. El logo es la única imagen (`logo.png`).
+- Las pantallas y los correos se construyen siguiendo los diseños de la carpeta `disenos/` (en la raíz del repositorio): **un archivo HTML por pantalla**, exportado de Stitch (salvo los que la tabla indica que preparó el humano), con el nombre exacto de la tabla de abajo. El logo es la única imagen (`logo.png`).
 - `disenos/` es **la referencia de diseño del proyecto**: la IA mira ahí cada vez que construye o cambia una pantalla o un correo, y no se inventa diseños fuera de ella.
 - Antes de programar una pantalla, la IA abre su HTML y sigue su estructura (bloques, orden y componentes), sus textos fijos, sus colores, tamaños y espaciados y su estilo.
 - **Los HTML son referencia, no código del proyecto.** La IA no copia ningún archivo tal cual: reescribe cada pantalla con HTML, CSS y JavaScript propios, siguiendo este archivo, `security.md` y el plan aprobado. En concreto:
@@ -297,6 +304,8 @@ Las citas creadas o movidas desde el panel pueden ir a cualquier fecha y a cualq
 | `32-correo-aviso-empresa.html` | Aviso de cita nueva a la empresa | 13 |
 | `33-correo-recuperar-contrasena.html` | Enlace de recuperación de contraseña | 5 |
 | `34-correo-invitacion.html` | Invitación al panel | 5 |
+| **Componentes del panel** | | |
+| `35-calendario-panel.html` | Calendario propio de los campos de fecha y desplegable de horas de 24 h (apartado "Fechas y horas en el panel"). Lo preparó el humano, no viene de Stitch; vale para ordenador y móvil y se usa en todos los formularios del panel con fechas u horas | 9 |
 
 ## Guardarraíles
 
@@ -375,3 +384,5 @@ Las citas creadas o movidas desde el panel pueden ir a cualquier fecha y a cualq
 - 2026-12-31 – Diseños `18c-popup-fotos-cita` y `18c-popup-fotos-cita-movil` en la tabla de diseños; de Stitch solo se sube el HTML, sin `images/` ni `screen.png` (Javier)
 - 2027-01-01 – Horario: textos fijos del intervalo de las horas de inicio, más claros y con ejemplo (Javier)
 - 2027-01-01 – Bloqueos: sin fechas pasadas, horas en tramos de 15 minutos y motivo de 100 caracteres como máximo (Javier)
+- 2027-01-01 – Fechas y horas del panel: calendario propio en `dd/mm/aaaa` y horas en desplegable de 24 horas en tramos de 15 minutos (Javier)
+- 2027-01-01 – Diseño `35-calendario-panel` en la tabla de diseños (Javier)
