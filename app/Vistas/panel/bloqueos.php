@@ -32,6 +32,21 @@ $formatearHora = static function (?string $hora): string {
     if ($hora === null || $hora === '') { return ''; }
     return substr($hora, 0, 5);
 };
+$opcionesHora = static function (string $seleccionada, bool $conVacia): string {
+    $html = '';
+    if ($conVacia) {
+        $sel = $seleccionada === '' ? ' selected' : '';
+        $html .= '<option value=""' . $sel . '>Sin hora</option>';
+    }
+    for ($h = 0; $h < 24; $h++) {
+        for ($m = 0; $m < 60; $m += 15) {
+            $valor = sprintf('%02d:%02d', $h, $m);
+            $sel = ($seleccionada === $valor) ? ' selected' : '';
+            $html .= '<option value="' . $valor . '"' . $sel . '>' . $valor . '</option>';
+        }
+    }
+    return $html;
+};
 ?>
       <div class="panel-cabecera-pagina">
         <div>
@@ -68,13 +83,13 @@ $formatearHora = static function (?string $hora): string {
             <div class="bloqueos-form__grid">
               <div class="campo">
                 <label class="campo__etiqueta" for="bloqueo-fecha-inicio">Fecha de inicio</label>
-                <input class="campo-texto<?= $err('fecha_inicio') !== '' ? ' campo-texto--error' : '' ?>" id="bloqueo-fecha-inicio" name="fecha_inicio" type="date" required data-label="La fecha de inicio" value="<?= e($val('fecha_inicio')) ?>">
+                <input class="campo-texto campo-texto--fecha<?= $err('fecha_inicio') !== '' ? ' campo-texto--error' : '' ?>" id="bloqueo-fecha-inicio" name="fecha_inicio" type="text" required data-label="La fecha de inicio" data-validacion="fecha" data-calendario data-min-date="today" value="<?= e($val('fecha_inicio')) ?>" placeholder="dd/mm/aaaa">
                 <?php if ($err('fecha_inicio') !== ''): ?><p class="campo__error" role="alert"><?= e($err('fecha_inicio')) ?></p><?php endif; ?>
               </div>
 
               <div class="campo">
                 <label class="campo__etiqueta" for="bloqueo-fecha-fin">Fecha de fin (opcional)</label>
-                <input class="campo-texto<?= $err('fecha_fin') !== '' ? ' campo-texto--error' : '' ?>" id="bloqueo-fecha-fin" name="fecha_fin" type="date" data-label="La fecha de fin" value="<?= e($val('fecha_fin')) ?>">
+                <input class="campo-texto campo-texto--fecha<?= $err('fecha_fin') !== '' ? ' campo-texto--error' : '' ?>" id="bloqueo-fecha-fin" name="fecha_fin" type="text" data-label="La fecha de fin" data-validacion="fecha" data-calendario data-min-date="today" data-min-ref="#bloqueo-fecha-inicio" value="<?= e($val('fecha_fin')) ?>" placeholder="dd/mm/aaaa">
                 <?php if ($err('fecha_fin') !== ''): ?><p class="campo__error" role="alert"><?= e($err('fecha_fin')) ?></p><?php endif; ?>
               </div>
             </div>
@@ -82,13 +97,17 @@ $formatearHora = static function (?string $hora): string {
             <div class="bloqueos-form__grid">
               <div class="campo">
                 <label class="campo__etiqueta" for="bloqueo-hora-desde">Hora desde (opcional)</label>
-                <input class="campo-texto<?= $err('hora_desde') !== '' ? ' campo-texto--error' : '' ?>" id="bloqueo-hora-desde" name="hora_desde" type="time" step="900" data-label="La hora desde" value="<?= e(substr($val('hora_desde'), 0, 5)) ?>" placeholder="Ej. 18:00">
+                <select class="campo-texto<?= $err('hora_desde') !== '' ? ' campo-texto--error' : '' ?>" id="bloqueo-hora-desde" name="hora_desde" data-label="La hora desde">
+                  <?= $opcionesHora(substr($val('hora_desde'), 0, 5), true) ?>
+                </select>
                 <?php if ($err('hora_desde') !== ''): ?><p class="campo__error" role="alert"><?= e($err('hora_desde')) ?></p><?php endif; ?>
               </div>
 
               <div class="campo">
                 <label class="campo__etiqueta" for="bloqueo-hora-hasta">Hora hasta (opcional)</label>
-                <input class="campo-texto<?= $err('hora_hasta') !== '' ? ' campo-texto--error' : '' ?>" id="bloqueo-hora-hasta" name="hora_hasta" type="time" step="900" data-label="La hora hasta" value="<?= e(substr($val('hora_hasta'), 0, 5)) ?>" placeholder="Ej. 20:00">
+                <select class="campo-texto<?= $err('hora_hasta') !== '' ? ' campo-texto--error' : '' ?>" id="bloqueo-hora-hasta" name="hora_hasta" data-label="La hora hasta" data-mayor-que="#bloqueo-hora-desde">
+                  <?= $opcionesHora(substr($val('hora_hasta'), 0, 5), true) ?>
+                </select>
                 <?php if ($err('hora_hasta') !== ''): ?><p class="campo__error" role="alert"><?= e($err('hora_hasta')) ?></p><?php endif; ?>
               </div>
             </div>

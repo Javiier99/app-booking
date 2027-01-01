@@ -55,12 +55,14 @@ final class BloqueosControlador
         $horaHastaRaw = $entrada['hora_hasta'];
         $motivo = $entrada['motivo'];
 
-        if ($fechaInicio === null) {
-            $errores['fecha_inicio'] = 'Introduce una fecha de inicio válida.';
+        if ($entrada['fecha_inicio'] === '') {
+            $errores['fecha_inicio'] = 'La fecha de inicio es obligatoria.';
+        } elseif ($fechaInicio === null) {
+            $errores['fecha_inicio'] = 'Introduce una fecha de inicio válida (dd/mm/aaaa).';
         }
 
         if ($entrada['fecha_fin'] !== '' && $fechaFinRaw === null) {
-            $errores['fecha_fin'] = 'Introduce una fecha de fin válida.';
+            $errores['fecha_fin'] = 'Introduce una fecha de fin válida (dd/mm/aaaa).';
         }
 
         $fechaFin = $fechaFinRaw;
@@ -180,11 +182,22 @@ final class BloqueosControlador
         if ($valor === '') {
             return null;
         }
-        $dt = DateTimeImmutable::createFromFormat('Y-m-d', $valor);
-        if ($dt instanceof DateTimeImmutable && $dt->format('Y-m-d') === $valor) {
-            return $valor;
+        // Solo dd/mm/aaaa
+        if (!preg_match('/^\d{2}\/\d{2}\/\d{4}$/', $valor)) {
+            return null;
         }
-        return null;
+        $dt = DateTimeImmutable::createFromFormat('d/m/Y', $valor);
+        $errores = DateTimeImmutable::getLastErrors();
+        if (!$dt instanceof DateTimeImmutable) {
+            return null;
+        }
+        if (is_array($errores) && (($errores['warning_count'] ?? 0) > 0 || ($errores['error_count'] ?? 0) > 0)) {
+            return null;
+        }
+        if ($dt->format('d/m/Y') !== $valor) {
+            return null;
+        }
+        return $dt->format('Y-m-d');
     }
 
     private function normalizarHora(string $valor): ?string

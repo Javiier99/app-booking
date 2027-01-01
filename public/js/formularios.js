@@ -95,6 +95,27 @@
       var origen = origenId ? document.getElementById(origenId) : null;
       if (origen && campo.value !== origen.value) { mostrarError(campo, 'Las contraseñas no coinciden.'); return false; }
     }
+    if (tipo === 'fecha') {
+      var m = v.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+      if (!m) { mostrarError(campo, nombre + ' debe tener el formato dd/mm/aaaa.'); return false; }
+      var dd = parseInt(m[1], 10), mm = parseInt(m[2], 10), yy = parseInt(m[3], 10);
+      var dt = new Date(yy, mm - 1, dd);
+      if (dt.getFullYear() !== yy || dt.getMonth() !== mm - 1 || dt.getDate() !== dd) {
+        mostrarError(campo, nombre + ' no es una fecha válida.');
+        return false;
+      }
+    }
+    var mayorQue = campo.getAttribute('data-mayor-que');
+    if (mayorQue && v !== '') {
+      var refHora = document.querySelector(mayorQue);
+      if (refHora) {
+        var vRef = (refHora.value || '').trim();
+        if (vRef !== '' && v <= vRef) {
+          mostrarError(campo, nombre + ' debe ser posterior a ' + ((refHora.getAttribute('data-label') || 'la hora de inicio')).toLowerCase() + '.');
+          return false;
+        }
+      }
+    }
     return true;
   }
 

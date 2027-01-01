@@ -41,6 +41,17 @@ $valorEditar = static function (string $campo) use ($franjaEditar): string {
 $errorEditar = static function (string $campo) use ($erroresFranjaEditar): string {
     return isset($erroresFranjaEditar[$campo]) ? (string) $erroresFranjaEditar[$campo] : '';
 };
+$opcionesHora = static function (string $seleccionada): string {
+    $html = '<option value="">Selecciona una hora</option>';
+    for ($h = 0; $h < 24; $h++) {
+        for ($m = 0; $m < 60; $m += 15) {
+            $valor = sprintf('%02d:%02d', $h, $m);
+            $sel = ($seleccionada === $valor) ? ' selected' : '';
+            $html .= '<option value="' . $valor . '"' . $sel . '>' . $valor . '</option>';
+        }
+    }
+    return $html;
+};
 $popupAfectadasAbierto = $avisoAfectadas !== '' && $citasAfectadas !== [] && $confirmarAccion !== '';
 ?>
       <div class="panel-cabecera-pagina">
@@ -108,12 +119,16 @@ $popupAfectadasAbierto = $avisoAfectadas !== '' && $citasAfectadas !== [] && $co
                 <div class="horario-form-franja__campos">
                   <div class="campo">
                     <label class="campo__etiqueta" for="editar-hora-inicio">Hora inicio</label>
-                    <input class="campo-texto<?= $errorEditar('hora_inicio') !== '' ? ' campo-texto--error' : '' ?>" id="editar-hora-inicio" name="hora_inicio" type="time" step="900" required data-label="La hora de inicio" value="<?= e($valorEditar('hora_inicio')) ?>">
+                    <select class="campo-texto<?= $errorEditar('hora_inicio') !== '' ? ' campo-texto--error' : '' ?>" id="editar-hora-inicio" name="hora_inicio" required data-label="La hora de inicio">
+                      <?= $opcionesHora($valorEditar('hora_inicio')) ?>
+                    </select>
                     <?php if ($errorEditar('hora_inicio') !== ''): ?><p class="campo__error" role="alert"><?= e($errorEditar('hora_inicio')) ?></p><?php endif; ?>
                   </div>
                   <div class="campo">
                     <label class="campo__etiqueta" for="editar-hora-fin">Hora fin</label>
-                    <input class="campo-texto<?= $errorEditar('hora_fin') !== '' ? ' campo-texto--error' : '' ?>" id="editar-hora-fin" name="hora_fin" type="time" step="900" required data-label="La hora de fin" value="<?= e($valorEditar('hora_fin')) ?>">
+                    <select class="campo-texto<?= $errorEditar('hora_fin') !== '' ? ' campo-texto--error' : '' ?>" id="editar-hora-fin" name="hora_fin" required data-label="La hora de fin" data-mayor-que="#editar-hora-inicio">
+                      <?= $opcionesHora($valorEditar('hora_fin')) ?>
+                    </select>
                     <?php if ($errorEditar('hora_fin') !== ''): ?><p class="campo__error" role="alert"><?= e($errorEditar('hora_fin')) ?></p><?php endif; ?>
                   </div>
                 </div>
@@ -131,12 +146,16 @@ $popupAfectadasAbierto = $avisoAfectadas !== '' && $citasAfectadas !== [] && $co
                 <div class="horario-form-franja__campos">
                   <div class="campo">
                     <label class="campo__etiqueta" for="nueva-hora-inicio">Hora inicio</label>
-                    <input class="campo-texto<?= $errorNueva('hora_inicio') !== '' ? ' campo-texto--error' : '' ?>" id="nueva-hora-inicio" name="hora_inicio" type="time" step="900" required data-label="La hora de inicio" value="<?= e($valorNueva('hora_inicio')) ?>">
+                    <select class="campo-texto<?= $errorNueva('hora_inicio') !== '' ? ' campo-texto--error' : '' ?>" id="nueva-hora-inicio" name="hora_inicio" required data-label="La hora de inicio">
+                      <?= $opcionesHora($valorNueva('hora_inicio')) ?>
+                    </select>
                     <?php if ($errorNueva('hora_inicio') !== ''): ?><p class="campo__error" role="alert"><?= e($errorNueva('hora_inicio')) ?></p><?php endif; ?>
                   </div>
                   <div class="campo">
                     <label class="campo__etiqueta" for="nueva-hora-fin">Hora fin</label>
-                    <input class="campo-texto<?= $errorNueva('hora_fin') !== '' ? ' campo-texto--error' : '' ?>" id="nueva-hora-fin" name="hora_fin" type="time" step="900" required data-label="La hora de fin" value="<?= e($valorNueva('hora_fin')) ?>">
+                    <select class="campo-texto<?= $errorNueva('hora_fin') !== '' ? ' campo-texto--error' : '' ?>" id="nueva-hora-fin" name="hora_fin" required data-label="La hora de fin" data-mayor-que="#nueva-hora-inicio">
+                      <?= $opcionesHora($valorNueva('hora_fin')) ?>
+                    </select>
                     <?php if ($errorNueva('hora_fin') !== ''): ?><p class="campo__error" role="alert"><?= e($errorNueva('hora_fin')) ?></p><?php endif; ?>
                   </div>
                 </div>
