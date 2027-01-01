@@ -77,6 +77,11 @@
       if (!/^\d+(\.\d{1,2})?$/.test(p)) { mostrarError(campo, 'Introduce un precio válido (0 o mayor).'); return false; }
       if (parseFloat(p) < 0) { mostrarError(campo, 'Introduce un precio válido (0 o mayor).'); return false; }
     }
+    if (tipo === 'duracion') {
+      if (!/^\d+$/.test(v)) { mostrarError(campo, 'La duración debe ser entre 15 y 240 minutos, en tramos de 15.'); return false; }
+      var d = parseInt(v, 10);
+      if (isNaN(d) || d < 15 || d > 240 || d % 15 !== 0) { mostrarError(campo, 'La duración debe ser entre 15 y 240 minutos, en tramos de 15.'); return false; }
+    }
     if (tipo === 'nif') {
       // validación completa en servidor; aquí solo formato básico no vacío ya se permite
       if (v.length > 20) { mostrarError(campo, 'Introduce un NIF / DNI válido.'); return false; }

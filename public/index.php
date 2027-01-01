@@ -97,6 +97,7 @@ try {
                 '/usuarios' => [App\Controladores\UsuariosControlador::class, 'mostrar'],
                 '/empresa' => [App\Controladores\EmpresaControlador::class, 'mostrar'],
                 '/servicios' => [App\Controladores\ServiciosControlador::class, 'mostrar'],
+                '/horario' => [App\Controladores\HorarioControlador::class, 'mostrar'],
             ],
             'POST' => [
                 '/' => [App\Controladores\AuthControlador::class, 'procesarLogin'],
@@ -112,6 +113,11 @@ try {
                 '/servicios/guardar' => [App\Controladores\ServiciosControlador::class, 'crear'],
                 '/servicios/actualizar' => [App\Controladores\ServiciosControlador::class, 'actualizar'],
                 '/servicios/mover' => [App\Controladores\ServiciosControlador::class, 'mover'],
+                '/horario/intervalo' => [App\Controladores\HorarioControlador::class, 'guardarIntervalo'],
+                '/horario/dias' => [App\Controladores\HorarioControlador::class, 'guardarDias'],
+                '/horario/franjas/guardar' => [App\Controladores\HorarioControlador::class, 'crearFranja'],
+                '/horario/franjas/actualizar' => [App\Controladores\HorarioControlador::class, 'actualizarFranja'],
+                '/horario/franjas/eliminar' => [App\Controladores\HorarioControlador::class, 'eliminarFranja'],
             ],
         ];
 
