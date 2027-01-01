@@ -401,10 +401,16 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 
 **Tareas**
 - Páginas de política de privacidad, política de cookies y aviso legal (los textos definitivos los aporta la empresa o su asesor; hasta entonces, textos provisionales marcados como tales).
+- El texto de cada página va en su propio archivo de vista, separado del resto de la plantilla, para que al recibir los textos definitivos solo haya que cambiar ese archivo.
 
-**Criterios de aceptación** `(propuesta — confirmar)`
-- [ ] Las páginas de privacidad, cookies y aviso legal existen y muestran los datos del apartado Empresa (NIF incluido).
-- [ ] La política de privacidad provisional explica las fotos de las citas: para qué se guardan, que los dos permisos son opcionales y se pueden retirar, y que las fotos se borran al retirar el permiso de registro o al anonimizar a la clienta.
+**Criterios de aceptación**
+- [ ] Las páginas de privacidad, cookies y aviso legal existen, se abren desde los enlaces del pie y muestran los datos del apartado Empresa.
+- [ ] Mientras los textos sean provisionales, cada página muestra arriba, bien visible, "TEXTO PROVISIONAL – PENDIENTE DE REVISIÓN LEGAL".
+- [ ] La política de privacidad provisional tiene estos apartados: quién es el responsable (datos del apartado Empresa); qué datos se recogen (nombre, apellido, email, teléfono, citas, permisos de fotos, fotos si se dan y la IP de las reservas); para qué (gestionar las citas y enviar la confirmación y el recordatorio); base legal; cuánto tiempo se guardan (las clientas se anonimizan a los 3 años de su última cita, las IP se borran a los 30 días y las fotos al retirar el permiso de registro o al anonimizar); quién más los trata (el proveedor del hosting, y a nadie se ceden); y los derechos de la clienta, con el email de la empresa para ejercerlos y la posibilidad de reclamar ante la AEPD.
+- [ ] La política de privacidad provisional explica las fotos de las citas: para qué se guardan, que los dos permisos son opcionales y se pueden retirar, que el de redes solo se puede dar junto con el de registro, y que las fotos se borran al retirar el permiso de registro o al anonimizar a la clienta.
+- [ ] La política de cookies enumera solo cookies técnicas (la de sesión y, en el panel, la de "Mantener la sesión iniciada"), con su finalidad y duración, y explica que no hay cookies de analítica ni de publicidad y que por eso no hay banner de cookies. En las herramientas del navegador (Aplicación → Cookies), la página pública solo tiene la cookie de sesión.
+- [ ] El aviso legal muestra el titular, el NIF/DNI, la dirección, el email y el teléfono del apartado Empresa. Si el NIF/DNI está vacío, esa línea no aparece (en la fase 19 se comprueba que está relleno).
+- [ ] El enlace a la política de privacidad junto a la casilla de la reserva abre la política en otra pestaña, sin perder lo que ya se había rellenado en la reserva.
 - [ ] Al cambiar en el apartado Empresa el nombre, la dirección, el teléfono, el email, el WhatsApp o el logo, al recargar el cambio aparece en la página de reserva, la de gracias (también el botón de WhatsApp), las páginas legales y la de error, sin tocar código.
 - [ ] Buscar en el código la dirección, el teléfono o el email de los datos de prueba no da ningún resultado fuera de `database/datos_prueba.sql`.
 
@@ -588,6 +594,7 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 **Quién hace qué:** la IA nunca entra en el hosting (`security.md`, "Límites de la IA"). La IA lo deja todo preparado en local y escribe la guía; el humano la sigue en el hosting.
 
 **Tareas de la IA (en local)**
+- Poner en los archivos de las páginas legales los textos definitivos que entregue el humano y quitar el aviso de texto provisional.
 - Escribir `data-ai-public/publicacion.md`: guía paso a paso para publicar en el hosting elegido, sin contraseñas, sin la ruta del panel y sin datos del hosting (usuario, IP o rutas del servidor).
 - Dejar lista la configuración de producción: `APP_ENV=production`, `APP_DEBUG=false`, cookies de sesión `Secure`, `HttpOnly` y `SameSite`, redirección de HTTP a HTTPS y acceso desde la web solo a `public/`.
 - Comprobar en local, con la configuración de producción, que los errores muestran la página genérica.
@@ -598,7 +605,7 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 - Subir el proyecto con la raíz web en `public/`, crear el `.env` de producción (con un `ADMIN_PATH` distinto del de local y el correo de envío) e instalar las librerías sin las de desarrollo.
 - Activar HTTPS.
 - Crear la primera cuenta con `php scripts/instalar.php` y rellenar el apartado Empresa con los datos reales.
-- Poner en las páginas legales los textos definitivos que aporte la empresa o su asesor.
+- Entregar a la IA los textos definitivos que aporte la empresa o su asesor, para que los ponga en local en los archivos de las páginas legales antes de subir el proyecto (el humano no edita archivos en el hosting).
 - Programar el cron de `scripts/recordatorios.php` y de `scripts/anonimizar.php` con la frecuencia de `specf.md`.
 - Configurar SPF y DKIM del dominio para el correo de envío.
 - Activar las copias de seguridad de la base de datos del hosting y programar el cron diario de `scripts/copia_seguridad.php`.
@@ -615,7 +622,7 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 - [ ] Una reserva de prueba en la web real, con un email creado solo para pruebas, envía la confirmación a ese email y el aviso al email del apartado Empresa. Después, la cita de prueba se cancela desde el panel.
 - [ ] Una cita de prueba que empieza dentro de las próximas 24 h recibe el recordatorio una sola vez, enviado por el cron.
 - [ ] El dominio tiene SPF y DKIM configurados para `MAIL_ADDRESS`.
-- [ ] Las páginas legales muestran los textos definitivos y los datos reales del apartado Empresa.
+- [ ] Las páginas legales muestran los textos definitivos, sin el aviso de texto provisional, y los datos reales del apartado Empresa, con el NIF/DNI relleno.
 - [ ] El hosting hace copias de seguridad de la base de datos, y ninguna copia está en el repositorio.
 - [ ] `scripts/copia_seguridad.php` solo funciona desde la línea de comandos. Al ejecutarlo, deja en `storage/copias/` una copia comprimida que se puede cargar sin errores en una base vacía en local, y borra las de más de 14 días. Pedir `/storage/copias/` desde el navegador no devuelve nada.
 - [ ] `data-ai-public/publicacion.md` no contiene contraseñas, la ruta del panel ni datos del hosting.
@@ -654,3 +661,4 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 - 2027-01-01 – Confirmados los criterios de la fase 10: antelación desde pasado mañana, días sin hueco deshabilitados, horas con inicio y fin y aviso de servicios que no caben en una cita (Javier)
 - 2027-01-01 – Fases 10, 11 y 14: el permiso de redes requiere el de registro (Javier)
 - 2027-01-01 – Confirmados los criterios de la fase 11: 3 citas pendientes por email y 5 reservas por hora por IP con sus mensajes, campo trampa con mensaje genérico, CSRF, servicios que no caben y ficha sin cambios con email repetido (Javier)
+- 2027-01-01 – Confirmados los criterios de la fase 12: aviso de texto provisional, apartados de la política de privacidad, solo cookies técnicas sin banner, NIF vacío oculto, enlace de privacidad en otra pestaña y textos en archivos propios; fase 19: textos definitivos puestos por la IA en local (Javier)
