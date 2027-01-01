@@ -25,7 +25,7 @@ final class HorarioControlador
             $franjaEditar = $modelo->obtenerFranja($pdo, $editarId);
         }
 
-        $this->render($empresa, $usuario, $adminPath, $modelo, $estado, $franjaEditar);
+        $this->render($empresa, $usuario, $adminPath, $pdo, $modelo, $estado, $franjaEditar);
     }
 
     public function guardarIntervalo(array $config, PDO $pdo, string $adminPath): void
@@ -104,7 +104,7 @@ final class HorarioControlador
 
         if (!csrf_valido($csrf)) {
             $estado['error_franja'] = 'El formulario ha caducado. Vuelve a intentarlo.';
-            $this->render($empresa, $usuario, $adminPath, $modelo, $estado, null, 400);
+            $this->render($empresa, $usuario, $adminPath, $pdo, $modelo, $estado, null, 400);
             return;
         }
 
@@ -112,7 +112,7 @@ final class HorarioControlador
         if ($errores !== []) {
             $estado['errores_franja'] = $errores;
             $estado['error_franja'] = 'Revisa los campos marcados.';
-            $this->render($empresa, $usuario, $adminPath, $modelo, $estado, null, 422);
+            $this->render($empresa, $usuario, $adminPath, $pdo, $modelo, $estado, null, 422);
             return;
         }
 
@@ -123,7 +123,7 @@ final class HorarioControlador
             exit;
         } catch (Throwable $e) {
             $estado['error_franja'] = 'No se ha podido guardar la franja. Inténtalo de nuevo.';
-            $this->render($empresa, $usuario, $adminPath, $modelo, $estado, null, 500);
+            $this->render($empresa, $usuario, $adminPath, $pdo, $modelo, $estado, null, 500);
             return;
         }
     }
@@ -153,7 +153,7 @@ final class HorarioControlador
 
         if (!csrf_valido($csrf)) {
             $estado['error_franja_editar'] = 'El formulario ha caducado. Vuelve a intentarlo.';
-            $this->render($empresa, $usuario, $adminPath, $modelo, $estado, $franjaEditar, 400);
+            $this->render($empresa, $usuario, $adminPath, $pdo, $modelo, $estado, $franjaEditar, 400);
             return;
         }
 
@@ -161,7 +161,7 @@ final class HorarioControlador
         if ($errores !== []) {
             $estado['errores_franja_editar'] = $errores;
             $estado['error_franja_editar'] = 'Revisa los campos marcados.';
-            $this->render($empresa, $usuario, $adminPath, $modelo, $estado, $franjaEditar, 422);
+            $this->render($empresa, $usuario, $adminPath, $pdo, $modelo, $estado, $franjaEditar, 422);
             return;
         }
 
@@ -171,7 +171,7 @@ final class HorarioControlador
                 $estado['aviso_afectadas'] = 'Este cambio deja fuera ' . $afectadas . ' cita(s) pendiente(s). Revisa las citas afectadas antes de continuar. Si confirmas, la franja se guardará igualmente.';
                 $estado['confirmar_franja_id'] = $idFranja;
                 $estado['confirmar_accion'] = 'actualizar';
-                $this->render($empresa, $usuario, $adminPath, $modelo, $estado, $franjaEditar, 409);
+                $this->render($empresa, $usuario, $adminPath, $pdo, $modelo, $estado, $franjaEditar, 409);
                 return;
             }
 
@@ -181,7 +181,7 @@ final class HorarioControlador
             exit;
         } catch (Throwable $e) {
             $estado['error_franja_editar'] = 'No se ha podido guardar la franja. Inténtalo de nuevo.';
-            $this->render($empresa, $usuario, $adminPath, $modelo, $estado, $franjaEditar, 500);
+            $this->render($empresa, $usuario, $adminPath, $pdo, $modelo, $estado, $franjaEditar, 500);
             return;
         }
     }
@@ -215,7 +215,7 @@ final class HorarioControlador
                 $estado['aviso_afectadas'] = 'Quitar esta franja deja fuera ' . $afectadas . ' cita(s) pendiente(s). Revisa las citas afectadas antes de continuar. Si confirmas, la franja se quitará igualmente.';
                 $estado['confirmar_franja_id'] = $idFranja;
                 $estado['confirmar_accion'] = 'eliminar';
-                $this->render($empresa, $usuario, $adminPath, $modelo, $estado, null, 409);
+                $this->render($empresa, $usuario, $adminPath, $pdo, $modelo, $estado, null, 409);
                 return;
             }
 
@@ -357,7 +357,7 @@ final class HorarioControlador
         return $usuario;
     }
 
-    private function render(array $empresa, array $usuario, string $adminPath, HorarioModelo $modelo, array $estado, ?array $franjaEditar, int $status = 200): void
+    private function render(array $empresa, array $usuario, string $adminPath, PDO $pdo, HorarioModelo $modelo, array $estado, ?array $franjaEditar, int $status = 200): void
     {
         $franjas = $modelo->listarFranjas($pdo);
         $ajustes = $modelo->obtenerAjustes($pdo);
