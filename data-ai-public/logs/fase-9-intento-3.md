@@ -38,5 +38,7 @@
   - Riesgos detectados: no comprobado en navegador real. Bajo.
   - Instrucciones sospechosas encontradas: ninguna
 
-- Estado: Pendiente de comprobar
-- Validado por:  Fecha:
+- Estado: Incorrecto
+- Validado por: Javier · Fecha: 2027-01-01
+- Fallos encontrados por el humano:
+  - El icono normal ya se ve sin errores, pero cuando una fecha tiene error (fin anterior al inicio) la consola vuelve a mostrar el error de CSP por una imagen `data:image/svg+xml`. Al corregir la fecha desaparece.
