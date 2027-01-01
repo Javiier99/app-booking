@@ -231,7 +231,7 @@ require __DIR__ . '/../plantillas/cabecera_publica.php';
             <div class="reserva-resumen__legal">
               <label class="campo-check">
                 <input class="campo-check__input" type="checkbox" id="privacidad" name="privacidad" value="1" required data-label="Política de privacidad"<?= $valorPrivacidad ? ' checked' : '' ?>>
-                <span class="campo-check__texto">He leído y acepto la <a class="enlace-inline" href="/politica-privacidad">política de privacidad</a></span>
+                <span class="campo-check__texto">He leído y acepto la <a class="enlace-inline" href="/politica-privacidad" target="_blank" rel="noopener noreferrer">política de privacidad</a></span>
               </label>
               <p class="campo__error" id="error-privacidad" role="alert" aria-live="polite"><?= isset($errores['privacidad']) ? e((string) $errores['privacidad']) : '' ?></p>
 
