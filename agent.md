@@ -30,6 +30,7 @@ Tanto la página de reserva como el panel se pueden usar en el móvil y en el or
 - **En ordenador:** los pasos van a la izquierda, y a la derecha la tarjeta "Tu reserva" acompaña a la clienta mientras baja por los tres pasos.
 - **En móvil:** la tarjeta "Tu reserva" no se queda fija; va al final, debajo de la fecha y la hora.
 - **Calendario dinámico:** al pinchar un día aparecen solo las horas en las que cabe la cita entera (la suma de la duración de los servicios elegidos) dentro del horario de apertura, sin pisar otra cita ni un bloqueo. Si se cambian los servicios después de elegir hora y la cita ya no cabe, la hora se quita y se avisa.
+- **Horas y días en el calendario:** los días en los que ya no cabe la cita salen deshabilitados, y cada hora libre se muestra con su inicio y su fin ("12:00 – 13:30"). Si los servicios elegidos son demasiado largos para una sola cita, la clienta ve un aviso con el WhatsApp de la empresa para reservarlos en dos citas o pedir hueco, y no puede enviar esa reserva.
 - **Antelación:** no se puede reservar ni para hoy ni para mañana. Se puede reservar desde pasado mañana hasta 60 días vista.
   Ejemplo: si hoy es día 19, la primera fecha posible es el 21.
 - Cada servicio tiene su **duración**, que decide la empresa. Una cita dura la suma de sus servicios. Dos citas nunca se solapan.
@@ -111,3 +112,4 @@ Tanto la página de reserva como el panel se pueden usar en el móvil y en el or
 - 2026-12-30 – Duración por servicio, franjas de apertura y reserva en el orden datos, servicios, fecha y hora (Javier)
 - 2026-12-31 – Fotos de cada cita, con permisos opcionales de registro y de redes sociales (Javier)
 - 2027-01-01 – Aviso de citas afectadas también al desactivar un día de la semana (Javier)
+- 2027-01-01 – Reserva: días sin hueco deshabilitados, horas con inicio y fin y aviso de servicios que no caben en una cita (Javier)

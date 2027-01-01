@@ -161,6 +161,12 @@ La duración de la cita es la suma de la duración de los servicios elegidos. La
 5. La cita no se solapa con ninguna cita no cancelada.
 
 Sin servicios elegidos no se calculan horas. El servidor aplica estas reglas al devolver las horas libres **y otra vez** al guardar la cita, con la duración calculada en el servidor (nunca la que envíe el navegador).
+
+**En el calendario público:**
+- Un día sale deshabilitado si no cumple las reglas 1, 2 o 4 (día bloqueado entero) o si, con los servicios elegidos, no queda ninguna hora libre. Al cambiar los servicios, los días se vuelven a calcular. El servidor devuelve solo qué días tienen alguna hora libre, sin ningún dato de citas ni de clientas.
+- Cada hora libre se muestra con su inicio y su fin, calculado con la duración total: por ejemplo, "12:00 – 13:30".
+- La duración total se escribe en horas y minutos: "45 min", "1 h", "1 h 30 min".
+- **Servicios que no caben en una cita:** si la duración total de los servicios elegidos es mayor que la franja de apertura más larga, no se puede reservar. En el paso Servicios, debajo de la lista, aparece el aviso: "Los servicios elegidos suman [duración] y no caben en una sola cita. Puedes reservarlos en dos citas distintas o escribirnos por WhatsApp al [WhatsApp de la empresa] y te buscamos hueco.", con el número y un botón de WhatsApp, los dos sacados del apartado Empresa. El paso Fecha y hora repite el aviso y no muestra días ni horas, así que la cita no se puede enviar. El aviso desaparece en cuanto se quitan servicios y la cita vuelve a caber. El servidor también rechaza esa cita al guardar (fase 11).
 Las citas creadas o movidas desde el panel pueden ir a cualquier fecha y a cualquier hora de inicio en tramos de 15 minutos, también fuera de las franjas o en días bloqueados; solo tienen que cumplir la regla 5 y terminar el mismo día. Al añadir o quitar servicios en el panel también se comprueba la regla 5 con la duración nueva.
 
 **Protección contra solapes al guardar:** cada vez que se crea una cita, se mueve o cambian sus servicios (web o panel), dentro de una transacción se bloquea primero la fila de `ajustes_horario` (`SELECT … FOR UPDATE`, que entienden MySQL 8.4 y MariaDB 10.11+); después se comprueba que no hay solape y se guarda. Así, dos guardados a la vez se hacen uno detrás de otro y nunca quedan dos citas solapadas.
@@ -386,3 +392,4 @@ Las citas creadas o movidas desde el panel pueden ir a cualquier fecha y a cualq
 - 2027-01-01 – Bloqueos: sin fechas pasadas, horas en tramos de 15 minutos y motivo de 100 caracteres como máximo (Javier)
 - 2027-01-01 – Fechas y horas del panel: calendario propio en `dd/mm/aaaa` y horas en desplegable de 24 horas en tramos de 15 minutos (Javier)
 - 2027-01-01 – Diseño `35-calendario-panel` en la tabla de diseños (Javier)
+- 2027-01-01 – Calendario público: días sin horas libres deshabilitados, horas con inicio y fin, formato de la duración y aviso cuando los servicios no caben en una cita (Javier)

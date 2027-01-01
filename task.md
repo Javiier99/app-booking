@@ -331,7 +331,7 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 - Consulta de horas disponibles por día y por servicios elegidos (devuelve solo horas de inicio; la duración la calcula el servidor).
 - Lista de servicios con los 8 primeros visibles y el botón "Ver todos".
 
-**Criterios de aceptación** `(propuesta — confirmar)`
+**Criterios de aceptación**
 - [ ] La página pública solo tiene el formulario de reserva y los enlaces a las páginas legales; no hay enlace al panel.
 - [ ] En móvil y en ordenador, la reserva sigue este orden: 1. Tus datos, 2. Servicios, 3. Fecha y hora.
 - [ ] Sin servicios elegidos, el paso Fecha y hora pide elegir primero los servicios y no muestra horas.
@@ -340,6 +340,10 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 - [ ] Si hoy es día 19, en el calendario el 19 y el 20 están deshabilitados y el 21 se puede elegir; los días a más de 60 días vista tampoco se pueden elegir.
 - [ ] Los días de la semana desactivados y los días bloqueados enteros aparecen deshabilitados.
 - [ ] Al pinchar un día, solo aparecen las horas de inicio en las que la cita entera cabe dentro de una franja sin solaparse con ninguna cita no cancelada ni con un bloqueo de franja. Ejemplo con la franja de 10:00 a 14:00, intervalo de 30 minutos, servicios que suman 1 hora y 30 minutos y una cita de 11:00 a 12:00: solo aparecen las 12:00 y las 12:30.
+- [ ] Cada hora libre se muestra con su inicio y su fin (en el ejemplo anterior, "12:00 – 13:30" y "12:30 – 14:00"), y la duración total se escribe como "45 min", "1 h" o "1 h 30 min".
+- [ ] Un día abierto en el que, con los servicios elegidos, ya no queda ninguna hora libre (por ejemplo, con una cita de prueba que ocupa toda la franja de la mañana y otra toda la de la tarde) sale deshabilitado. Al elegir servicios más cortos, o al cancelar una de esas citas en la base de datos de prueba, vuelve a poder elegirse.
+- [ ] Con servicios que suman más que la franja más larga (p. ej. 4 h 30 min con franjas de 10:00 a 14:00 y de 18:00 a 21:00): en el paso Servicios aparece el aviso de `specf.md` con el número y el botón de WhatsApp de la empresa; el paso Fecha y hora repite el aviso y no muestra días ni horas, así que la cita no se puede enviar. Al quitar servicios hasta que quepa, el aviso desaparece y vuelven los días.
+- [ ] La respuesta de días disponibles, igual que la de horas, no contiene ningún dato de clientes ni de citas.
 - [ ] Con la franja de 18:00 a 21:00, intervalo de 30 minutos, un bloqueo de ese día de 19:00 a 20:00 y servicios que suman 1 hora: se ofrecen las 18:00 (termina a las 19:00) y las 20:00, pero no las 18:30, las 19:00 ni las 19:30. Un día con un bloqueo de día entero aparece deshabilitado. Al borrar los bloqueos, esas horas y ese día vuelven a estar disponibles.
 - [ ] Si tras elegir hora se cambian los servicios y la cita ya no cabe, la hora se quita y se avisa; si sigue cabiendo, se mantiene.
 - [ ] Al cancelar una cita (desde la base de datos de pruebas en esta fase), su hora vuelve a aparecer.
@@ -645,3 +649,4 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 - 2027-01-01 – Confirmados los criterios de la fase 9: sin fechas pasadas, horas en tramos de 15 minutos, motivo de 100 caracteres y popup de citas afectadas también para las franjas; fase 10: ejemplo con bloqueo de franja (Javier)
 - 2027-01-01 – Fase 9: el popup de citas afectadas sale también al desactivar un día de la semana (Javier)
 - 2027-01-01 – Criterio común y fase 9: calendario propio en `dd/mm/aaaa` y horas de 24 horas; también en las franjas de Horario (Javier)
+- 2027-01-01 – Confirmados los criterios de la fase 10: antelación desde pasado mañana, días sin hueco deshabilitados, horas con inicio y fin y aviso de servicios que no caben en una cita (Javier)
