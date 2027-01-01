@@ -56,9 +56,8 @@ Implementada la fase 12 en `fase-12-legales`: páginas públicas legales (`/poli
 Pendiente de comprobación manual humana (incluida la prueba de cambio de datos de Empresa en navegador). Si es Correcto, merge/firma según flujo del proyecto. Luego fase 13.
 
 ## Estado
-Pendiente de comprobar
+- Estado: Correcto
 
 ## Aprobación
-Correcto / Incorrecto
-Nombre:
-Fecha:
+
+- Validado por: Javier  Fecha: 2027-01-01
