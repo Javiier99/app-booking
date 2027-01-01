@@ -303,12 +303,15 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 - Página de días no disponibles: bloqueos de día suelto, rango y franja horaria.
 - Popup de aviso cuando un bloqueo o un cambio en las franjas de apertura afecta a citas pendientes.
 
-**Criterios de aceptación** `(propuesta — confirmar)`
-- [ ] Se puede crear un bloqueo de día suelto, uno de rango (p. ej. del 1 al 15 de agosto) y uno de franja (p. ej. 24/12 de 18:00 a 20:00): ese día no se puede reservar ninguna cita que se solape con ese tramo, pero sí una que termine a las 18:00 o empiece a las 20:00.
-- [ ] Un bloqueo con fecha de fin anterior a la de inicio, o con hora "hasta" igual o anterior a "desde", se rechaza.
-- [ ] Un bloqueo con inicio 25/12 y la fecha de fin vacía bloquea solo el 25/12: el 26/12 sigue disponible, y en el listado aparece como día suelto.
-- [ ] Al bloquear un día o franja, o al cambiar las franjas de apertura, de forma que queden afectadas citas pendientes, aparece un popup con el número de citas afectadas que recomienda hablar con las clientas; si se confirma, se guarda y las citas siguen en pie.
-- [ ] Al borrar un bloqueo, esas fechas y horas vuelven a estar disponibles.
+**Criterios de aceptación**
+- [ ] Se pueden crear un bloqueo de día suelto, uno de rango (p. ej. del 1 al 15 de agosto) y uno de franja (p. ej. el 24/12 de 18:00 a 20:00), y aparecen en el listado con sus fechas y horas. Que impidan reservar se comprueba en la fase 10.
+- [ ] Se rechazan con mensaje, sin perder lo escrito: fecha de fin anterior a la de inicio; fecha de fin anterior a hoy; solo una de las dos horas rellenada; hora "hasta" igual o anterior a "desde"; una hora que no sea en tramos de 15 minutos (18:10); un motivo de más de 100 caracteres.
+- [ ] Se puede crear un bloqueo para el día de hoy.
+- [ ] Un bloqueo con inicio 25/12 y la fecha de fin vacía se guarda con fin 25/12 (comprobado en HeidiSQL) y en el listado aparece como día suelto.
+- [ ] El motivo es opcional y junto al campo se lee "No escribas datos de clientas". Un motivo como `<script>alert(1)</script>` se muestra como texto, sin ejecutarse.
+- [ ] Al crear un bloqueo, o al cambiar o quitar una franja de apertura, de forma que queden afectadas citas pendientes, aparece el popup de `24-popup-citas-afectadas` con el número de citas afectadas y la recomendación de hablar con las clientas. "Cancelar" no guarda nada; al confirmar se guarda y las citas siguen pendientes, sin cambios. Este popup sustituye al aviso de la fase 8.
+- [ ] Un bloqueo o un cambio de franja que no afecta a ninguna cita pendiente se guarda sin popup. Las citas canceladas, realizadas o no presentadas no cuentan como afectadas.
+- [ ] Borrar un bloqueo pide confirmación y lo quita del listado. Que esas fechas y horas vuelvan a estar disponibles se comprueba en la fase 10.
 - [ ] En un móvil de 360 px, los bloqueos se ven como tarjetas y el popup ocupa toda la pantalla.
 
 **Logs:** en `data-ai-public/logs/` (`fase-9-intento-1.md`, `fase-9-intento-2.md`…).
@@ -335,6 +338,7 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 - [ ] Si hoy es día 19, en el calendario el 19 y el 20 están deshabilitados y el 21 se puede elegir; los días a más de 60 días vista tampoco se pueden elegir.
 - [ ] Los días de la semana desactivados y los días bloqueados enteros aparecen deshabilitados.
 - [ ] Al pinchar un día, solo aparecen las horas de inicio en las que la cita entera cabe dentro de una franja sin solaparse con ninguna cita no cancelada ni con un bloqueo de franja. Ejemplo con la franja de 10:00 a 14:00, intervalo de 30 minutos, servicios que suman 1 hora y 30 minutos y una cita de 11:00 a 12:00: solo aparecen las 12:00 y las 12:30.
+- [ ] Con la franja de 18:00 a 21:00, intervalo de 30 minutos, un bloqueo de ese día de 19:00 a 20:00 y servicios que suman 1 hora: se ofrecen las 18:00 (termina a las 19:00) y las 20:00, pero no las 18:30, las 19:00 ni las 19:30. Un día con un bloqueo de día entero aparece deshabilitado. Al borrar los bloqueos, esas horas y ese día vuelven a estar disponibles.
 - [ ] Si tras elegir hora se cambian los servicios y la cita ya no cabe, la hora se quita y se avisa; si sigue cabiendo, se mantiene.
 - [ ] Al cancelar una cita (desde la base de datos de pruebas en esta fase), su hora vuelve a aparecer.
 - [ ] La respuesta de horas disponibles no contiene ningún dato de clientes ni de citas.
@@ -636,3 +640,4 @@ Además de los criterios propios de cada fase, en **todas** se comprueba:
 - 2026-12-31 – Fase 19: Hostinger y copia de seguridad diaria propia (Javier)
 - 2026-12-31 – Fase 8: franjas de prueba de 10:00 a 14:00 y de 18:00 a 21:00 (Javier)
 - 2026-12-31 – Fases 10, 11, 12, 14, 15 y 19: fotos de las citas con permisos de registro y de redes (Javier)
+- 2027-01-01 – Confirmados los criterios de la fase 9: sin fechas pasadas, horas en tramos de 15 minutos, motivo de 100 caracteres y popup de citas afectadas también para las franjas; fase 10: ejemplo con bloqueo de franja (Javier)

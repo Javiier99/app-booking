@@ -115,7 +115,10 @@ Solo los nombres; los valores reales nunca salen del `.env`.
 `id_dia_semana` (1 = lunes … 7 = domingo), `nombre`, `activo`.
 
 ### `bloqueos`
-`id_bloqueo`, `fecha_inicio`, `fecha_fin`, `hora_desde`, `hora_hasta`, `motivo` (opcional), `creado_en`.
+`id_bloqueo`, `fecha_inicio`, `fecha_fin`, `hora_desde`, `hora_hasta`, `motivo` VARCHAR(100) (opcional), `creado_en`.
+- No se crea un bloqueo cuya fecha de fin sea anterior a hoy (hoy sí se puede bloquear). La fecha de fin no puede ser anterior a la de inicio.
+- Las dos horas se rellenan juntas o se dejan las dos vacías. Van en tramos de 15 minutos y `hora_hasta` es posterior a `hora_desde`.
+- `motivo` es para uso interno (por ejemplo, "Vacaciones"); junto al campo se lee "No escribas datos de clientas".
 - Si en el formulario la fecha de fin se deja vacía, el bloqueo es **solo del día de inicio**: se guarda `fecha_fin` igual a `fecha_inicio`. Nunca existe un bloqueo sin final.
 - Sin `hora_desde` ni `hora_hasta` → bloquea el día entero (o el rango de días entero).
 - Con horas → en cada día del rango, no se puede reservar ninguna cita que se solape, aunque sea en parte, con el tramo de `hora_desde` a `hora_hasta`. Ejemplo con un bloqueo de 18:00 a 20:00: una cita de 17:00 a 18:00 o una que empiece a las 20:00 se permiten; una de 17:30 a 18:30 o una de 19:00 a 20:30, no.
@@ -371,3 +374,4 @@ Las citas creadas o movidas desde el panel pueden ir a cualquier fecha y a cualq
 - 2026-12-31 – Fotos de las citas (`cita_fotos`, `storage/fotos/`) y permisos de fotos en `citas` (Javier)
 - 2026-12-31 – Diseños `18c-popup-fotos-cita` y `18c-popup-fotos-cita-movil` en la tabla de diseños; de Stitch solo se sube el HTML, sin `images/` ni `screen.png` (Javier)
 - 2027-01-01 – Horario: textos fijos del intervalo de las horas de inicio, más claros y con ejemplo (Javier)
+- 2027-01-01 – Bloqueos: sin fechas pasadas, horas en tramos de 15 minutos y motivo de 100 caracteres como máximo (Javier)

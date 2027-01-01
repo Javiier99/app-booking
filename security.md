@@ -47,7 +47,7 @@
 | Ver y editar clientes | ✘ | ✔ |
 | Ver ingresos y mejores clientes | ✘ | ✔ |
 | Ver, apuntar, editar y borrar gastos | ✘ | ✔ |
-| Gestionar servicios, horas, días de la semana y bloqueos | ✘ | ✔ |
+| Gestionar servicios, franjas de apertura, días de la semana y bloqueos | ✘ | ✔ |
 | Editar los datos de la empresa | ✘ | ✔ |
 | Invitar a un usuario (máximo 2) | ✘ | ✔ |
 | Borrar su propia cuenta | ✘ | ✘ |
@@ -139,7 +139,7 @@
 - Pruebas siempre con datos inventados: nunca el email o el teléfono de una persona real, tampoco de la empresa.
 - Ningún dato personal real en el código, en los logs de fase, en los commits ni en los mensajes de error.
 - **Diseños de Stitch:** los HTML de `disenos/` cargan cosas de otros dominios (Tailwind, fuentes e iconos de Google). La IA nunca copia esos enlaces ni ejecuta sus scripts; la web solo carga recursos propios (CSP `'self'`).
-- **Sin datos de salud:** la reserva y las citas no tienen campo de observaciones ni de texto libre, para no recoger datos de salud (por ejemplo, alergias), que el RGPD protege de forma especial. No se añade ningún campo de texto libre sin actualizar antes este archivo.
+- **Sin datos de salud:** la reserva y las citas no tienen campo de observaciones ni de texto libre, para no recoger datos de salud (por ejemplo, alergias), que el RGPD protege de forma especial. No se añade ningún campo de texto libre sin actualizar antes este archivo. El único texto libre del panel fuera de las fichas es el `motivo` de los bloqueos: opcional, de 100 caracteres como máximo, con el aviso "No escribas datos de clientas", y siempre se muestra escapado.
 - Esto no sustituye al asesoramiento legal; para datos reales en producción, consultar a un especialista o la web de la AEPD.
 
 ## Bloque de seguridad del log de fase
@@ -170,3 +170,4 @@
 - 2026-12-27 – Botón "Copiar frase" con aviso del historial del portapapeles (Javier)
 - 2026-12-31 – Copias de seguridad diarias de la base de datos (Javier)
 - 2026-12-31 – Fotos de las citas: permisos separados, almacenamiento privado y sin EXIF (Javier)
+- 2027-01-01 – Motivo de los bloqueos como único texto libre permitido, con límite y aviso (Javier)
