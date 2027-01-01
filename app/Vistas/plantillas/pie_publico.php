@@ -2,6 +2,7 @@
 /** @var array $empresa */
 $direccion = (string) ($empresa['direccion'] ?? '');
 $telefono = (string) ($empresa['telefono'] ?? '');
+$scriptsExtra = (isset($scriptsExtra) && is_array($scriptsExtra)) ? $scriptsExtra : [];
 ?>
     <footer class="pie-publico">
       <div class="pie-publico__datos">
@@ -21,5 +22,8 @@ $telefono = (string) ($empresa['telefono'] ?? '');
     </footer>
   </div>
   <script src="/js/formularios.js"></script>
+<?php foreach ($scriptsExtra as $scriptExtra): ?>
+  <script src="<?= e((string) $scriptExtra) ?>"></script>
+<?php endforeach; ?>
 </body>
 </html>
