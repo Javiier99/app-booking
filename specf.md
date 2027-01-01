@@ -255,7 +255,7 @@ Las citas creadas o movidas desde el panel pueden ir a cualquier fecha y a cualq
 | `19-mejores-clientes.html` | Los 10 clientes que más han gastado | 15 |
 | `20-servicios.html` | Servicios: formulario del servicio elegido a la izquierda (40 %) y lista a la derecha (60 %) con el botón "+ Nuevo servicio", flechas ↑ ↓ para ordenar y la línea de los 8 visibles. El campo Duración no está en el diseño: se añade con su estilo (fase 8) | 7 |
 | `21-popup-nuevo-servicio.html` | Popup que abre "+ Nuevo servicio": mismos datos del servicio y botón "Guardar servicio" | 7 |
-| `22-horario.html` | Horario. El diseño muestra una lista de horas: se adapta, con su estilo, a franjas de apertura (añadir, cambiar y quitar) e intervalo de las horas de inicio (15 o 30 minutos), más los días de la semana | 8 |
+| `22-horario.html` | Horario. El diseño muestra una lista de horas: se adapta, con su estilo, a franjas de apertura (añadir, cambiar y quitar) e intervalo de las horas de inicio (15 o 30 minutos), más los días de la semana. Textos fijos del intervalo: título "¿Cada cuánto pueden empezar las citas?"; opciones "Cada 30 minutos" y "Cada 15 minutos"; ayuda "Son las horas que verán las clientas al reservar en la web. Por ejemplo, con la franja de 10:00 a 14:00: cada 30 minutos verán 10:00, 10:30, 11:00…; cada 15 minutos verán 10:00, 10:15, 10:30… Solo salen las horas en las que la cita cabe entera. No afecta a las citas que crees desde el panel." | 8 |
 | `23-dias-no-disponibles.html` | Crear bloqueos y listado de bloqueos | 9 |
 | `24-popup-citas-afectadas.html` | Aviso al bloquear con citas pendientes | 9 |
 | `25-empresa.html` | Datos de la empresa y logo | 6 |
@@ -370,3 +370,4 @@ Las citas creadas o movidas desde el panel pueden ir a cualquier fecha y a cualq
 - 2026-12-31 – Dominio: `mdrnails.es`, registrado en Loading; hosting en Hostinger (Javier)
 - 2026-12-31 – Fotos de las citas (`cita_fotos`, `storage/fotos/`) y permisos de fotos en `citas` (Javier)
 - 2026-12-31 – Diseños `18c-popup-fotos-cita` y `18c-popup-fotos-cita-movil` en la tabla de diseños; de Stitch solo se sube el HTML, sin `images/` ni `screen.png` (Javier)
+- 2027-01-01 – Horario: textos fijos del intervalo de las horas de inicio, más claros y con ejemplo (Javier)
