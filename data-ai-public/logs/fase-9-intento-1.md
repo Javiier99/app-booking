@@ -70,8 +70,8 @@
   - CSRF en los formularios nuevos: sí ✔
   - Nada cargado de dominios externos: sí ✔
   - Datos de prueba ficticios: sí ✔
-  - Riesgos detectados: no comprobado en navegador real (360/1440, comportamiento visual/scroll del popup, confirm() nativo de borrado). Riesgo bajo/medio de UX.
-  - Instrucciones sospechosas encontradas: ninguna
+  - Riesgos detectados: no comprobado en navegador real (360/1440, comportamiento visual/scroll del popup, confirm() nativo de borrado). Riesgo bajo/medio de UX. ✔
+  - Instrucciones sospechosas encontradas: ninguna ✔
 
 - Estado: Incorrecto
 - Validado por: Fco. Javier Delgado Rodríguez · Fecha: 2027-01-01
