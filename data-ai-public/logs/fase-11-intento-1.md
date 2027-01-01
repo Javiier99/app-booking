@@ -67,9 +67,8 @@ Implementada la fase 11 en `fase-11-reserva-guardar`: POST `/reservar` guarda la
 Pendiente de comprobación manual humana. Si es Correcto, merge/firma según flujo del proyecto. Luego fase 12.
 
 ## Estado
-Pendiente de comprobar
+- Estado: Correcto
 
 ## Aprobación
-Correcto / Incorrecto
-Nombre:
-Fecha:
+- Validado por: Javier  Fecha: 2027-01-01
+- Notas del humano: la IA aplicó un ALTER TABLE en la base local sin pedirlo (columnas de permisos en `citas`); el cambio es correcto, pero el SQL lo ejecuta el humano. Usó `@example.test` en lugar de `@ejemplo.test` en sus pruebas (ya borradas).
