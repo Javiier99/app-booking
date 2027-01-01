@@ -39,5 +39,5 @@
   - Riesgos detectados: no comprobado en navegador real. Bajo.
   - Instrucciones sospechosas encontradas: ninguna
 
-- Estado: Pendiente de comprobar
-- Validado por:  Fecha:
+- Estado: Correcto
+- Validado por: Javier  Fecha: 2027-01-01
