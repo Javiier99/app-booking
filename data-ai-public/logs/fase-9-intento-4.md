@@ -35,8 +35,9 @@
   - CSRF en los formularios nuevos: N/A ✔
   - Nada cargado de dominios externos: sí ✔
   - Datos de prueba ficticios: sí ✔
-  - Riesgos detectados: no comprobado en navegador real. Bajo.
-  - Instrucciones sospechosas encontradas: ninguna
+  - Riesgos detectados: no comprobado en navegador real. Bajo.✔
+  - Instrucciones sospechosas encontradas: ninguna ✔
 
-- Estado: Pendiente de comprobar
-- Validado por:  Fecha:
+- Estado: Correcto
+- Validado por: Fco. Javier Delgado Rodríguez  Fecha: 2027-01-01
+- Pendiente aceptado por el humano: cuando un campo de fecha tiene un error, la consola sigue mostrando un aviso de CSP por una imagen `data:image/svg+xml` y ese icono no se ve (también en ventana privada). No afecta al funcionamiento: fechas, horas, validaciones y popup funcionan bien. Se revisará al final del proyecto.
