@@ -1168,7 +1168,7 @@ body:has(.popup--abierto) { overflow: hidden; }
 
 /* Calendario propio panel (35) */
 .calendario-wrap { position: relative; }
-.campo-texto--fecha { padding-right: 2.5rem; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23C3A573' stroke-width='1.5'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M8 3v4M16 3v4M3 10h18'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.75rem center; cursor: pointer; }
+.campo-texto--fecha { padding-right: 2.5rem; background-image: url('/img/icono-calendario.svg'); background-repeat: no-repeat; background-position: right 0.75rem center; cursor: pointer; }
 .calendario-panel { display: none; position: absolute; left: 0; top: calc(100% + 0.35rem); z-index: 30; width: min(320px, 100vw - 2rem); background: #1a1814; border: 1px solid var(--dorado); border-radius: 8px; padding: 0.75rem; box-shadow: 0 8px 24px rgba(0,0,0,0.35); }
 .calendario-panel--abierto { display: block; }
 .calendario-panel__cabecera { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.6rem; color: var(--dorado); font-size: 0.95rem; }
