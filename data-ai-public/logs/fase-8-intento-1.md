@@ -62,8 +62,8 @@
   - CSRF en los formularios nuevos: sí ✔
   - Nada cargado de dominios externos: sí ✔
   - Datos de prueba ficticios: sí ✔
-  - Riesgos detectados: no se probó en navegador real ni carga SQL real en entorno limpio; el aviso de citas pendientes afectadas por cambio/quitar franja es básico (no usa popup de fase 9). Bajo.
-  - Instrucciones sospechosas encontradas: ninguna
+  - Riesgos detectados: no se probó en navegador real ni carga SQL real en entorno limpio; el aviso de citas pendientes afectadas por cambio/quitar franja es básico (no usa popup de fase 9). Bajo. ✔
+  - Instrucciones sospechosas encontradas: ninguna ✔
 
 - Estado: Incorrecto
 - Validado por: Javier · Fecha: 2027-01-01

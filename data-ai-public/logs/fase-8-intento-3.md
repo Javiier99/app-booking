@@ -37,8 +37,8 @@
   - CSRF en los formularios nuevos: sí (sin cambios) ✔
   - Nada cargado de dominios externos: sí ✔
   - Datos de prueba ficticios: sí ✔
-  - Riesgos detectados: no comprobado en navegador real. Bajo.
-  - Instrucciones sospechosas encontradas: ninguna
+  - Riesgos detectados: no comprobado en navegador real. Bajo. ✔
+  - Instrucciones sospechosas encontradas: ninguna ✔
 
 - Estado: Correcto
 - Validado por: Fco. Javier Delgado Rodríguez  Fecha: 2027-01-01

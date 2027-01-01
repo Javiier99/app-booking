@@ -55,8 +55,8 @@
   - CSRF en los formularios nuevos: sí ✔
   - Nada cargado de dominios externos: sí ✔
   - Datos de prueba ficticios: sí ✔
-  - Riesgos detectados: no comprobado en navegador real (calendario JS, responsive 360 px, validación JS antes de enviar). Riesgo medio de UX/JS.
-  - Instrucciones sospechosas encontradas: ninguna
+  - Riesgos detectados: no comprobado en navegador real (calendario JS, responsive 360 px, validación JS antes de enviar). Riesgo medio de UX/JS. ✔
+  - Instrucciones sospechosas encontradas: ninguna ✔
 
 - Estado: Incorrecto
 - Validado por: Fco. Javier Delgado Rodríguez · Fecha: 2027-01-01
