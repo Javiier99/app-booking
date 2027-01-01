@@ -44,5 +44,8 @@
   - Riesgos detectados: no comprobado en navegador real. Bajo.
   - Instrucciones sospechosas encontradas: ninguna
 
-- Estado: Pendiente de comprobar
-- Validado por:  Fecha:
+- Estado: Incorrecto
+- Validado por: Fco. Javier Delgado Rodríguez · Fecha: 2027-01-01
+- Fallos encontrados por el humano:
+  - El humano prefiere los servicios de dos en dos en ordenador (como en el intento 1). specf.md está actualizado: dos por fila en ordenador, uno por fila en móvil.
+  - Probado y correcto: sin la ciudad de ejemplo, cuatro campos separados, casillas de fotos con su dependencia y el resto de la reserva.
