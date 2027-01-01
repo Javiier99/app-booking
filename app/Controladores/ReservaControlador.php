@@ -36,7 +36,8 @@ final class ReservaControlador
         http_response_code(200);
         header('Content-Type: text/html; charset=UTF-8');
 
-        $tituloPagina = 'MDR Nails | Reserva tu cita';
+        $nombreEmpresa = trim((string) ($empresa['nombre'] ?? 'MDR Nails'));
+        $tituloPagina = $nombreEmpresa . ' | Reserva tu cita';
         $etiquetaDecorativa = '';
         $tituloPrincipal = '';
         $claseContenedor = 'contenedor-pagina--reserva';

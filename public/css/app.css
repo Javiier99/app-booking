@@ -1217,7 +1217,7 @@ body:has(.popup--abierto) { overflow: hidden; }
 .reserva-aviso__boton { width: auto; }
 .reserva-aviso__boton--oculto { display: none !important; }
 
-.servicios-lista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.servicios-lista { display: grid; grid-template-columns: 1fr; gap: 1rem; }
 .servicio-opcion { display: flex; gap: 0.875rem; align-items: flex-start; padding: 1rem; background-color: var(--superficie-baja); border: 1px solid var(--borde-suave); border-radius: var(--radio); cursor: pointer; transition: border-color var(--transicion), background-color var(--transicion); min-width: 0; }
 .servicio-opcion:hover { border-color: var(--dorado); }
 .servicio-opcion:focus-within { border-color: var(--dorado-claro); }
@@ -1228,6 +1228,7 @@ body:has(.popup--abierto) { overflow: hidden; }
 .servicio-opcion__nombre { color: var(--texto); font-size: 1rem; line-height: 1.4; }
 .servicio-opcion__precio { color: var(--dorado); font-size: 1rem; line-height: 1.4; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .servicio-opcion__descripcion { color: var(--texto-suave); font-size: 0.875rem; line-height: 1.5; }
+.servicio-opcion__duracion { color: var(--texto-suave); font-size: 0.8rem; line-height: 1.4; }
 
 .reserva-fecha-aviso { color: var(--texto-suave); padding: 1rem; border: 1px dashed var(--borde); border-radius: var(--radio); background-color: var(--superficie); }
 
@@ -1279,7 +1280,9 @@ body:has(.popup--abierto) { overflow: hidden; }
 .reserva-resumen__fotos { display: flex; flex-direction: column; gap: 0.75rem; padding-top: 0.25rem; }
 .campo-check { display: flex; gap: 0.75rem; align-items: flex-start; cursor: pointer; }
 .campo-check__input { width: 1.1rem; height: 1.1rem; margin-top: 0.2rem; flex-shrink: 0; accent-color: var(--dorado); }
+.campo-check__input:disabled { opacity: 0.55; cursor: not-allowed; }
 .campo-check__texto { font-size: 0.9rem; color: var(--texto-suave); line-height: 1.5; }
+.campo-check__input:disabled + .campo-check__texto { opacity: 0.65; }
 .enlace-inline { color: var(--dorado); }
 .reserva-resumen__submit { min-height: 3.25rem; margin-top: 0.25rem; }
 .reserva-resumen__nota { font-size: 0.8rem; color: var(--texto-suave); line-height: 1.5; text-align: center; }

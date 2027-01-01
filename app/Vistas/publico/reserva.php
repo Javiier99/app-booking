@@ -6,7 +6,7 @@
 $nombreEmpresa = (string) ($empresa['nombre'] ?? 'MDR Nails');
 $whatsappEmpresa = preg_replace('/\D+/', '', (string) ($empresa['whatsapp'] ?? ''));
 $whatsappEmpresa = is_string($whatsappEmpresa) ? $whatsappEmpresa : '';
-$tituloPagina = 'MDR Nails | Reserva tu cita';
+$tituloPagina = $nombreEmpresa . ' | Reserva tu cita';
 $etiquetaDecorativa = '';
 $tituloPrincipal = '';
 $claseContenedor = 'contenedor-pagina--reserva';
@@ -19,7 +19,7 @@ require __DIR__ . '/../plantillas/cabecera_publica.php';
 ?>
     <main class="reserva-principal" id="contenido-principal">
       <div class="reserva-intro">
-        <p class="reserva-intro__detalle">MDR Nails · El Puerto de Santa María</p>
+        <p class="reserva-intro__detalle"><?= e($nombreEmpresa) ?></p>
         <h1 class="reserva-intro__titulo">Reserva tu cita</h1>
         <p class="reserva-intro__texto">Elige los servicios y la hora que mejor te venga. Te confirmaremos la reserva al instante.</p>
       </div>
@@ -36,9 +36,15 @@ require __DIR__ . '/../plantillas/cabecera_publica.php';
             <div class="reserva-paso__cuerpo">
               <div class="reserva-campos reserva-campos--dos">
                 <div class="campo">
-                  <label class="campo__etiqueta" for="nombre">Nombre y apellido</label>
-                  <input class="campo-texto" id="nombre" name="nombre" type="text" autocomplete="name" required maxlength="100" data-label="Nombre y apellido" placeholder="Ej. Lucía Navarro">
+                  <label class="campo__etiqueta" for="nombre">Nombre</label>
+                  <input class="campo-texto" id="nombre" name="nombre" type="text" autocomplete="given-name" required minlength="3" maxlength="100" data-label="Nombre" placeholder="Ej. Lucía">
                 </div>
+                <div class="campo">
+                  <label class="campo__etiqueta" for="apellido">Apellido</label>
+                  <input class="campo-texto" id="apellido" name="apellido" type="text" autocomplete="family-name" required minlength="3" maxlength="100" data-label="Apellido" placeholder="Ej. Navarro">
+                </div>
+              </div>
+              <div class="reserva-campos reserva-campos--dos">
                 <div class="campo">
                   <label class="campo__etiqueta" for="email">Email</label>
                   <div class="campo-icono">
@@ -48,8 +54,6 @@ require __DIR__ . '/../plantillas/cabecera_publica.php';
                     <input class="campo-texto campo-texto--con-icono" id="email" name="email" type="email" autocomplete="email" required maxlength="150" data-label="Email" data-validacion="email" placeholder="tucorreo@ejemplo.com">
                   </div>
                 </div>
-              </div>
-              <div class="reserva-campos reserva-campos--dos">
                 <div class="campo">
                   <label class="campo__etiqueta" for="telefono">Teléfono</label>
                   <div class="campo-icono">
@@ -82,6 +86,15 @@ require __DIR__ . '/../plantillas/cabecera_publica.php';
                     $precioServicio = (float) ($servicio['precio'] ?? 0);
                     $duracionServicio = (int) ($servicio['duracion_minutos'] ?? 0);
                     $precioFormateado = number_format($precioServicio, 2, ',', '.') . ' €';
+                    $horasDuracion = intdiv(max(0, $duracionServicio), 60);
+                    $minDuracion = max(0, $duracionServicio) % 60;
+                    if ($horasDuracion === 0) {
+                        $duracionTexto = $minDuracion . ' min';
+                    } elseif ($minDuracion === 0) {
+                        $duracionTexto = $horasDuracion . ' h';
+                    } else {
+                        $duracionTexto = $horasDuracion . ' h ' . $minDuracion . ' min';
+                    }
                     $esExtra = $indice >= 8;
                   ?>
                   <label class="servicio-opcion<?= $esExtra ? ' servicio-opcion--extra servicio-opcion--oculto' : '' ?>" data-servicio-extra="<?= $esExtra ? '1' : '0' ?>">
@@ -94,6 +107,7 @@ require __DIR__ . '/../plantillas/cabecera_publica.php';
                       <?php if ($descripcionServicio !== ''): ?>
                         <span class="servicio-opcion__descripcion"><?= e($descripcionServicio) ?></span>
                       <?php endif; ?>
+                      <span class="servicio-opcion__duracion">Duración: <?= e($duracionTexto) ?></span>
                     </span>
                   </label>
                 <?php endforeach; ?>

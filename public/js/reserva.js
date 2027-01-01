@@ -571,8 +571,9 @@
     if (errorFechaHora) errorFechaHora.textContent = '';
     if (errorPrivacidad) errorPrivacidad.textContent = '';
 
-    // validar campos básicos (nombre/email/telefono) con la lógica mínima
+    // validar campos básicos (nombre/apellido/email/telefono) con la lógica mínima
     var nombre = document.getElementById('nombre');
+    var apellido = document.getElementById('apellido');
     var email = document.getElementById('email');
     var telefono = document.getElementById('telefono');
 
@@ -600,8 +601,15 @@
 
     if (nombre) {
       var vn = (nombre.value || '').trim();
-      if (!vn) { marcar(nombre, 'Nombre y apellido es obligatorio.'); }
+      if (!vn) { marcar(nombre, 'Nombre es obligatorio.'); }
+      else if (vn.length < 3) { marcar(nombre, 'El nombre debe tener al menos 3 caracteres.'); }
       else limpiar(nombre);
+    }
+    if (apellido) {
+      var va = (apellido.value || '').trim();
+      if (!va) { marcar(apellido, 'Apellido es obligatorio.'); }
+      else if (va.length < 3) { marcar(apellido, 'El apellido debe tener al menos 3 caracteres.'); }
+      else limpiar(apellido);
     }
     if (email) {
       var ve = (email.value || '').trim();
