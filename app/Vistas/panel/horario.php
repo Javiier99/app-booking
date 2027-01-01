@@ -16,8 +16,10 @@
 /** @var string $errorFranjaEditar */
 /** @var array $franjaNueva */
 /** @var string $avisoAfectadas */
+/** @var array $citasAfectadas */
 /** @var int|null $confirmarFranjaId */
 /** @var string $confirmarAccion */
+/** @var array|null $diasOverride */
 
 require dirname(__DIR__) . '/plantillas/panel_cabecera.php';
 
@@ -39,6 +41,7 @@ $valorEditar = static function (string $campo) use ($franjaEditar): string {
 $errorEditar = static function (string $campo) use ($erroresFranjaEditar): string {
     return isset($erroresFranjaEditar[$campo]) ? (string) $erroresFranjaEditar[$campo] : '';
 };
+$popupAfectadasAbierto = $avisoAfectadas !== '' && $citasAfectadas !== [] && $confirmarAccion !== '';
 ?>
       <div class="panel-cabecera-pagina">
         <div>
@@ -56,12 +59,6 @@ $errorEditar = static function (string $campo) use ($erroresFranjaEditar): strin
       <?php if ($error !== ''): ?>
         <div class="login-error" role="alert">
           <p class="login-error__texto"><?= e($error) ?></p>
-        </div>
-      <?php endif; ?>
-
-      <?php if ($avisoAfectadas !== ''): ?>
-        <div class="panel-alerta panel-alerta--aviso" role="alert">
-          <p><?= e($avisoAfectadas) ?></p>
         </div>
       <?php endif; ?>
 
@@ -90,12 +87,7 @@ $errorEditar = static function (string $campo) use ($erroresFranjaEditar): strin
                     <form method="post" action="<?= e($rutaAdmin . '/horario/franjas/eliminar') ?>" class="form-inline">
                       <?= csrf_campo() ?>
                       <input type="hidden" name="id_franja" value="<?= e((string) $idFranja) ?>">
-                      <?php if ($confirmarAccion === 'eliminar' && (int) $confirmarFranjaId === $idFranja): ?>
-                        <input type="hidden" name="confirmar_afectadas" value="1">
-                        <button type="submit" class="boton boton--secundario boton--pequeno">Confirmar quitar</button>
-                      <?php else: ?>
-                        <button type="submit" class="boton boton--secundario boton--pequeno">Quitar</button>
-                      <?php endif; ?>
+                      <button type="submit" class="boton boton--secundario boton--pequeno">Quitar</button>
                     </form>
                   </div>
                 </div>
@@ -113,9 +105,6 @@ $errorEditar = static function (string $campo) use ($erroresFranjaEditar): strin
               <form method="post" action="<?= e($rutaAdmin . '/horario/franjas/actualizar') ?>" class="login-formulario panel-form horario-form-franja" data-validar novalidate>
                 <?= csrf_campo() ?>
                 <input type="hidden" name="id_franja" value="<?= e((string) $franjaEditar['id_franja']) ?>">
-                <?php if ($confirmarAccion === 'actualizar' && (int) $confirmarFranjaId === (int) $franjaEditar['id_franja']): ?>
-                  <input type="hidden" name="confirmar_afectadas" value="1">
-                <?php endif; ?>
                 <div class="horario-form-franja__campos">
                   <div class="campo">
                     <label class="campo__etiqueta" for="editar-hora-inicio">Hora inicio</label>
@@ -129,7 +118,7 @@ $errorEditar = static function (string $campo) use ($erroresFranjaEditar): strin
                   </div>
                 </div>
                 <div class="panel-form__acciones horario-form-franja__acciones">
-                  <button type="submit" class="boton boton--primario"><?= ($confirmarAccion === 'actualizar' && (int) $confirmarFranjaId === (int) $franjaEditar['id_franja']) ? 'Confirmar y guardar' : 'Guardar cambios' ?></button>
+                  <button type="submit" class="boton boton--primario">Guardar cambios</button>
                   <a class="boton boton--secundario" href="<?= e($rutaAdmin . '/horario') ?>">Cancelar</a>
                 </div>
               </form>
@@ -187,7 +176,7 @@ $errorEditar = static function (string $campo) use ($erroresFranjaEditar): strin
                 <?php
                   $idDia = (int) ($dia['id_dia_semana'] ?? 0);
                   $nombreDia = (string) ($dia['nombre'] ?? '');
-                  $activoDia = (int) ($dia['activo'] ?? 0) === 1;
+                  $activoDia = is_array($diasOverride) ? !empty($diasOverride[$idDia]) : ((int) ($dia['activo'] ?? 0) === 1);
                 ?>
                 <label class="horario-dia">
                   <input type="checkbox" name="dias_activos[]" value="<?= e((string) $idDia) ?>" <?= $activoDia ? 'checked' : '' ?>>
@@ -202,4 +191,81 @@ $errorEditar = static function (string $campo) use ($erroresFranjaEditar): strin
           </form>
         </section>
       </div>
+
+      <?php if ($popupAfectadasAbierto): ?>
+        <div class="popup popup--abierto" id="popup-citas-afectadas" aria-hidden="false">
+          <div class="popup__overlay" data-popup-cerrar></div>
+          <div class="popup__panel popup__panel--afectadas" role="dialog" aria-modal="true" aria-labelledby="titulo-popup-afectadas">
+            <div class="popup__cabecera">
+              <div>
+                <p class="popup__eyebrow">Aviso</p>
+                <h2 class="tarjeta__titulo" id="titulo-popup-afectadas">Hay <?= e((string) count($citasAfectadas)) ?> cita<?= count($citasAfectadas) === 1 ? '' : 's' ?> pendiente<?= count($citasAfectadas) === 1 ? '' : 's' ?> afectada<?= count($citasAfectadas) === 1 ? '' : 's' ?></h2>
+                <p class="panel-texto"><?= e($avisoAfectadas) ?></p>
+              </div>
+              <button type="button" class="popup__cerrar" data-popup-cerrar aria-label="Cerrar">✕</button>
+            </div>
+
+            <ul class="afectadas-lista">
+              <?php foreach ($citasAfectadas as $citaA): ?>
+                <?php
+                  $nombreCA = trim((string) ($citaA['nombre'] ?? '') . ' ' . (string) ($citaA['apellido'] ?? ''));
+                  $telCA = (string) ($citaA['telefono'] ?? '');
+                  $fechaCA = (string) ($citaA['fecha'] ?? '');
+                  $horaCA = substr((string) ($citaA['hora'] ?? ''), 0, 5);
+                  $fechaFmt = $fechaCA;
+                  $dt = DateTimeImmutable::createFromFormat('Y-m-d', $fechaCA);
+                  if ($dt instanceof DateTimeImmutable) {
+                      $fechaFmt = $dt->format('d/m/Y');
+                  }
+                ?>
+                <li class="afectadas-item">
+                  <div class="afectadas-item__datos">
+                    <span class="afectadas-item__nombre"><?= e($nombreCA !== '' ? $nombreCA : 'Cliente') ?></span>
+                    <span class="afectadas-item__telefono"><?= e($telCA) ?></span>
+                  </div>
+                  <div class="afectadas-item__cita">
+                    <span class="afectadas-item__fecha"><?= e($fechaFmt) ?></span>
+                    <span class="afectadas-item__hora"><?= e($horaCA) ?></span>
+                  </div>
+                </li>
+              <?php endforeach; ?>
+            </ul>
+
+            <p class="panel-texto panel-texto--aviso-popup">Te recomendamos hablar con las clientas para cambiar o cancelar sus citas. Las citas seguirán en pie hasta que las cambies.</p>
+
+            <div class="popup__acciones popup__acciones--doble">
+              <button type="button" class="boton boton--secundario" data-popup-cerrar>Volver</button>
+
+              <?php if ($confirmarAccion === 'eliminar' && $confirmarFranjaId !== null): ?>
+                <form method="post" action="<?= e($rutaAdmin . '/horario/franjas/eliminar') ?>">
+                  <?= csrf_campo() ?>
+                  <input type="hidden" name="id_franja" value="<?= e((string) (int) $confirmarFranjaId) ?>">
+                  <input type="hidden" name="confirmar_afectadas" value="1">
+                  <button type="submit" class="boton boton--primario">Guardar de todos modos</button>
+                </form>
+              <?php elseif ($confirmarAccion === 'actualizar' && $confirmarFranjaId !== null && is_array($franjaEditar)): ?>
+                <form method="post" action="<?= e($rutaAdmin . '/horario/franjas/actualizar') ?>">
+                  <?= csrf_campo() ?>
+                  <input type="hidden" name="id_franja" value="<?= e((string) (int) $confirmarFranjaId) ?>">
+                  <input type="hidden" name="hora_inicio" value="<?= e($valorEditar('hora_inicio')) ?>">
+                  <input type="hidden" name="hora_fin" value="<?= e($valorEditar('hora_fin')) ?>">
+                  <input type="hidden" name="confirmar_afectadas" value="1">
+                  <button type="submit" class="boton boton--primario">Guardar de todos modos</button>
+                </form>
+              <?php elseif ($confirmarAccion === 'dias' && is_array($diasOverride)): ?>
+                <form method="post" action="<?= e($rutaAdmin . '/horario/dias') ?>">
+                  <?= csrf_campo() ?>
+                  <?php foreach ($dias as $dia): ?>
+                    <?php $idDia = (int) ($dia['id_dia_semana'] ?? 0); if (!empty($diasOverride[$idDia])): ?>
+                      <input type="hidden" name="dias_activos[]" value="<?= e((string) $idDia) ?>">
+                    <?php endif; ?>
+                  <?php endforeach; ?>
+                  <input type="hidden" name="confirmar_afectadas" value="1">
+                  <button type="submit" class="boton boton--primario">Guardar de todos modos</button>
+                </form>
+              <?php endif; ?>
+            </div>
+          </div>
+        </div>
+      <?php endif; ?>
 <?php require dirname(__DIR__) . '/plantillas/panel_pie.php'; ?>

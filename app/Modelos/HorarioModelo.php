@@ -84,7 +84,6 @@ final class HorarioModelo
         );
         $consulta->execute(['intervalo' => $intervalo]);
         if ($consulta->rowCount() === 0) {
-            // Asegurar que exista la fila
             $existe = $pdo->query('SELECT id_ajuste_horario FROM ajustes_horario WHERE id_ajuste_horario = 1 LIMIT 1')->fetch();
             if (!is_array($existe)) {
                 $ins = $pdo->prepare('INSERT INTO ajustes_horario (id_ajuste_horario, intervalo_minutos) VALUES (1, :intervalo)');
@@ -110,52 +109,114 @@ final class HorarioModelo
         }
     }
 
-    public function contarCitasPendientesAfectadas(PDO $pdo, array $franjasNuevas): int
+    /**
+     * Citas pendientes (hoy en adelante) que ya no caben enteras en ninguna franja.
+     * $franjasNuevas: lista de franjas ['hora_inicio'=>..., 'hora_fin'=>...]
+     */
+    public function citasAfectadasPorFranjas(PDO $pdo, array $franjasNuevas, string $hoy): array
     {
-        // Citas pendientes cuya hora de inicio no queda dentro de ninguna franja nueva.
-        $consulta = $pdo->query(
-            "SELECT id_cita, hora, fecha FROM citas WHERE estado = 'pendiente'"
-        );
-        $citas = $consulta->fetchAll();
-        if (!is_array($citas) || $citas === []) {
-            return 0;
-        }
-        $afectadas = 0;
+        $citas = $this->listarCitasPendientesDesde($pdo, $hoy);
+        $afectadas = [];
         foreach ($citas as $cita) {
-            $hora = (string) ($cita['hora'] ?? '');
-            if ($hora === '') {
-                continue;
+            $inicio = self::horaASegundos((string) ($cita['hora'] ?? ''));
+            $duracion = (int) ($cita['duracion_minutos'] ?? 0);
+            if ($duracion <= 0) {
+                $duracion = 60;
             }
-            $horaNorm = $this->normalizarHora($hora);
-            if ($horaNorm === null) {
-                continue;
-            }
-            $dentro = false;
-            foreach ($franjasNuevas as $franja) {
-                $ini = $this->normalizarHora((string) ($franja['hora_inicio'] ?? ''));
-                $fin = $this->normalizarHora((string) ($franja['hora_fin'] ?? ''));
-                if ($ini === null || $fin === null) {
-                    continue;
-                }
-                // La hora de inicio debe estar dentro de una franja [inicio, fin)
-                if ($horaNorm >= $ini && $horaNorm < $fin) {
-                    $dentro = true;
-                    break;
-                }
-            }
-            if (!$dentro) {
-                $afectadas++;
+            $fin = $inicio + ($duracion * 60);
+            if (!$this->cabeEnAlgunaFranja($inicio, $fin, $franjasNuevas)) {
+                $afectadas[] = $cita;
             }
         }
         return $afectadas;
     }
 
-    private function normalizarHora(string $hora): ?string
+    /**
+     * Citas pendientes (hoy en adelante) que caen en días de semana desactivados.
+     * $diasActivosIds: ids de día (1=lunes..7=domingo) que quedan activos.
+     */
+    public function citasAfectadasPorDiasDesactivados(PDO $pdo, array $diasActivosIds, string $hoy): array
+    {
+        $citas = $this->listarCitasPendientesDesde($pdo, $hoy);
+        $activos = [];
+        foreach ($diasActivosIds as $id) {
+            $activos[(int) $id] = true;
+        }
+        $afectadas = [];
+        foreach ($citas as $cita) {
+            $fecha = (string) ($cita['fecha'] ?? '');
+            $ts = strtotime($fecha);
+            if ($ts === false) {
+                continue;
+            }
+            $diaSemana = (int) date('N', $ts); // 1=lunes..7=domingo
+            if (!isset($activos[$diaSemana])) {
+                $afectadas[] = $cita;
+            }
+        }
+        return $afectadas;
+    }
+
+    public function contarCitasPendientesAfectadas(PDO $pdo, array $franjasNuevas): int
+    {
+        // Compatibilidad: delega al cálculo nuevo usando hoy.
+        $hoy = date('Y-m-d');
+        return count($this->citasAfectadasPorFranjas($pdo, $franjasNuevas, $hoy));
+    }
+
+    private function listarCitasPendientesDesde(PDO $pdo, string $hoy): array
+    {
+        $consulta = $pdo->prepare(
+            "SELECT c.id_cita, c.fecha, c.hora, c.duracion_minutos,
+                    cl.nombre, cl.apellido, cl.telefono
+             FROM citas c
+             INNER JOIN clientes cl ON cl.id_cliente = c.id_cliente
+             WHERE c.estado = 'pendiente' AND c.fecha >= :hoy
+             ORDER BY c.fecha ASC, c.hora ASC, c.id_cita ASC"
+        );
+        $consulta->execute(['hoy' => $hoy]);
+        $filas = $consulta->fetchAll();
+        return is_array($filas) ? $filas : [];
+    }
+
+    private function cabeEnAlgunaFranja(int $inicioCita, int $finCita, array $franjas): bool
+    {
+        foreach ($franjas as $franja) {
+            $ini = self::normalizarHora((string) ($franja['hora_inicio'] ?? ''));
+            $fin = self::normalizarHora((string) ($franja['hora_fin'] ?? ''));
+            if ($ini === null || $fin === null) {
+                continue;
+            }
+            $iniS = self::horaASegundos($ini);
+            $finS = self::horaASegundos($fin);
+            // Debe caber entera dentro de la franja.
+            if ($inicioCita >= $iniS && $finCita <= $finS) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static function normalizarHora(string $hora): ?string
     {
         $hora = trim($hora);
-        if (preg_match('/^(\d{2}):(\d{2})(?::(\d{2}))?$/', $hora, $m)) {
-            return $m[1] . ':' . $m[2] . ':00';
+        if (preg_match('/^(\d{2}):(\d{2})(?::(\d{2}))?$/', $hora, $m) === 1) {
+            $h = (int) $m[1];
+            $min = (int) $m[2];
+            if ($h >= 0 && $h <= 23 && $min >= 0 && $min <= 59) {
+                return sprintf('%02d:%02d:00', $h, $min);
+            }
         }
         return null;
+    }
+
+    private static function horaASegundos(string $hora): int
+    {
+        $normalizada = self::normalizarHora($hora);
+        if ($normalizada === null) {
+            return 0;
+        }
+        $partes = explode(':', $normalizada);
+        return ((int) $partes[0] * 3600) + ((int) $partes[1] * 60);
     }
 }

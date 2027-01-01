@@ -1124,3 +1124,44 @@ body:has(.popup--abierto) { overflow: hidden; }
   .horario-form-franja__campos { grid-template-columns: 1fr; }
   .horario-franja { flex-direction: column; align-items: flex-start; }
 }
+
+/* Bloqueos (Días no disponibles) */
+.bloqueos-layout { display: grid; gap: 1.25rem; }
+.bloqueos-form__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.panel-texto--ayuda { margin-top: -0.25rem; margin-bottom: 0.25rem; font-size: 0.92rem; }
+.campo__ayuda { margin: 0.35rem 0 0; font-size: 0.88rem; color: var(--texto-suave); }
+.bloqueos-lista { display: grid; gap: 0.75rem; margin-top: 0.5rem; }
+.bloqueo-item { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding: 1rem; border: 1px solid var(--borde); border-radius: 10px; background: rgba(255,255,255,0.02); }
+.bloqueo-item__datos { display: grid; gap: 0.25rem; }
+.bloqueo-item__fechas { margin: 0; font-weight: 700; color: var(--texto); }
+.bloqueo-item__horas { margin: 0; color: var(--dorado); font-size: 0.95rem; }
+.bloqueo-item__motivo { margin: 0; color: var(--texto-suave); font-size: 0.95rem; }
+.bloqueo-item__motivo-vacio { font-style: italic; }
+.bloqueo-item__acciones { flex-shrink: 0; }
+
+@media (max-width: 700px) {
+  .bloqueos-form__grid { grid-template-columns: 1fr; }
+  .bloqueo-item { flex-direction: column; align-items: flex-start; }
+}
+
+/* Popup citas afectadas */
+.popup__panel--afectadas { max-width: 640px; }
+.popup__eyebrow { margin: 0 0 0.25rem 0; color: var(--dorado); font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+.afectadas-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
+.afectadas-item { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding: 0.9rem 1rem; border: 1px solid var(--borde); border-radius: 10px; background: rgba(255,255,255,0.02); }
+.afectadas-item__datos { display: grid; gap: 0.2rem; }
+.afectadas-item__nombre { font-weight: 700; color: var(--texto); }
+.afectadas-item__telefono { color: var(--texto-suave); font-size: 0.92rem; }
+.afectadas-item__cita { display: grid; gap: 0.2rem; text-align: right; }
+.afectadas-item__fecha { color: var(--dorado); font-weight: 700; }
+.afectadas-item__hora { color: var(--texto); }
+.panel-texto--aviso-popup { margin: 0; }
+.popup__acciones--doble { display: flex; gap: 0.75rem; justify-content: flex-end; flex-wrap: wrap; align-items: center; }
+.popup__acciones--doble form { margin: 0; }
+
+@media (max-width: 700px) {
+  .afectadas-item { flex-direction: column; }
+  .afectadas-item__cita { text-align: left; }
+  .popup__acciones--doble { flex-direction: column; align-items: stretch; }
+  .popup__acciones--doble .boton, .popup__acciones--doble form, .popup__acciones--doble form .boton { width: 100%; }
+}

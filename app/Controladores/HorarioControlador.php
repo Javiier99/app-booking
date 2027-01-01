@@ -42,16 +42,16 @@ final class HorarioControlador
         }
 
         if (!in_array($intervalo, [15, 30], true)) {
-            $this->flash('error', 'El intervalo debe ser de 15 o 30 minutos.');
+            $this->flash('error', 'El intervalo debe ser 15 o 30 minutos.');
             header('Location: ' . $adminPath . '/horario', true, 302);
             exit;
         }
 
         try {
             $modelo->guardarIntervalo($pdo, $intervalo);
-            $this->flash('ok', 'Intervalo guardado correctamente.');
+            $this->flash('ok', 'El intervalo se ha guardado.');
         } catch (Throwable $e) {
-            $this->flash('error', 'No se ha podido guardar el intervalo. Inténtalo de nuevo.');
+            $this->flash('error', 'No se ha podido guardar el intervalo.');
         }
 
         header('Location: ' . $adminPath . '/horario', true, 302);
@@ -60,7 +60,7 @@ final class HorarioControlador
 
     public function guardarDias(array $config, PDO $pdo, string $adminPath): void
     {
-        $this->exigirSesion($pdo, $adminPath);
+        $usuario = $this->exigirSesion($pdo, $adminPath);
         $modelo = new HorarioModelo();
         $csrf = (string) ($_POST['_csrf'] ?? '');
 
@@ -70,20 +70,56 @@ final class HorarioControlador
             exit;
         }
 
-        $activos = $_POST['dias_activos'] ?? [];
-        if (!is_array($activos)) {
-            $activos = [];
+        $dias = $modelo->listarDias($pdo);
+        $activosIds = [];
+        $post = $_POST['dias_activos'] ?? [];
+        if (!is_array($post)) {
+            $post = [];
         }
+        $postIds = [];
+        foreach ($post as $v) {
+            $id = $this->enteroPositivo($v);
+            if ($id !== null) {
+                $postIds[$id] = true;
+            }
+        }
+
         $mapa = [];
-        for ($i = 1; $i <= 7; $i++) {
-            $mapa[$i] = in_array((string) $i, array_map('strval', $activos), true);
+        foreach ($dias as $dia) {
+            $id = (int) ($dia['id_dia_semana'] ?? 0);
+            $activo = isset($postIds[$id]);
+            $mapa[$id] = $activo;
+            if ($activo) {
+                $activosIds[] = $id;
+            }
+        }
+
+        $hoy = date('Y-m-d');
+        $afectadas = $modelo->citasAfectadasPorDiasDesactivados($pdo, $activosIds, $hoy);
+        $confirmado = (string) ($_POST['confirmar_afectadas'] ?? '') === '1';
+
+        if ($afectadas !== [] && !$confirmado) {
+            $empresa = $this->cargarEmpresa($pdo);
+            $estado = $this->estadoVacio();
+            $estado['aviso_afectadas'] = $this->mensajeAfectadas($afectadas, 'desactivar estos días');
+            $estado['citas_afectadas'] = $afectadas;
+            $estado['confirmar_accion'] = 'dias';
+            $estado['dias_override'] = $mapa;
+            $this->render($empresa, $usuario, $adminPath, $pdo, $modelo, $estado, null, 409);
+            return;
+        }
+
+        if ($confirmado) {
+            // Recalcular en el momento de confirmar (no fiarse del popup).
+            $afectadas = $modelo->citasAfectadasPorDiasDesactivados($pdo, $activosIds, $hoy);
+            // Se guarda igualmente aunque la lista haya cambiado.
         }
 
         try {
             $modelo->guardarDias($pdo, $mapa);
-            $this->flash('ok', 'Días de apertura guardados correctamente.');
+            $this->flash('ok', 'Los días de apertura se han guardado.');
         } catch (Throwable $e) {
-            $this->flash('error', 'No se han podido guardar los días. Inténtalo de nuevo.');
+            $this->flash('error', 'No se han podido guardar los días.');
         }
 
         header('Location: ' . $adminPath . '/horario', true, 302);
@@ -117,12 +153,12 @@ final class HorarioControlador
         }
 
         try {
-            $modelo->crearFranja($pdo, $inicio, $fin);
-            $this->flash('ok', 'Franja añadida correctamente.');
+            $modelo->crearFranja($pdo, (string) $inicio, (string) $fin);
+            $this->flash('ok', 'La franja se ha añadido.');
             header('Location: ' . $adminPath . '/horario', true, 302);
             exit;
         } catch (Throwable $e) {
-            $estado['error_franja'] = 'No se ha podido guardar la franja. Inténtalo de nuevo.';
+            $estado['error_franja'] = 'No se ha podido guardar la franja.';
             $this->render($empresa, $usuario, $adminPath, $pdo, $modelo, $estado, null, 500);
             return;
         }
@@ -134,22 +170,23 @@ final class HorarioControlador
         $empresa = $this->cargarEmpresa($pdo);
         $modelo = new HorarioModelo();
         $csrf = (string) ($_POST['_csrf'] ?? '');
-        $idFranja = $this->enteroPositivo($_POST['id_franja'] ?? null);
+        $id = $this->enteroPositivo($_POST['id_franja'] ?? null);
         $inicio = $this->normalizarHoraEntrada((string) ($_POST['hora_inicio'] ?? ''));
         $fin = $this->normalizarHoraEntrada((string) ($_POST['hora_fin'] ?? ''));
-        $confirmar = (string) ($_POST['confirmar_afectadas'] ?? '') === '1';
+        $confirmado = (string) ($_POST['confirmar_afectadas'] ?? '') === '1';
 
-        $estado = $this->estadoVacio();
-        $franjaActual = $idFranja !== null ? $modelo->obtenerFranja($pdo, $idFranja) : null;
-        if ($idFranja === null || $franjaActual === null) {
-            $this->flash('error', 'La franja seleccionada no existe.');
+        $franjaEditar = $id !== null ? $modelo->obtenerFranja($pdo, $id) : null;
+        if ($id === null || $franjaEditar === null) {
+            $this->flash('error', 'La franja indicada no existe.');
             header('Location: ' . $adminPath . '/horario', true, 302);
             exit;
         }
 
-        $franjaEditar = $franjaActual;
-        $franjaEditar['hora_inicio'] = (string) ($_POST['hora_inicio'] ?? $franjaActual['hora_inicio']);
-        $franjaEditar['hora_fin'] = (string) ($_POST['hora_fin'] ?? $franjaActual['hora_fin']);
+        // Mantener valores enviados en el formulario.
+        $franjaEditar['hora_inicio'] = (string) ($_POST['hora_inicio'] ?? $franjaEditar['hora_inicio']);
+        $franjaEditar['hora_fin'] = (string) ($_POST['hora_fin'] ?? $franjaEditar['hora_fin']);
+
+        $estado = $this->estadoVacio();
 
         if (!csrf_valido($csrf)) {
             $estado['error_franja_editar'] = 'El formulario ha caducado. Vuelve a intentarlo.';
@@ -157,7 +194,7 @@ final class HorarioControlador
             return;
         }
 
-        $errores = $this->validarFranja($inicio, $fin, $pdo, $modelo, $idFranja);
+        $errores = $this->validarFranja($inicio, $fin, $pdo, $modelo, $id);
         if ($errores !== []) {
             $estado['errores_franja_editar'] = $errores;
             $estado['error_franja_editar'] = 'Revisa los campos marcados.';
@@ -165,22 +202,30 @@ final class HorarioControlador
             return;
         }
 
-        try {
-            $afectadas = $this->contarAfectadasSiCambia($pdo, $modelo, $idFranja, $inicio, $fin, false);
-            if ($afectadas > 0 && !$confirmar) {
-                $estado['aviso_afectadas'] = 'Este cambio deja fuera ' . $afectadas . ' cita(s) pendiente(s). Revisa las citas afectadas antes de continuar. Si confirmas, la franja se guardará igualmente.';
-                $estado['confirmar_franja_id'] = $idFranja;
-                $estado['confirmar_accion'] = 'actualizar';
-                $this->render($empresa, $usuario, $adminPath, $pdo, $modelo, $estado, $franjaEditar, 409);
-                return;
-            }
+        $franjasNuevas = $this->franjasSimuladas($pdo, $modelo, $id, (string) $inicio, (string) $fin, false);
+        $hoy = date('Y-m-d');
+        $afectadas = $modelo->citasAfectadasPorFranjas($pdo, $franjasNuevas, $hoy);
+        if ($afectadas !== [] && !$confirmado) {
+            $estado['aviso_afectadas'] = $this->mensajeAfectadas($afectadas, 'cambiar esta franja');
+            $estado['citas_afectadas'] = $afectadas;
+            $estado['confirmar_franja_id'] = $id;
+            $estado['confirmar_accion'] = 'actualizar';
+            $this->render($empresa, $usuario, $adminPath, $pdo, $modelo, $estado, $franjaEditar, 409);
+            return;
+        }
 
-            $modelo->actualizarFranja($pdo, $idFranja, $inicio, $fin);
-            $this->flash('ok', 'Franja guardada correctamente.');
+        if ($confirmado) {
+            // Recalcular en el momento de confirmar.
+            $afectadas = $modelo->citasAfectadasPorFranjas($pdo, $franjasNuevas, $hoy);
+        }
+
+        try {
+            $modelo->actualizarFranja($pdo, $id, (string) $inicio, (string) $fin);
+            $this->flash('ok', 'La franja se ha actualizado.');
             header('Location: ' . $adminPath . '/horario', true, 302);
             exit;
         } catch (Throwable $e) {
-            $estado['error_franja_editar'] = 'No se ha podido guardar la franja. Inténtalo de nuevo.';
+            $estado['error_franja_editar'] = 'No se ha podido actualizar la franja.';
             $this->render($empresa, $usuario, $adminPath, $pdo, $modelo, $estado, $franjaEditar, 500);
             return;
         }
@@ -192,51 +237,58 @@ final class HorarioControlador
         $empresa = $this->cargarEmpresa($pdo);
         $modelo = new HorarioModelo();
         $csrf = (string) ($_POST['_csrf'] ?? '');
-        $idFranja = $this->enteroPositivo($_POST['id_franja'] ?? null);
-        $confirmar = (string) ($_POST['confirmar_afectadas'] ?? '') === '1';
+        $id = $this->enteroPositivo($_POST['id_franja'] ?? null);
+        $confirmado = (string) ($_POST['confirmar_afectadas'] ?? '') === '1';
 
-        $franjaActual = $idFranja !== null ? $modelo->obtenerFranja($pdo, $idFranja) : null;
-        if ($idFranja === null || $franjaActual === null) {
-            $this->flash('error', 'La franja seleccionada no existe.');
-            header('Location: ' . $adminPath . '/horario', true, 302);
-            exit;
-        }
-
-        $estado = $this->estadoVacio();
         if (!csrf_valido($csrf)) {
             $this->flash('error', 'El formulario ha caducado. Vuelve a intentarlo.');
             header('Location: ' . $adminPath . '/horario', true, 302);
             exit;
         }
 
-        try {
-            $afectadas = $this->contarAfectadasSiCambia($pdo, $modelo, $idFranja, null, null, true);
-            if ($afectadas > 0 && !$confirmar) {
-                $estado['aviso_afectadas'] = 'Quitar esta franja deja fuera ' . $afectadas . ' cita(s) pendiente(s). Revisa las citas afectadas antes de continuar. Si confirmas, la franja se quitará igualmente.';
-                $estado['confirmar_franja_id'] = $idFranja;
-                $estado['confirmar_accion'] = 'eliminar';
-                $this->render($empresa, $usuario, $adminPath, $pdo, $modelo, $estado, null, 409);
-                return;
-            }
-
-            $modelo->eliminarFranja($pdo, $idFranja);
-            $this->flash('ok', 'Franja eliminada correctamente.');
-            header('Location: ' . $adminPath . '/horario', true, 302);
-            exit;
-        } catch (Throwable $e) {
-            $this->flash('error', 'No se ha podido eliminar la franja. Inténtalo de nuevo.');
+        $franja = $id !== null ? $modelo->obtenerFranja($pdo, $id) : null;
+        if ($id === null || $franja === null) {
+            $this->flash('error', 'La franja indicada no existe.');
             header('Location: ' . $adminPath . '/horario', true, 302);
             exit;
         }
+
+        $franjasNuevas = $this->franjasSimuladas($pdo, $modelo, $id, '', '', true);
+        $hoy = date('Y-m-d');
+        $afectadas = $modelo->citasAfectadasPorFranjas($pdo, $franjasNuevas, $hoy);
+        if ($afectadas !== [] && !$confirmado) {
+            $estado = $this->estadoVacio();
+            $estado['aviso_afectadas'] = $this->mensajeAfectadas($afectadas, 'quitar esta franja');
+            $estado['citas_afectadas'] = $afectadas;
+            $estado['confirmar_franja_id'] = $id;
+            $estado['confirmar_accion'] = 'eliminar';
+            $this->render($empresa, $usuario, $adminPath, $pdo, $modelo, $estado, null, 409);
+            return;
+        }
+
+        if ($confirmado) {
+            // Recalcular en el momento de confirmar.
+            $afectadas = $modelo->citasAfectadasPorFranjas($pdo, $franjasNuevas, $hoy);
+        }
+
+        try {
+            $modelo->eliminarFranja($pdo, $id);
+            $this->flash('ok', 'La franja se ha eliminado.');
+        } catch (Throwable $e) {
+            $this->flash('error', 'No se ha podido eliminar la franja.');
+        }
+
+        header('Location: ' . $adminPath . '/horario', true, 302);
+        exit;
     }
 
-    private function contarAfectadasSiCambia(PDO $pdo, HorarioModelo $modelo, int $idFranja, ?string $inicio, ?string $fin, bool $eliminar): int
+    private function franjasSimuladas(PDO $pdo, HorarioModelo $modelo, int $idAfectado, string $inicio, string $fin, bool $eliminar): array
     {
         $franjas = $modelo->listarFranjas($pdo);
         $nuevas = [];
         foreach ($franjas as $franja) {
-            $id = (int) ($franja['id_franja'] ?? 0);
-            if ($id === $idFranja) {
+            $fid = (int) ($franja['id_franja'] ?? 0);
+            if ($fid === $idAfectado) {
                 if ($eliminar) {
                     continue;
                 }
@@ -245,19 +297,7 @@ final class HorarioControlador
             }
             $nuevas[] = $franja;
         }
-        if (!$eliminar) {
-            $encontrada = false;
-            foreach ($franjas as $franja) {
-                if ((int) ($franja['id_franja'] ?? 0) === $idFranja) {
-                    $encontrada = true;
-                    break;
-                }
-            }
-            if (!$encontrada) {
-                return 0;
-            }
-        }
-        return $modelo->contarCitasPendientesAfectadas($pdo, $nuevas);
+        return $nuevas;
     }
 
     private function validarFranja(?string $inicio, ?string $fin, PDO $pdo, HorarioModelo $modelo, ?int $excluirId): array
@@ -296,6 +336,13 @@ final class HorarioControlador
         return sprintf('%02d:%02d:00', $h, $min);
     }
 
+    private function mensajeAfectadas(array $afectadas, string $accion): string
+    {
+        $n = count($afectadas);
+        $sufijo = $n === 1 ? '' : 's';
+        return 'Hay ' . $n . ' cita' . $sufijo . ' pendiente' . $sufijo . ' afectada' . $sufijo . ' al ' . $accion . '.';
+    }
+
     private function estadoVacio(): array
     {
         iniciar_sesion_segura();
@@ -312,8 +359,10 @@ final class HorarioControlador
             'error_franja_editar' => '',
             'franja_nueva' => ['hora_inicio' => '', 'hora_fin' => ''],
             'aviso_afectadas' => '',
+            'citas_afectadas' => [],
             'confirmar_franja_id' => null,
             'confirmar_accion' => '',
+            'dias_override' => null,
         ];
     }
 
@@ -378,8 +427,10 @@ final class HorarioControlador
         $errorFranjaEditar = (string) ($estado['error_franja_editar'] ?? '');
         $franjaNueva = is_array($estado['franja_nueva'] ?? null) ? $estado['franja_nueva'] : ['hora_inicio' => '', 'hora_fin' => ''];
         $avisoAfectadas = (string) ($estado['aviso_afectadas'] ?? '');
+        $citasAfectadas = is_array($estado['citas_afectadas'] ?? null) ? $estado['citas_afectadas'] : [];
         $confirmarFranjaId = $estado['confirmar_franja_id'] ?? null;
         $confirmarAccion = (string) ($estado['confirmar_accion'] ?? '');
+        $diasOverride = is_array($estado['dias_override'] ?? null) ? $estado['dias_override'] : null;
 
         require dirname(__DIR__) . '/Vistas/panel/horario.php';
     }
