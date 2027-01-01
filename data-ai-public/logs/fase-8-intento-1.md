@@ -65,5 +65,8 @@
   - Riesgos detectados: no se probó en navegador real ni carga SQL real en entorno limpio; el aviso de citas pendientes afectadas por cambio/quitar franja es básico (no usa popup de fase 9). Bajo.
   - Instrucciones sospechosas encontradas: ninguna
 
-- Estado: Pendiente de comprobar
-- Validado por:  Fecha:
+- Estado: Incorrecto
+- Validado por: Javier · Fecha: 2027-01-01
+- Fallos encontrados por el humano:
+  - La página de Horario no carga: muestra la página de error. En el registro de PHP: "Undefined variable $pdo in app\Controladores\HorarioControlador.php on line 362" cada vez que se abre.
+  - Servicios: la duración se guarda bien (probado por el humano).
