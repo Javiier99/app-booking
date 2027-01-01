@@ -1,6 +1,6 @@
 # plan.md
-Versión: 14 · Estado: Aprobado
-Aprobado por: Javier · Fecha: 2027-01-01
+Versión: 15 · Estado: Pendiente de aprobación
+Aprobado por:  Fecha:
 
 ## Resumen
 Voy a construir la app de reservas de MDR Nails (PHP 8.2+ sin framework, MySQL 8.4 en local (compatible con MariaDB 10.11+), HTML/CSS/JS propios, Composer solo con `phpmailer/phpmailer` y `vlucas/phpdotenv`) siguiendo estrictamente `task.md`, `specf.md`, `security.md` y `agent.md`, y usando los diseños de `disenos/` como referencia visual. El trabajo se hará por fases (1 a 19), una rama por fase (`fase-N-nombre`), con validación humana al cierre de cada fase. En esta sesión no se ha programado nada: este documento es solo la planificación.
@@ -234,16 +234,50 @@ Voy a construir la app de reservas de MDR Nails (PHP 8.2+ sin framework, MySQL 8
 
 ### Fase 12 – Páginas legales
 - **Qué voy a hacer (en orden):**
-  1. Crear rama `fase-12-legales`.
-  2. Crear páginas de política de privacidad, política de cookies y aviso legal, accesibles desde pie/enlaces públicos.
-  3. Usar textos provisionales marcados claramente como "TEXTO PROVISIONAL – PENDIENTE DE REVISIÓN LEGAL" (los definitivos los aporta empresa/asesor).
-  4. Bloque de datos del titular rellenado dinámicamente desde tabla `empresa` (NIF, nombre, dirección, email, teléfono/WhatsApp según corresponda).
-  5. Asegurar enlaces legales en pie y enlace a privacidad desde reserva.
-- **Archivos/carpetas que voy a crear o cambiar:** `app/` (vistas/controlador páginas legales), `public/index.php`, `public/css`.
-- **Diseños de `disenos/` que voy a seguir:** `03-politica-privacidad.html`, `04-politica-cookies.html`, `05-aviso-legal.html`, `03-politica-privacidad-escritorio.html`, `04-politica-cookies-escritorio.html`, `05-aviso-legal-escritorio.html`. Presentes en `disenos/`.
-- **Reglas de `specf.md` y `security.md` que aplico:** `specf.md` "Guardarraíles" (datos empresa nunca a mano; textos legales sin datos escritos dentro); `security.md` "Protección de datos (RGPD)" (páginas privacidad/cookies/aviso legal; textos aporta empresa/asesor, IA deja estructura); `security.md` "Datos sensibles" (datos empresa públicos en web/legales); `task.md` fase 12.
-- **Cómo voy a comprobar los criterios de aceptación:** existen las 3 páginas y muestran datos de `empresa` (incluido NIF); cambiar datos en Empresa se refleja en reserva, gracias (WhatsApp), legales y error; buscar en código dirección/teléfono/email de datos de prueba no da resultados fuera de `database/datos_prueba.sql`. Criterios globales.
-- **Qué dejo para fases posteriores:** correos (fase 13).
+  1. Trabajar en la rama `fase-12-legales` (ya creada desde `main`).
+  2. Crear la parte pública de páginas legales (rutas GET): `/politica-privacidad`, `/politica-cookies`, `/aviso-legal`. Accesibles desde los enlaces del pie. Sin formularios POST (no necesitan CSRF); sin enlace al panel; salida HTML escapada.
+  3. Separar cada texto legal en su **propio archivo de vista** (contenido), independiente de la plantilla común/cabecera-pie: un archivo por política/aviso con el cuerpo del texto provisional. La plantilla/controlador solo monta la página y le inyecta los datos de Empresa; así, al recibir los textos definitivos solo se cambia ese archivo de contenido.
+  4. Poner en cada página, arriba y bien visible, el aviso **"TEXTO PROVISIONAL – PENDIENTE DE REVISIÓN LEGAL"** mientras los textos sean provisionales.
+  5. Política de privacidad (provisional) con estos apartados:
+     - Quién es el responsable (datos del apartado Empresa).
+     - Qué datos se recogen (nombre, apellido, email, teléfono, citas, permisos de fotos, fotos si se dan y la IP de las reservas).
+     - Para qué (gestionar las citas y enviar la confirmación y el recordatorio).
+     - Base legal.
+     - Cuánto tiempo se guardan (las clientas se anonimizan a los 3 años de su última cita, las IP se borran a los 30 días y las fotos al retirar el permiso de registro o al anonimizar).
+     - Quién más los trata (el proveedor del hosting, y a nadie se ceden).
+     - Derechos de la clienta, con el email de la empresa para ejercerlos y la posibilidad de reclamar ante la AEPD.
+     - Fotos de las citas (apartado específico): para qué se guardan; que los dos permisos son opcionales y se pueden retirar; que el permiso de redes solo se puede dar junto con el de registro; y que las fotos se borran al retirar el permiso de registro o al anonimizar a la clienta.
+  6. Política de cookies (provisional): enumerar **solo cookies técnicas** con los nombres reales que usa la app y su duración real (según código actual):
+     - `PHPSESSID` (cookie de sesión PHP, nombre por defecto de `session_name()` en la app): finalidad mantener la sesión técnica/CSRF; duración de sesión (se elimina al cerrar el navegador; `lifetime=0` en código). Presente en la parte pública y en el panel.
+     - `mdr_recordar` (solo panel, cuando se marca "Mantener la sesión iniciada"): finalidad reabrir sesión del panel en ese dispositivo; duración 14 días. No se crea en la reserva pública.
+     Explicar que no hay cookies de analítica ni de publicidad y que por eso **no hay banner de cookies**.
+  7. Aviso legal (provisional): mostrar titular, NIF/DNI, dirección, email y teléfono del apartado Empresa. **Si el NIF/DNI está vacío, esa línea no aparece** (en fase 19 se comprobará que está relleno).
+  8. Datos del titular/bloque de empresa en legales: rellenados **dinámicamente desde la tabla `empresa`** (nunca escritos a mano en código/plantillas/correos/textos legales). Los textos legales no llevan datos del titular escritos dentro; el bloque se compone desde BD.
+  9. Asegurar enlaces del pie a las tres páginas legales y que el enlace a la política de privacidad junto a la casilla de la reserva abra la política **en otra pestaña** (`target="_blank"` + `rel="noopener noreferrer"`), sin perder lo ya rellenado en la reserva.
+  10. Revisar que páginas públicas existentes (reserva, gracias, error) y legales usan datos de empresa desde BD (nombre/logo/dirección/teléfono/WhatsApp/email según corresponda), sin valores a mano.
+- **Archivos/carpetas que voy a crear o cambiar:**
+  - `app/Controladores/LegalControlador.php` (nuevo): carga empresa y renderiza cada página legal.
+  - `app/Vistas/publico/legal_privacidad_contenido.php` (nuevo, **solo** contenido/texto provisional de privacidad).
+  - `app/Vistas/publico/legal_cookies_contenido.php` (nuevo, **solo** contenido/texto provisional de cookies).
+  - `app/Vistas/publico/legal_aviso_contenido.php` (nuevo, **solo** contenido/texto provisional de aviso legal).
+  - `app/Vistas/publico/privacidad.php`, `app/Vistas/publico/cookies.php`, `app/Vistas/publico/aviso_legal.php` (nuevas, envoltorio de página: cabecera + aviso provisional visible + inclusión del archivo de contenido + pie). El texto legal queda en su propio archivo de vista separado.
+  - `app/Vistas/publico/reserva.php` (ajuste mínimo: enlace de privacidad en otra pestaña).
+  - `app/Vistas/plantillas/pie_publico.php` (si hace falta ajustar enlaces/rutas legales).
+  - `app/rutas.php` (rutas GET legales).
+  - `public/css/app.css` (estilos mínimos para páginas legales/aviso provisional, coherentes con el diseño).
+- **Diseños de `disenos/` que voy a seguir:** `03-politica-privacidad.html`, `04-politica-cookies.html`, `05-aviso-legal.html`, `03-politica-privacidad-escritorio.html`, `04-politica-cookies-escritorio.html`, `05-aviso-legal-escritorio.html` (presentes). Referencia visual; no copiar HTML/scripts/enlaces externos.
+- **Reglas de `specf.md` y `security.md` que aplico:** `specf.md` "Guardarraíles" (datos de empresa nunca a mano; textos legales sin datos escritos dentro; bloque titular desde `empresa`); "Diseño"/referencias HTML; `security.md` "Protección de datos (RGPD)" (páginas privacidad/cookies/aviso legal; textos provisionales hasta que los aporte empresa/asesor; solo cookies técnicas, sin banner); "Validación y protección de entradas" (salida escapada, sin recursos externos, CSP propia); "Secretos y repositorio público" (sin datos reales/ruta panel); `task.md` fase 12.
+- **Cómo voy a comprobar los criterios de aceptación:**
+  - Abrir `/politica-privacidad`, `/politica-cookies`, `/aviso-legal` desde pie y comprobar que cargan con aviso "TEXTO PROVISIONAL – PENDIENTE DE REVISIÓN LEGAL" visible arriba.
+  - Verificar que cada texto está en su propio archivo de vista de contenido (cambio localizado al sustituir textos definitivos).
+  - Privacidad: comprobar presencia de todos los apartados exigidos (responsable con datos Empresa; datos recogidos incluyendo IP/permisos/fotos; finalidad confirmación+recordatorio; base legal; conservación 3 años anonimización / IP 30 días / fotos al retirar permiso registro o anonimizar; encargados hosting y no cesión; derechos + email empresa + reclamación AEPD; apartado fotos con permisos opcionales/retirables y redes solo con registro).
+  - Cookies: comprobar que aparecen solo `PHPSESSID` y `mdr_recordar` con su finalidad y duración real según código; texto de no analítica/publicidad y no banner. Comprobar en navegador (Aplicación → Cookies) que la parte pública solo tiene la cookie de sesión.
+  - Aviso legal: titular, NIF/DNI, dirección, email, teléfono desde Empresa; comprobar caso NIF/DNI vacío **dentro de una transacción que se deshace al terminar** (sin cambiar datos existentes de la BD local). La prueba de cambiar datos de Empresa en el navegador la hace Javier.
+  - En reserva, pulsar enlace de privacidad: se abre en otra pestaña y el formulario conserva lo rellenado.
+  - Verificar por código que reserva/gracias/legales/error leen datos de empresa desde BD (sin valores a mano); no ejecutar cambios persistentes en BD local.
+  - `git diff --name-only` / `git diff main --stat` para confirmar que no se tocan intocables ni `disenos/` ni `data-ai/`; buscar datos de prueba (dirección/teléfono/email) fuera de `database/datos_prueba.sql`.
+  - Criterios globales: `php -l` en PHP tocados, sin recursos externos, responsive 360/1440 según diseños, sin datos reales.
+- **Qué dejo para fases posteriores:** textos legales definitivos (los aporta empresa/asesor); comprobación NIF relleno en fase 19; correos (fase 13).
 
 ### Fase 13 – Correos de reserva y recordatorio
 - **Qué voy a hacer (en orden):**
@@ -433,6 +467,7 @@ Hay criterios marcados `(propuesta — confirmar)` en `task.md` (fases 1-19), `s
 **Compromiso:** antes de empezar cada fase, revisaré sus criterios y los globales aplicables y te avisaré si siguen marcados como `(propuesta — confirmar)`, para que decidas si se confirman o se ajustan. No los trataré como definitivos hasta que lo indiques.
 
 ## Historial de versiones
+- v15 - 2027-01-01 - Fase 12 actualizada a criterios confirmados: aviso provisional visible en cada página legal, apartados RGPD/fotos en privacidad, cookies técnicas con nombres y duraciones reales del código (PHPSESSID/mdr_recordar), NIF/DNI oculto si vacío, enlace de privacidad en nueva pestaña, y cada texto legal en su propio archivo de vista; pruebas con cambios de BD solo en transacción deshecha (el cambio de Empresa en navegador lo hace Javier). Aprobación pendiente.
 - v14 - 2027-01-01 - Fase 11 actualizada a criterios confirmados: añade mensajes exactos (3 citas pendientes / 5 reservas por hora / honeypot genérico / hora ocupada), rechazo sin CSRF conservando lo escrito, rechazo servidor de servicios que no caben con aviso specf, permiso de redes solo si hay permiso de registro, ficha de cliente existente sin cambios con email repetido, normalización de email (minúsculas/trim, también en búsqueda/límite 3 citas) y teléfono (9 dígitos sin espacios/guiones/+34), límite 5/hora/IP contando solo reservas guardadas (rechazos por validación no cuentan) y método de prueba de dos reservas simultáneas con dos sesiones/cookies+CSRF distintas (no misma sesión por bloqueo de sesión PHP). Aprobación pendiente.
 - v13 - 2027-01-01 - Fase 10 actualizada a criterios confirmados: incluye specf "En el calendario público" (días sin hueco deshabilitados y recálculo al cambiar servicios, horas mostradas inicio-fin, formato duración, aviso servicios que no caben con WhatsApp de Empresa, respuesta de días/horas sin datos de clientes/citas), calendario público en español fijo (sin depender del idioma del navegador) y aclaración de que en fase 10 solo van las dos casillas de fotos de "Tu reserva" (18c queda para fases 14-15). Aprobación pendiente.
 - v12 - 2027-01-01 - Fase 9 ampliada tras intento 1 Incorrecto: calendario propio reutilizable en `public/js/` (diseño 35, dd/mm/aaaa, par desde/hasta, 360 px) y horas en desplegable 24 h de 15 en 15 min en bloqueos y franjas de Horario (fase 8, cambio anotado en log); servidor acepta solo dd/mm/aaaa (rechaza fecha inexistente/formato inválido) y guarda AAAA-MM-DD; fechas mostradas como dd/mm/aaaa en panel. Se mantiene el resto de v11. Aprobación pendiente.
